@@ -22,36 +22,36 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 
 ## What is in this list
 
-| Part | Section | Pictures | Shape | File names | Tool |
-| --- | --- | --- | --- | --- | --- |
-| Part 1 | Management | 6 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Kitchen | 5 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Drinks buyers | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Marketing | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Recruiting and training | 6 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Pricing and money | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Growth and service | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Ketchup: new food | 9 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Ketchup: new staff | 5 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Ketchup: movie stars | 3 | 4:5 | `employee-NAME` | Midjourney |
-| Part 2 | Milestones | 18 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 2 | Ketchup: new milestones | 17 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 2 | Ketchup: module milestones | 4 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 3 | Roads | 5 | 1:1 | `road-NAME` | Midjourney |
-| Part 3 | Ground | 6 | 1:1 | `ground-NAME` | Midjourney |
-| Part 3 | Houses and gardens | 10 | 1:1 | `house-NAME` | Midjourney |
-| Part 3 | Drink sources | 3 | 1:1 | `drinks-NAME` | Midjourney |
-| Part 3 | Restaurants | 8 | 1:1 | `restaurant-NAME` | Midjourney |
-| Part 3 | Marketing and map markers | 8 | 1:1 | `marketing-NAME` | Midjourney |
-| Part 4 | Card backs | 3 | 5:7 | `back-NAME` | Midjourney |
-| Part 4 | Bank reserve cards | 4 | 4:3 | `bank-NAME` | Midjourney |
-| Part 4 | Phases | 7 | 16:9 | `phase-NAME` | Midjourney |
-| Part 4 | Screens | 4 | 16:9 | `screen-NAME` | Midjourney |
-| Part 5 | Food and drink | 9 | 1:1 | `food-NAME` | ComfyUI |
-| Part 5 | Job families | 13 | 1:1 | `family-NAME` | ComfyUI |
-| Part 5 | Game symbols | 20 | 1:1 | `icon-NAME` | ComfyUI |
-| Part 5 | Phase symbols | 7 | 1:1 | `phase-icon-NAME` | ComfyUI |
-| Part 5 | Markers and emblems | 10 | 1:1 | `marker-NAME` | ComfyUI |
+| Part | Section | What they are | Pictures | Shape | File names | Tool |
+| --- | --- | --- | --- | --- | --- | --- |
+| Part 1 | Management | Card art | 6 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Kitchen | Card art | 5 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Drinks buyers | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Marketing | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Recruiting and training | Card art | 6 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Pricing and money | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Growth and service | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Ketchup: new food | Card art | 9 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Ketchup: new staff | Card art | 5 | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Ketchup: movie stars | Card art | 3 | 4:5 | `employee-NAME` | Midjourney |
+| Part 2 | Milestones | Card art | 18 | 4:3 | `milestone-NAME` | Midjourney |
+| Part 2 | Ketchup: new milestones | Card art | 17 | 4:3 | `milestone-NAME` | Midjourney |
+| Part 2 | Ketchup: module milestones | Card art | 4 | 4:3 | `milestone-NAME` | Midjourney |
+| Part 3 | Roads | Map terrain | 5 | 1:1 | `road-NAME` | Midjourney |
+| Part 3 | Ground | Map terrain | 6 | 1:1 | `ground-NAME` | Midjourney |
+| Part 3 | Houses and gardens | Map piece | 10 | 1:1 | `house-NAME` | Midjourney |
+| Part 3 | Drink sources | Map piece | 3 | 1:1 | `drinks-NAME` | Midjourney |
+| Part 3 | Restaurants | Map piece | 8 | 1:1 | `restaurant-NAME` | Midjourney |
+| Part 3 | Marketing and map markers | Map piece | 8 | 1:1 | `marketing-NAME` | Midjourney |
+| Part 4 | Card backs | Card back | 3 | 5:7 | `back-NAME` | Midjourney |
+| Part 4 | Bank reserve cards | Card art | 4 | 4:3 | `bank-NAME` | Midjourney |
+| Part 4 | Phases | Phase banner | 7 | 16:9 | `phase-NAME` | Midjourney |
+| Part 4 | Screens | Screen backdrop | 4 | 16:9 | `screen-NAME` | Midjourney |
+| Part 5 | Food and drink | Icon | 9 | 1:1 | `food-NAME` | ComfyUI |
+| Part 5 | Job families | Icon | 13 | 1:1 | `family-NAME` | ComfyUI |
+| Part 5 | Game symbols | Icon | 20 | 1:1 | `icon-NAME` | ComfyUI |
+| Part 5 | Phase symbols | Icon | 7 | 1:1 | `phase-icon-NAME` | ComfyUI |
+| Part 5 | Markers and emblems | Token | 10 | 1:1 | `marker-NAME` | ComfyUI |
 
 50 in part 1, 39 in part 2, 40 in part 3, 18 in part 4, 59 in part 5: 206 pictures in all.
 
@@ -85,37 +85,37 @@ portrait of {a middle-aged executive in a pinstripe suit tapping an organisation
 
 Single prompts:
 
-`employee-ceo.png`
+`employee-ceo.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a beaming company founder in a sharp charcoal suit holding a hamburger aloft like a trophy, one hand on his hip, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
-`employee-management-trainee.png`
+`employee-management-trainee.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a young man in an oversized grey suit and skinny tie clutching a clipboard, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-junior-vice-president.png`
+`employee-junior-vice-president.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a young executive in a navy suit holding a leather briefcase and a memo, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-vice-president.png`
+`employee-vice-president.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-senior-vice-president.png`
+`employee-senior-vice-president.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a silver-templed executive in a double-breasted suit at a desk with three telephones, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
-`employee-executive-vice-president.png`
+`employee-executive-vice-president.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
@@ -143,31 +143,31 @@ portrait of {a proud burger chef in a tall white toque holding a tray stacked hi
 
 Single prompts:
 
-`employee-kitchen-trainee.png`
+`employee-kitchen-trainee.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-burger-cook.png`
+`employee-burger-cook.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a short-order cook in a white apron flipping a burger patty with a spatula, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-burger-chef.png`
+`employee-burger-chef.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a proud burger chef in a tall white toque holding a tray stacked high with burgers, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-pizza-cook.png`
+`employee-pizza-cook.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a pizza cook in a white apron tossing a disc of dough into the air, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-pizza-chef.png`
+`employee-pizza-chef.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a proud moustached pizza chef in a tall white toque holding a large pizza on a wooden peel, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
@@ -199,25 +199,25 @@ portrait of {a silver-haired airship commodore in a gold-braided captain's unifo
 
 Single prompts:
 
-`employee-errand-boy.png`
+`employee-errand-boy.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-cart-operator.png`
+`employee-cart-operator.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a street vendor in a striped jacket pushing a drinks cart loaded with bottles, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-truck-driver.png`
+`employee-truck-driver.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-zeppelin-pilot.png`
+`employee-zeppelin-pilot.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a silver-haired airship commodore in a gold-braided captain's uniform at the window of an airship gondola with crates of bottles beside him, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
@@ -249,25 +249,25 @@ portrait of {a glamorous advertising director in a sharp suit holding a cocktail
 
 Single prompts:
 
-`employee-marketing-trainee.png`
+`employee-marketing-trainee.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a young assistant in a cardigan carrying a rolled-up poster and a paste bucket, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-campaign-manager.png`
+`employee-campaign-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of an ad man in shirtsleeves with a pencil behind his ear holding up a poster sketch, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-brand-manager.png`
+`employee-brand-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of an advertising executive in a smart suit presenting a storyboard on an easel, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-brand-director.png`
+`employee-brand-director.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a glamorous advertising director in a sharp suit holding a cocktail before a wall of framed advertisements, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
@@ -293,37 +293,37 @@ portrait of {an imposing personnel director in a tailored suit beside a wall of 
 
 Single prompts:
 
-`employee-recruiting-girl.png`
+`employee-recruiting-girl.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a cheerful young recruiter in a cardigan holding a stack of application forms, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-recruiting-manager.png`
+`employee-recruiting-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a personnel manager in a blouse and blazer shaking hands with a new hire across a desk, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-hr-director.png`
+`employee-hr-director.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of an imposing personnel director in a tailored suit beside a wall of filing cabinets, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
-`employee-trainer.png`
+`employee-trainer.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a young instructor fresh out of training with a wooden pointer at a blackboard chalked with a diagram of a burger, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-coach.png`
+`employee-coach.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a brisk coach in a sweater vest with a whistle and a stopwatch, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-guru.png`
+`employee-guru.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a serene business guru in an expensive suit sitting cross-legged on a boardroom table, eyes closed, one hand raised, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
@@ -349,25 +349,25 @@ portrait of {a sharp financial officer in a pinstripe suit beside an adding mach
 
 Single prompts:
 
-`employee-pricing-manager.png`
+`employee-pricing-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a clerk in sleeve garters holding up a red price tag and a pencil, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-discount-manager.png`
+`employee-discount-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a sharp sales manager in a smart skirt suit snipping a coupon with big scissors, a red sale tag pinned to her lapel, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-luxuries-manager.png`
+`employee-luxuries-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of an elegant head waiter in a tuxedo presenting a silver cloche, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-cfo.png`
+`employee-cfo.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
@@ -393,25 +393,25 @@ portrait of {a waitress on roller skates balancing a tray of burgers and sodas a
 
 Single prompts:
 
-`employee-new-business-developer.png`
+`employee-new-business-developer.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a builder in a hard hat holding rolled blueprints in front of a newly built suburban house, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-local-manager.png`
+`employee-local-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-regional-manager.png`
+`employee-regional-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a regional director in a fine suit pointing at a wall map pinned with little flags, car keys in his other hand, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
-`employee-waitress.png`
+`employee-waitress.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a waitress on roller skates balancing a tray of burgers and sodas, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
@@ -439,55 +439,55 @@ portrait of {a young counter hand in an apron holding a glass coffee pot a fresh
 
 Single prompts:
 
-`employee-fry-chef.png`
+`employee-fry-chef.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a veteran fry chef lifting a wire basket of golden french fries out of a fryer, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-kimchi-master.png`
+`employee-kimchi-master.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a master cook in a white jacket holding up a large earthenware jar of kimchi, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-sushi-cook.png`
+`employee-sushi-cook.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a cook in a white headband slicing fish on a wooden board, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-sushi-chef.png`
+`employee-sushi-chef.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a sushi master in crisp whites presenting a wooden platter of nigiri, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-noodle-cook.png`
+`employee-noodle-cook.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a cook lifting noodles from a steaming pot with a wire strainer, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-noodle-chef.png`
+`employee-noodle-chef.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a noodle master stretching long hand-pulled noodles between outstretched arms, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-barista-trainee.png`
+`employee-barista-trainee.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a young counter hand in an apron holding a glass coffee pot, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
-`employee-barista.png`
+`employee-barista.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a barista pouring coffee from a pot into a thick diner mug, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-lead-barista.png`
+`employee-lead-barista.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a smart head barista in a waistcoat behind a gleaming chrome espresso machine, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
@@ -507,31 +507,31 @@ portrait of {a manager in a cardigan with a flashlight and a ring of keys at nig
 
 Single prompts:
 
-`employee-night-shift-manager.png`
+`employee-night-shift-manager.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-mass-marketeer.png`
+`employee-mass-marketeer.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of an announcer with a megaphone standing on a soapbox before a crowd, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-rural-marketeer.png`
+`employee-rural-marketeer.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-gourmet-food-critic.png`
+`employee-gourmet-food-critic.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a stern food critic in a bow tie tasting from a fork, a notebook open beside his plate, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-lobbyist.png`
+`employee-lobbyist.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall, a rolled street plan under his arm, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
@@ -559,19 +559,19 @@ portrait of {a dazzling film legend in an evening gown under a spotlight amid po
 
 Single prompts:
 
-`employee-d-movie-star.png`
+`employee-d-movie-star.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a hopeful starlet in a modest dress holding out a signed headshot, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
-`employee-c-movie-star.png`
+`employee-c-movie-star.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a rising film star in a sequined dress signing an autograph book, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`employee-b-movie-star.png`
+`employee-b-movie-star.png`: Card art: the picture on this employee's card (hand, company pyramid, hiring supply).
 
 ```
 portrait of a dazzling film legend in an evening gown under a spotlight amid popping flashbulbs, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
@@ -599,109 +599,109 @@ Batch prompts:
 
 Single prompts:
 
-`milestone-first-billboard.png`
+`milestone-first-billboard.png`: Card art: the picture on this milestone card.
 
 ```
 a sign painter on a ladder finishing a huge roadside billboard of a smiling family and a burger, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-train.png`
+`milestone-first-to-train.png`: Card art: the picture on this milestone card.
 
 ```
 a beaming trainee having a gold star pinned to her apron by an instructor, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-hire-3.png`
+`milestone-first-to-hire-3.png`: Card art: the picture on this milestone card.
 
 ```
 three new hires in paper hats lined up shaking hands with a manager, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-burger-marketed.png`
+`milestone-first-burger-marketed.png`: Card art: the picture on this milestone card.
 
 ```
 a family gazing hungrily at a giant burger poster in a shop window, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-pizza-marketed.png`
+`milestone-first-pizza-marketed.png`: Card art: the picture on this milestone card.
 
 ```
 children pressing their noses to a shop window with a poster of a steaming pizza, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-drink-marketed.png`
+`milestone-first-drink-marketed.png`: Card art: the picture on this milestone card.
 
 ```
 a couple at a soda fountain sharing a soda with two straws beneath a poster of fizzing bottles, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-errand-boy.png`
+`milestone-first-errand-boy.png`: Card art: the picture on this milestone card.
 
 ```
 a delivery lad on a bicycle with a basket full of bottles waving as he rides past, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-have-20.png`
+`milestone-first-to-have-20.png`: Card art: the picture on this milestone card.
 
 ```
 a shopkeeper proudly holding up the first banknote he has earned beside his cash register, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-have-100.png`
+`milestone-first-to-have-100.png`: Card art: the picture on this milestone card.
 
 ```
 a delighted tycoon fanning out a thick wad of banknotes beside an open safe, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-burger-produced.png`
+`milestone-first-burger-produced.png`: Card art: the picture on this milestone card.
 
 ```
 the very first burger on a plate under a spotlight while the cook applauds, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-pizza-produced.png`
+`milestone-first-pizza-produced.png`: Card art: the picture on this milestone card.
 
 ```
 a pizza sliding out of a brick oven on a wooden peel while two cooks cheer, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-waitress.png`
+`milestone-first-waitress.png`: Card art: the picture on this milestone card.
 
 ```
 a waitress tucking a generous tip into her apron pocket as a smiling customer leaves, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-throw-away.png`
+`milestone-first-to-throw-away.png`: Card art: the picture on this milestone card.
 
 ```
 a gleaming chrome chest freezer opened with frosty air spilling out, packed with burgers and bottles, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-lower-prices.png`
+`milestone-first-to-lower-prices.png`: Card art: the picture on this milestone card.
 
 ```
 a pair of scissors cutting a big red price tag in half above a crowd of delighted shoppers, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-cart-operator.png`
+`milestone-first-cart-operator.png`: Card art: the picture on this milestone card.
 
 ```
 a striped drinks cart rattling down a sunny street while its vendor rings the bell, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-airplane.png`
+`milestone-first-airplane.png`: Card art: the picture on this milestone card.
 
 ```
 a propeller plane towing a long blank banner over a crowded beach, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-radio.png`
+`milestone-first-radio.png`: Card art: the picture on this milestone card.
 
 ```
 a family gathered around a big wooden console radio, listening intently, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-to-pay-20-salaries.png`
+`milestone-first-to-pay-20-salaries.png`: Card art: the picture on this milestone card.
 
 ```
 a line of staff collecting pay envelopes at a cashier window, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
@@ -725,103 +725,103 @@ Batch prompts:
 
 Single prompts:
 
-`milestone-first-marketeer-used.png`
+`milestone-first-marketeer-used.png`: Card art: the picture on this milestone card.
 
 ```
 an ad agency team clinking coffee cups around a layout table, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-marketing-trainee-used.png`
+`milestone-first-marketing-trainee-used.png`: Card art: the picture on this milestone card.
 
 ```
 a young assistant pasting a poster onto a wooden fence, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-campaign-manager-used.png`
+`milestone-first-campaign-manager-used.png`: Card art: the picture on this milestone card.
 
 ```
 a campaign manager pinning sketches to a corkboard as colleagues look on, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-brand-manager-used.png`
+`milestone-first-brand-manager-used.png`: Card art: the picture on this milestone card.
 
 ```
 a brand manager pulling a cloth off a new burger box design, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-brand-director-used.png`
+`milestone-first-brand-director-used.png`: Card art: the picture on this milestone card.
 
 ```
 a brand director cutting a ribbon at a product launch party, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-burger-sold.png`
+`milestone-first-burger-sold.png`: Card art: the picture on this milestone card.
 
 ```
 a hand passing a wrapped burger across a counter to a happy customer, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-pizza-sold.png`
+`milestone-first-pizza-sold.png`: Card art: the picture on this milestone card.
 
 ```
 a delivery lad handing a pizza box to a family at their front door, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-new-restaurant.png`
+`milestone-first-new-restaurant.png`: Card art: the picture on this milestone card.
 
 ```
 a grand opening with bunting and a ribbon cutting in front of a new drive-in restaurant, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-waitress-used.png`
+`milestone-first-waitress-used.png`: Card art: the picture on this milestone card.
 
 ```
 a waitress on roller skates delivering a tray to a convertible at a drive-in, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-cart-operator-used.png`
+`milestone-first-cart-operator-used.png`: Card art: the picture on this milestone card.
 
 ```
 children crowding around a vendor's drinks cart buying sodas, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-lemonade-sold.png`
+`milestone-first-lemonade-sold.png`: Card art: the picture on this milestone card.
 
 ```
 a tall glass of iced lemonade handed to a hot and grateful mailman, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-beer-sold.png`
+`milestone-first-beer-sold.png`: Card art: the picture on this milestone card.
 
 ```
 a frosty mug of beer sliding along a bar to a cheerful customer, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-soda-sold.png`
+`milestone-first-soda-sold.png`: Card art: the picture on this milestone card.
 
 ```
 a bottle of cola popped open with fizz spraying out, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-recruiting-girl-used.png`
+`milestone-first-recruiting-girl-used.png`: Card art: the picture on this milestone card.
 
 ```
 a recruiter handing a pen to an eager applicant across a desk, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-trainer-used.png`
+`milestone-first-trainer-used.png`: Card art: the picture on this milestone card.
 
 ```
 a trainer showing a nervous young cook how to flip a patty, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-discount-manager-used.png`
+`milestone-first-discount-manager-used.png`: Card art: the picture on this milestone card.
 
 ```
 bargain hunters rushing through the doors of a restaurant, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-house-built.png`
+`milestone-first-house-built.png`: Card art: the picture on this milestone card.
 
 ```
 a family carrying moving boxes up the path to a brand new suburban house with a picket fence, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
@@ -841,25 +841,25 @@ Batch prompt:
 
 Single prompts:
 
-`milestone-ketchup.png`
+`milestone-ketchup.png`: Card art: the picture on this milestone card.
 
 ```
 a ketchup bottle squeezed with a big red splat across a rival's burger, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-coffee-sold.png`
+`milestone-first-coffee-sold.png`: Card art: the picture on this milestone card.
 
 ```
 a steaming diner mug of coffee pushed across a counter at dawn, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-rural-marketeer-used.png`
+`milestone-first-rural-marketeer-used.png`: Card art: the picture on this milestone card.
 
 ```
 a farmer on a tractor looking up at a huge billboard beside a country highway, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`milestone-first-lobbyist-used.png`
+`milestone-first-lobbyist-used.png`: Card art: the picture on this milestone card.
 
 ```
 a lobbyist and a city official cutting the ribbon on a freshly paved road, a proud first-time moment, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
@@ -883,31 +883,31 @@ top-down view of {a single city road square one straight asphalt road running to
 
 Single prompts:
 
-`road-straight.png`
+`road-straight.png`: Map terrain: one road square of the city grid, turned by the game to fit.
 
 ```
 top-down view of a single city road square, one straight asphalt road running top to bottom through the middle edge to edge, cream sidewalks on both sides, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`road-corner.png`
+`road-corner.png`: Map terrain: one road square of the city grid, turned by the game to fit.
 
 ```
 top-down view of a single city road square, an asphalt road entering from the bottom edge and turning to leave by the right edge, cream sidewalks, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`road-tee.png`
+`road-tee.png`: Map terrain: one road square of the city grid, turned by the game to fit.
 
 ```
 top-down view of a single city road square, asphalt roads meeting in a T junction, entering from the left, right and bottom edges, cream sidewalks, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`road-cross.png`
+`road-cross.png`: Map terrain: one road square of the city grid, turned by the game to fit.
 
 ```
 top-down view of a single city road square, two asphalt roads crossing at a four-way intersection, cream sidewalks at the corners, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`road-end.png`
+`road-end.png`: Map terrain: one road square of the city grid, turned by the game to fit.
 
 ```
 top-down view of a single city road square, an asphalt road entering from the bottom edge and ending in a rounded cul-de-sac, cream sidewalks, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
@@ -927,37 +927,37 @@ top-down view of {neat suburban lawn with a few shrubs, neat suburban lawn with 
 
 Single prompts:
 
-`ground-lawn-1.png`
+`ground-lawn-1.png`: Map terrain: repeating ground under every square that is not road.
 
 ```
 top-down view of neat suburban lawn with a few shrubs, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-lawn-2.png`
+`ground-lawn-2.png`: Map terrain: repeating ground under every square that is not road.
 
 ```
 top-down view of neat suburban lawn with a flower border, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-lot.png`
+`ground-lot.png`: Map terrain: repeating ground under every square that is not road.
 
 ```
 top-down view of an empty city lot of packed earth and patchy grass, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-pavement.png`
+`ground-pavement.png`: Map terrain: repeating ground under every square that is not road.
 
 ```
 top-down view of cream concrete pavement slabs, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-park.png`
+`ground-park.png`: Map terrain: a park square (Ketchup Lobbyists).
 
 ```
 top-down view of a small city park with lawns, paths, trees and a round fountain, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-rural.png`
+`ground-rural.png`: Map terrain: the rural area tile beyond the city (Ketchup Rural Marketeers).
 
 ```
 top-down view of patchwork farm fields with a red barn and a dirt track, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
@@ -977,61 +977,61 @@ Batch prompt:
 
 Single prompts:
 
-`house-1.png`
+`house-1.png`: Map piece: a house standing on the map; the game writes its number on it.
 
 ```
 a small pastel-blue suburban bungalow with a pitched roof, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-2.png`
+`house-2.png`: Map piece: a house standing on the map; the game writes its number on it.
 
 ```
 a mint-green ranch house with a carport, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-3.png`
+`house-3.png`: Map piece: a house standing on the map; the game writes its number on it.
 
 ```
 a pale yellow two-storey house with a porch, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-4.png`
+`house-4.png`: Map piece: a house standing on the map; the game writes its number on it.
 
 ```
 a coral-pink split-level house with a picture window, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-5.png`
+`house-5.png`: Map piece: a house standing on the map; the game writes its number on it.
 
 ```
 a cream cottage with red shutters and a chimney, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-6.png`
+`house-6.png`: Map piece: a house standing on the map; the game writes its number on it.
 
 ```
 a teal ranch house with a stone chimney, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-garden-1.png`
+`house-garden-1.png`: Map piece: a garden laid beside a house, which raises what it pays.
 
 ```
 a back garden with a lawn, a swing set and a little picket fence, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-garden-2.png`
+`house-garden-2.png`: Map piece: a garden laid beside a house, which raises what it pays.
 
 ```
 a back garden with a kidney-shaped swimming pool and sun loungers, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-apartment-1.png`
+`house-apartment-1.png`: Map piece: an apartment building (Ketchup New Districts).
 
 ```
 a jaunty three-storey mid-century apartment block with balconies and a flat roof, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`house-apartment-2.png`
+`house-apartment-2.png`: Map piece: an apartment building (Ketchup New Districts).
 
 ```
 a narrow tall apartment block with a round turret, slightly odd and charming, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
@@ -1049,19 +1049,19 @@ Batch prompt:
 
 Single prompts:
 
-`drinks-soda.png`
+`drinks-soda.png`: Map piece: a drink source that buyers collect from.
 
 ```
 a small cola bottling plant with a tall chimney and stacked crates, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`drinks-lemonade.png`
+`drinks-lemonade.png`: Map piece: a drink source that buyers collect from.
 
 ```
 a lemon grove with a striped lemonade stand, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`drinks-beer.png`
+`drinks-beer.png`: Map piece: a drink source that buyers collect from.
 
 ```
 a small red-brick brewery with copper kettles and barrels, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
@@ -1081,49 +1081,49 @@ Batch prompt:
 
 Single prompts:
 
-`restaurant-red.png`
+`restaurant-red.png`: Map piece: a player's restaurant on the map, in its chain's colour.
 
 ```
 a gleaming mid-century drive-in restaurant with a swooping roof, tomato-red trim and a tall blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-yellow.png`
+`restaurant-yellow.png`: Map piece: a player's restaurant on the map, in its chain's colour.
 
 ```
 a boxy roadside burger stand with mustard-yellow walls, a striped awning and a tall blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-blue.png`
+`restaurant-blue.png`: Map piece: a player's restaurant on the map, in its chain's colour.
 
 ```
 a round chrome diner with a sky-blue band and a tall blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-green.png`
+`restaurant-green.png`: Map piece: a player's restaurant on the map, in its chain's colour.
 
 ```
 a pizza parlour with green and white awnings and a tall blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-purple.png`
+`restaurant-purple.png`: Map piece: a player's restaurant on the map, in its chain's colour.
 
 ```
 a futuristic space-age diner with a purple boomerang roof and a tall blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-orange.png`
+`restaurant-orange.png`: Map piece: the sixth chain's restaurant (Ketchup 6 players).
 
 ```
 a hut-shaped tiki snack bar with orange trim and a tall blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-coming-soon.png`
+`restaurant-coming-soon.png`: Map piece: a restaurant placed this turn that opens next turn (Coming Soon).
 
 ```
 a restaurant under construction with timber scaffolding, a cement mixer and a blank sign, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`restaurant-coffee-shop.png`
+`restaurant-coffee-shop.png`: Map piece: a coffee shop beside a restaurant (Ketchup Coffee).
 
 ```
 a tiny coffee kiosk with a big cup on its roof, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
@@ -1143,49 +1143,49 @@ Batch prompt:
 
 Single prompts:
 
-`marketing-billboard.png`
+`marketing-billboard.png`: Map piece: a marketing campaign tile placed on the map.
 
 ```
 a roadside billboard on wooden legs with a blank cream face, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-mailbox.png`
+`marketing-mailbox.png`: Map piece: a marketing campaign tile placed on the map.
 
 ```
 a suburban mailbox on a post stuffed with colourful flyers, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-airplane.png`
+`marketing-airplane.png`: Map piece: a marketing campaign tile placed on the map.
 
 ```
 a propeller plane towing a long blank banner, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-radio.png`
+`marketing-radio.png`: Map piece: a marketing campaign tile placed on the map.
 
 ```
 a radio broadcast tower with a little station hut and rings of signal, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-giant-billboard.png`
+`marketing-giant-billboard.png`: Map piece: a giant billboard campaign in the rural area (Ketchup Rural Marketeers).
 
 ```
 an enormous highway billboard on steel scaffolding with a blank face and floodlights, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-gourmet-guide.png`
+`marketing-gourmet-guide.png`: Map piece: a gourmet guide campaign tile (Ketchup Gourmet Food Critics).
 
 ```
 a fat red restaurant guidebook with a silk bookmark, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-freeway.png`
+`marketing-freeway.png`: Map piece: a freeway off-ramp linking the rural area to the city (Ketchup Rural Marketeers).
 
 ```
 a curving freeway off-ramp with a green overhead sign that is blank, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`marketing-roadworks.png`
+`marketing-roadworks.png`: Map marker: a road closed by roadworks (Ketchup Lobbyists).
 
 ```
 a striped wooden road barrier with an orange warning lamp, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
@@ -1209,19 +1209,19 @@ a playing card back: {a repeating pattern of tiny chef hats spatulas and stars, 
 
 Single prompts:
 
-`back-employee.png`
+`back-employee.png`: Card back: the face-down side of this deck.
 
 ```
 a playing card back: a repeating pattern of tiny chef hats, spatulas and stars, mid-century modern printed pattern, flat screen-printed colour, limited palette of tomato red, mustard yellow, teal and cream --ar 5:7 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`back-milestone.png`
+`back-milestone.png`: Card back: the face-down side of this deck.
 
 ```
 a playing card back: a repeating pattern of tiny trophies and ribbons, mid-century modern printed pattern, flat screen-printed colour, limited palette of tomato red, mustard yellow, teal and cream --ar 5:7 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`back-bank-reserve.png`
+`back-bank-reserve.png`: Card back: the face-down side of this deck.
 
 ```
 a playing card back: a repeating guilloche banknote pattern with a central rosette, mid-century modern printed pattern, flat screen-printed colour, limited palette of tomato red, mustard yellow, teal and cream --ar 5:7 --no text, lettering, words, numbers, logo, watermark
@@ -1241,25 +1241,25 @@ Batch prompt:
 
 Single prompts:
 
-`bank-reserve-100.png`
+`bank-reserve-100.png`: Card art: a bank reserve card, picked in secret at the start.
 
 ```
 a small steel cash box on a desk, its lid ajar, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`bank-reserve-200.png`
+`bank-reserve-200.png`: Card art: a bank reserve card, picked in secret at the start.
 
 ```
 a heavy black safe with brass dials, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`bank-reserve-300.png`
+`bank-reserve-300.png`: Card art: a bank reserve card, picked in secret at the start.
 
 ```
 a grand bank vault door swung open onto stacked banknotes, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`bank-reserve-prices.png`
+`bank-reserve-prices.png`: Card art: the alternate reserve card (Ketchup Reserve Prices).
 
 ```
 a banker in a green eyeshade studying a ledger by lamplight, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:3 --no text, lettering, words, numbers, logo, watermark
@@ -1279,43 +1279,43 @@ Batch prompt:
 
 Single prompts:
 
-`phase-restructuring.png`
+`phase-restructuring.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 a manager shuffling staff name cards on a big wooden org board, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`phase-order-of-business.png`
+`phase-order-of-business.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 business rivals in suits jostling to be first through a revolving door, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`phase-working-9-to-5.png`
+`phase-working-9-to-5.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 a busy fast-food kitchen at full tilt, cooks, cashiers and delivery lads all working, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`phase-dinnertime.png`
+`phase-dinnertime.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 families streaming out of their houses at dusk toward glowing drive-in restaurants, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`phase-payday.png`
+`phase-payday.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 a long queue of staff at a pay window, envelopes in hand, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`phase-marketing-campaigns.png`
+`phase-marketing-campaigns.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 billboards, a banner plane and a radio tower over a suburb, people looking up hungrily, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`phase-cleanup.png`
+`phase-cleanup.png`: Phase banner: shown when this phase starts and at the head of the phase bar.
 
 ```
 a janitor sweeping a closed diner at night, chairs stacked on tables, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
@@ -1335,25 +1335,25 @@ Batch prompt:
 
 Single prompts:
 
-`screen-title.png`
+`screen-title.png`: Screen backdrop: the title screen.
 
 ```
 a sweeping view of a booming 1950s suburb seen from a hill, drive-ins, billboards and highways under a bright sky, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`screen-table.png`
+`screen-table.png`: Screen backdrop: behind the board during play.
 
 ```
 an executive's polished walnut desk seen from above with a blotter, a coffee cup and a telephone, room in the middle, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`screen-bank-break.png`
+`screen-bank-break.png`: Event screen: the moment the bank runs out of money for the first time.
 
 ```
 a bank clerk staring at an empty vault as banknotes flutter out of the door, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-`screen-victory.png`
+`screen-victory.png`: Screen backdrop: the end-of-game results.
 
 ```
 a triumphant tycoon on a skyscraper terrace above the city at sunset, champagne in hand, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
@@ -1371,55 +1371,55 @@ Goods in stock, on houses as demand and on campaigns. Each must read at the size
 
 Single prompts:
 
-`food-burger.png`
+`food-burger.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single cheeseburger, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-pizza.png`
+`food-pizza.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single whole pizza, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-soda.png`
+`food-soda.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single curvy glass cola bottle, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-lemonade.png`
+`food-lemonade.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single glass of lemonade with a lemon slice, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-beer.png`
+`food-beer.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single frothy beer mug, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-kimchi.png`
+`food-kimchi.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single small bowl of red kimchi, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-sushi.png`
+`food-sushi.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single pair of salmon nigiri, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-noodles.png`
+`food-noodles.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single bowl of noodles with chopsticks, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`food-coffee.png`
+`food-coffee.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
 
 ```
 a single steaming diner coffee mug, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
@@ -1433,79 +1433,79 @@ The emblem on each employee card's frame, by the family it belongs to.
 
 Single prompts:
 
-`family-management.png`
+`family-management.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single necktie, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-kitchen.png`
+`family-kitchen.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single chef hat, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-drinks.png`
+`family-drinks.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single crate of bottles, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-marketing.png`
+`family-marketing.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single megaphone, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-recruiting.png`
+`family-recruiting.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single handshake, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-training.png`
+`family-training.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single graduation cap, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-pricing.png`
+`family-pricing.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single price tag, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-growth.png`
+`family-growth.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single little house with a plus sign, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-service.png`
+`family-service.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single serving tray, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-ceo.png`
+`family-ceo.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single top hat, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-coffee.png`
+`family-coffee.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single espresso cup, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-lobbying.png`
+`family-lobbying.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single fedora hat, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`family-star.png`
+`family-star.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
 a single movie camera, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
@@ -1519,121 +1519,121 @@ Small symbols beside numbers and in tips.
 
 Single prompts:
 
-`icon-cash.png`
+`icon-cash.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single stack of green banknotes, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-salary.png`
+`icon-salary.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single pay envelope, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-hire.png`
+`icon-hire.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single open door, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-train.png`
+`icon-train.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single stack of books with an arrow up, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-range-road.png`
+`icon-range-road.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single road signpost, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-range-air.png`
+`icon-range-air.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single small airship, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-house.png`
+`icon-house.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single small suburban house, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-garden.png`
+`icon-garden.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single potted flower, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-demand.png`
+`icon-demand.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single speech bubble, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-turn-order.png`
+`icon-turn-order.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single ladder, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-busy.png`
+`icon-busy.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single hourglass, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-freezer.png`
+`icon-freezer.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single chest freezer, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-bank.png`
+`icon-bank.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single bank building with columns, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-milestone.png`
+`icon-milestone.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single trophy, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-ceo-slots.png`
+`icon-ceo-slots.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single three empty chairs, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-unit-price.png`
+`icon-unit-price.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single price tag, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-distance.png`
+`icon-distance.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single footprints, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-entrance.png`
+`icon-entrance.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single door with an arrow, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-eternal.png`
+`icon-eternal.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single infinity ribbon, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`icon-drive-in.png`
+`icon-drive-in.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
 a single convertible car, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
@@ -1647,43 +1647,43 @@ The steps of the phase bar.
 
 Single prompts:
 
-`phase-icon-restructuring.png`
+`phase-icon-restructuring.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single organisation chart, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`phase-icon-order-of-business.png`
+`phase-icon-order-of-business.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single numbered podium, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`phase-icon-working-9-to-5.png`
+`phase-icon-working-9-to-5.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single punch clock, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`phase-icon-dinnertime.png`
+`phase-icon-dinnertime.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single knife and fork, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`phase-icon-payday.png`
+`phase-icon-payday.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single pay envelope with coins, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`phase-icon-marketing-campaigns.png`
+`phase-icon-marketing-campaigns.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single billboard, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`phase-icon-cleanup.png`
+`phase-icon-cleanup.png`: Icon: this phase's step in the phase bar.
 
 ```
 a single broom, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
@@ -1697,61 +1697,61 @@ Ketchup Hard Choices and New Milestones markers, the busy chip and the banknote 
 
 Single prompts:
 
-`marker-milestone-depletion.png`
+`marker-milestone-depletion.png`: Token: marks a milestone type as gone (Ketchup Hard Choices).
 
 ```
 a single red cross stamp, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-remove-after-turn-2.png`
+`marker-remove-after-turn-2.png`: Token: on milestones that leave the game after turn 2 (Ketchup New Milestones).
 
 ```
 a single tear-off calendar page, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-busy-chip.png`
+`marker-busy-chip.png`: Token: on a busy marketeer and their campaign; the game writes the number.
 
 ```
 a single round poker chip, plain face, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-banknote.png`
+`marker-banknote.png`: Money: the face of a banknote; the game writes the amount.
 
 ```
 a single banknote with a plain oval in the middle, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-chain-red.png`
+`marker-chain-red.png`: Emblem: this chain's badge in the player panel, turn order and score.
 
 ```
 a single round red diner emblem with a star, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-chain-yellow.png`
+`marker-chain-yellow.png`: Emblem: this chain's badge in the player panel, turn order and score.
 
 ```
 a single round yellow emblem with a burger, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-chain-blue.png`
+`marker-chain-blue.png`: Emblem: this chain's badge in the player panel, turn order and score.
 
 ```
 a single round blue emblem with a rocket, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-chain-green.png`
+`marker-chain-green.png`: Emblem: this chain's badge in the player panel, turn order and score.
 
 ```
 a single round green emblem with a slice of pizza, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-chain-purple.png`
+`marker-chain-purple.png`: Emblem: this chain's badge in the player panel, turn order and score.
 
 ```
 a single round purple emblem with a crescent moon, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background
 ```
 
-`marker-chain-orange.png`
+`marker-chain-orange.png`: Emblem: this chain's badge in the player panel, turn order and score.
 
 ```
 a single round orange emblem with a palm tree, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background

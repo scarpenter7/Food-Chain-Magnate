@@ -339,6 +339,56 @@ OWN_STYLE = {'Card backs': PATTERN}
 # Cut-outs and top-down ground: a scene's lighting and mood make them muddy.
 MOODLESS = {'Roads', 'Ground'}
 
+# ------------------------------------------------------------------ what each picture is for
+
+# Where each picture shows in the game, by group, with exceptions by file name. Shown beside every prompt.
+ROLE = {
+    'employee': 'Card art: the picture on this employee\'s card (hand, company pyramid, hiring supply).',
+    'milestone': 'Card art: the picture on this milestone card.',
+    'road': 'Map terrain: one road square of the city grid, turned by the game to fit.',
+    'ground': 'Map terrain: repeating ground under every square that is not road.',
+    'house': 'Map piece: a house standing on the map; the game writes its number on it.',
+    'drinks': 'Map piece: a drink source that buyers collect from.',
+    'restaurant': 'Map piece: a player\'s restaurant on the map, in its chain\'s colour.',
+    'marketing': 'Map piece: a marketing campaign tile placed on the map.',
+    'back': 'Card back: the face-down side of this deck.',
+    'bank': 'Card art: a bank reserve card, picked in secret at the start.',
+    'phase': 'Phase banner: shown when this phase starts and at the head of the phase bar.',
+    'screen': 'Screen backdrop.',
+    'food': 'Icon: this good in a restaurant\'s stock, as demand on houses and on campaign tiles.',
+    'family': 'Icon: the emblem on the frame of every employee card in this job family.',
+    'icon': 'Icon: a small symbol beside numbers and in rules tips.',
+    'phase-icon': 'Icon: this phase\'s step in the phase bar.',
+    'marker': 'Token.',
+}
+ROLE_ITEM = {
+    'ground-park': 'Map terrain: a park square (Ketchup Lobbyists).',
+    'ground-rural': 'Map terrain: the rural area tile beyond the city (Ketchup Rural Marketeers).',
+    'house-garden-1': 'Map piece: a garden laid beside a house, which raises what it pays.',
+    'house-garden-2': 'Map piece: a garden laid beside a house, which raises what it pays.',
+    'house-apartment-1': 'Map piece: an apartment building (Ketchup New Districts).',
+    'house-apartment-2': 'Map piece: an apartment building (Ketchup New Districts).',
+    'restaurant-orange': 'Map piece: the sixth chain\'s restaurant (Ketchup 6 players).',
+    'restaurant-coming-soon': 'Map piece: a restaurant placed this turn that opens next turn (Coming Soon).',
+    'restaurant-coffee-shop': 'Map piece: a coffee shop beside a restaurant (Ketchup Coffee).',
+    'marketing-giant-billboard': 'Map piece: a giant billboard campaign in the rural area (Ketchup Rural Marketeers).',
+    'marketing-gourmet-guide': 'Map piece: a gourmet guide campaign tile (Ketchup Gourmet Food Critics).',
+    'marketing-freeway': 'Map piece: a freeway off-ramp linking the rural area to the city (Ketchup Rural Marketeers).',
+    'marketing-roadworks': 'Map marker: a road closed by roadworks (Ketchup Lobbyists).',
+    'screen-title': 'Screen backdrop: the title screen.',
+    'screen-table': 'Screen backdrop: behind the board during play.',
+    'screen-bank-break': 'Event screen: the moment the bank runs out of money for the first time.',
+    'screen-victory': 'Screen backdrop: the end-of-game results.',
+    'bank-reserve-prices': 'Card art: the alternate reserve card (Ketchup Reserve Prices).',
+    'marker-milestone-depletion': 'Token: marks a milestone type as gone (Ketchup Hard Choices).',
+    'marker-remove-after-turn-2': 'Token: on milestones that leave the game after turn 2 (Ketchup New Milestones).',
+    'marker-busy-chip': 'Token: on a busy marketeer and their campaign; the game writes the number.',
+    'marker-banknote': 'Money: the face of a banknote; the game writes the amount.',
+}
+ROLE_ITEM.update({f'marker-chain-{c}': 'Emblem: this chain\'s badge in the player panel, turn order and score.'
+                  for c in ('red', 'yellow', 'blue', 'green', 'purple', 'orange')})
+role = lambda file, group: ROLE_ITEM.get(file, ROLE[group])
+
 # ------------------------------------------------------------------ the document
 
 
@@ -374,11 +424,12 @@ out = ['# Art prompts', '',
        '**Original art only.** Nothing here should copy or echo the published game\'s illustrations or any real brand.', '',
        f'Style line: `{STYLE}`', '',
        '## What is in this list', '',
-       '| Part | Section | Pictures | Shape | File names | Tool |', '| --- | --- | --- | --- | --- | --- |']
+       '| Part | Section | What they are | Pictures | Shape | File names | Tool |', '| --- | --- | --- | --- | --- | --- | --- |']
 for part in PARTS:
     for name, group, ar, *_ in sections_of(part):
         n = len(dict(part[1][[s[0] for s in part[1]].index(name)][4]))
-        out.append(f'| {part[0].split(":")[0]} | {name} | {n} | {ar} | `{group}-NAME` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
+        kind = ROLE[group].split(':')[0].rstrip('.')
+        out.append(f'| {part[0].split(":")[0]} | {name} | {kind} | {n} | {ar} | `{group}-NAME` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
 out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all.', '']
 
 page, comfy = [], []
@@ -407,10 +458,10 @@ for part in PARTS:
             full = lambda n: comfy_full(frame, items[n])
             comfy += [{'file': f'{group}-{n}', 'prompt': full(n)} for n in names]
         out += ['Single prompts:', '']
-        for n in names: out += [f'`{group}-{n}.png`', '', '```', full(n), '```', '']
+        for n in names: out += [f'`{group}-{n}.png`: {role(f"{group}-{n}", group)}', '', '```', full(n), '```', '']
         page[-1]['sections'].append({'name': name, 'group': group, 'ar': ar, 'note': note.replace('`', ''), 'batches': batches,
                                      'suffix': tool == 'mj' and name not in NO_REFERENCE,
-                                     'items': [[f'{group}-{n}', full(n)] for n in names]})
+                                     'items': [[f'{group}-{n}', full(n), role(f'{group}-{n}', group)] for n in names]})
 
 here = os.path.dirname(os.path.abspath(__file__))
 template = open(os.path.join(here, 'prompts-page.html')).read()

@@ -87,6 +87,10 @@ section.sec { background: var(--surface); border: 1px solid var(--line); border-
 .file { text-align: left; background: none; border: 0; padding: 2px 0; cursor: pointer; font: 500 13px/1.4 var(--mono); overflow-wrap: anywhere; }
 .file:hover { color: var(--accent); }
 .file small { display: block; font: 12px var(--body); color: var(--muted); }
+.left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.role { font-size: 13px; line-height: 1.4; color: var(--ink); background: var(--well); border-radius: 6px; padding: 5px 8px; }
+.role b { font-weight: 600; }
+.role:empty { display: none; }
 .prompt { margin: 0; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; }
 .prompt .tail { color: var(--muted); }
 .copy { min-width: 96px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 13.5px; cursor: pointer; text-align: center; white-space: nowrap; }
@@ -219,17 +223,19 @@ DATA.parts.forEach((part, pi) => {
       });
       s.append(b);
     }
-    sec.items.forEach(([file, prompt]) => {
+    sec.items.forEach(([file, prompt, role]) => {
       total++;
-      const row = el('div', `row${has(file) ? ' copied' : ''}`); row.dataset.text = `${file} ${prompt}`.toLowerCase();
+      const row = el('div', `row${has(file) ? ' copied' : ''}`); row.dataset.text = `${file} ${role || ''} ${prompt}`.toLowerCase();
       const fb = el('button', 'file', `${file}.png`); fb.type = 'button'; fb.title = 'Copy the file name';
       const hint = el('small', '', 'file name');
+      const what = el('span', 'role'); { const i = (role || '').indexOf(':'); if (i > 0) { what.append(el('b', '', role.slice(0, i)), document.createTextNode(role.slice(i))); } else what.textContent = role || ''; }
       fb.append(hint);
       fb.addEventListener('click', async () => { const ok = await copyText(file); hint.textContent = ok ? 'name copied' : 'file name'; setTimeout(() => { hint.textContent = 'file name'; }, 1400); });
+      const left = el('div', 'left'); left.append(fb, what);
       const p = el('p', 'prompt'); p.append(document.createTextNode(prompt)); if (sec.suffix) p.append(el('span', 'tail'));   // a section with its own style takes no addition
       const btn = el('button', 'copy', label(file)); btn.type = 'button';
       btn.addEventListener('click', async () => { const ok = await copyText(sec.suffix ? withSuffix(prompt) : prompt, p); if (ok) mark([file]); flash(btn, ok, () => label(file)); });
-      row.append(fb, p, btn);
+      row.append(left, p, btn);
       rows.set(file, { row, btn, sec: s, part: box });
       s.append(row);
     });

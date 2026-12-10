@@ -6,6 +6,8 @@ A digital version of Splotter's *Food Chain Magnate*, for personal play.
 
 - `packages/engine` — the rules engine (TypeScript, no dependencies). Everything about what is legal and
   what happens lives here. See [its README](packages/engine/README.md).
+- `packages/ai` — computer players (four personalities, three difficulty levels). See
+  [its README](packages/ai/README.md) and [docs/AI_STRATEGY.md](docs/AI_STRATEGY.md).
 - `docs/RULES_DECISIONS.md` — where the engine had to choose between readings of the rules, and which
   component data still needs checking against the printed game.
 

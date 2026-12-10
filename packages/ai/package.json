@@ -1,0 +1,18 @@
+{
+  "name": "@fcm/ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Computer players for Food Chain Magnate. They only use the rules engine to know what is legal.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "tournament": "tsx scripts/tournament.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -33,6 +33,9 @@ const { state: next, events } = applyAction(state, options[0]); // throws Illega
 Helpers for UIs: `restaurantPlacements`, `campaignPlacements`, `enumerateRoutes`, `enumerateFlights`,
 `trainingPaths`, `paydayOptions`, `unitPrice`, `salaryDue`, `openSlots`, `rankChainsForHouse`
 (who would win a house right now), `housesReached` (what a campaign will hit).
+AI players also use the exported board helpers (`roadDistances`, `costInto`, `houseSquares`,
+`campaignCells`, `checkRoute`, `milestoneBonus`, `paydayError`…) so they measure things exactly as
+the rules do.
 
 ## Turn flow
 

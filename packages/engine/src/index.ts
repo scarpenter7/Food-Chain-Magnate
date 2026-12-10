@@ -24,3 +24,25 @@ export { TILES, rotateRows } from './data/tiles.js';
 export { EXPANSION_MODULES, EXPANSION_PRESETS, BASE_GAME, presetContent, validateContent, moduleOn } from './data/expansion.js';
 export { buildMap, tileOf, entranceCells } from './map.js';
 export { renderAscii } from './debug.js';
+
+// Helpers for AI players and UIs that need to reason about the board the way the rules do.
+export { playerEntrances, milestoneBonus, hasMilestone, hasDriveIn, cfoActive, waitressPay, countAtWork } from './state.js';
+export { paydayError, canFreeze, activePlayers } from './phases.js';
+export { roadDistances, costInto, houseSquares, blockOf } from './map.js';
+export {
+  campaignCells,
+  availableCampaignNumbers,
+  recruitCapacity,
+  buyerRange,
+  buyerPerSource,
+  checkRoute,
+  checkFlight,
+  validTrainingPath,
+  restaurantPlacementError,
+  placeHouseError,
+  newHouseCells,
+  campaignPlacementError,
+} from './working.js';
+export { marketingTile, SALARY, FREEZER_CAPACITY, BASE_UNIT_PRICE, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT } from './data/components.js';
+export { isManager, trainsInto } from './data/employees.js';
+export { trainingActions, greedyFreezer } from './legal.js';

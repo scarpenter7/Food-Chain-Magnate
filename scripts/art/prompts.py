@@ -37,12 +37,14 @@ NO_TEXT = ['text', 'lettering', 'words', 'numbers', 'logo', 'watermark']
 
 # ComfyUI (SDXL) prompts for the icons. White backdrop so scripts/art/cutout.py can lift each one off.
 # First ComfyUI run (2026-12-09): the look was right, but many came back on cream or coloured panels, patterns or frames,
-# and 'nigiri' became a wallpaper of fish. So: one object, a sticker on pure white with wide margins, and no backdrop of any kind.
-COMFY_STYLE = ('flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, '
+# and 'nigiri' became a wallpaper of fish. So: one object on pure white with wide margins, and no backdrop of any kind.
+# Second run: 'sticker' gave die-cut borders and badges, and 'diner' put a label on the mug; both are gone.
+COMFY_STYLE = ('flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, '
                'limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background')
 COMFY_NEGATIVE = ('text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, '
                   'drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, '
-                  'coloured background, background panel, square backdrop, vignette, texture background')
+                  'coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, '
+                  'packaging, brand name, photo background')
 COMFY_SETTINGS = {'checkpoint': 'sd_xl_base_1.0.safetensors', 'width': 1024, 'height': 1024, 'steps': 30, 'cfg': 6.5,
                   'sampler': 'dpmpp_2m', 'scheduler': 'karras', 'seeds': 4}
 
@@ -293,9 +295,9 @@ SLOTS = [
 ICON = 'a single {}'
 ICONS = [
     ('Food and drink', 'food', '1:1', ICON, {
-        'burger': 'cheeseburger', 'pizza': 'whole round pepperoni pizza seen from above', 'soda': 'curvy glass cola bottle', 'lemonade': 'glass of lemonade with a lemon slice',
-        'beer': 'frothy beer mug', 'kimchi': 'small earthenware bowl of red napa cabbage kimchi', 'sushi': 'two pieces of salmon nigiri sushi on a small wooden serving board', 'noodles': 'bowl of noodles with chopsticks',
-        'coffee': 'steaming diner coffee mug',
+        'burger': 'cheeseburger seen from the side, bun, patty, cheese and lettuce', 'pizza': 'whole round pepperoni pizza seen from above', 'soda': 'curvy glass cola bottle', 'lemonade': 'glass of lemonade with a lemon slice',
+        'beer': 'glass beer mug with a foamy head', 'kimchi': 'small bowl heaped with red spicy fermented cabbage leaves', 'sushi': 'pair of sushi pieces, small white rice blocks each topped with a slice of orange salmon', 'noodles': 'bowl of noodles with chopsticks',
+        'coffee': 'plain white coffee mug with steam rising',
     }, 'Goods in stock, on houses as demand and on campaigns. Each must read at the size of a letter.'),
     ('Job families', 'family', '1:1', ICON, {
         'management': 'necktie', 'kitchen': 'chef hat', 'drinks': 'crate of bottles', 'marketing': 'megaphone', 'recruiting': 'handshake',

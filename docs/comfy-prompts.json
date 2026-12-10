@@ -9,243 +9,243 @@
   "scheduler": "karras",
   "seeds": 4
  },
- "negative": "text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background",
+ "negative": "text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background",
  "items": [
   {
    "file": "food-burger",
-   "prompt": "a single cheeseburger, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single cheeseburger, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-pizza",
-   "prompt": "a single whole pizza, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single whole round pepperoni pizza seen from above, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-soda",
-   "prompt": "a single curvy glass cola bottle, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single curvy glass cola bottle, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-lemonade",
-   "prompt": "a single glass of lemonade with a lemon slice, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single glass of lemonade with a lemon slice, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-beer",
-   "prompt": "a single frothy beer mug, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single frothy beer mug, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-kimchi",
-   "prompt": "a single small bowl of red kimchi, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single small earthenware bowl of red napa cabbage kimchi, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-sushi",
-   "prompt": "a single pair of salmon nigiri, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single two pieces of salmon nigiri sushi on a small wooden serving board, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-noodles",
-   "prompt": "a single bowl of noodles with chopsticks, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single bowl of noodles with chopsticks, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "food-coffee",
-   "prompt": "a single steaming diner coffee mug, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single steaming diner coffee mug, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-management",
-   "prompt": "a single necktie, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single necktie, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-kitchen",
-   "prompt": "a single chef hat, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single chef hat, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-drinks",
-   "prompt": "a single crate of bottles, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single crate of bottles, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-marketing",
-   "prompt": "a single megaphone, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single megaphone, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-recruiting",
-   "prompt": "a single handshake, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single handshake, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-training",
-   "prompt": "a single graduation cap, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single graduation cap, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-pricing",
-   "prompt": "a single price tag, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single price tag, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-growth",
-   "prompt": "a single little house with a plus sign, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single little house with a plus sign, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-service",
-   "prompt": "a single serving tray, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single serving tray, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-ceo",
-   "prompt": "a single top hat, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single top hat, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-coffee",
-   "prompt": "a single espresso cup, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single espresso cup, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-lobbying",
-   "prompt": "a single fedora hat, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single fedora hat, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-star",
-   "prompt": "a single movie camera, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single movie camera, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-cash",
-   "prompt": "a single stack of green banknotes, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single stack of green banknotes, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-salary",
-   "prompt": "a single pay envelope, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single pay envelope, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-hire",
-   "prompt": "a single open door, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single open door, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-train",
-   "prompt": "a single stack of books with an arrow up, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single stack of books with an arrow up, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-range-road",
-   "prompt": "a single road signpost, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single road signpost, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-range-air",
-   "prompt": "a single small airship, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single small airship, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-house",
-   "prompt": "a single small suburban house, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single small suburban house, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-garden",
-   "prompt": "a single potted flower, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single potted flower, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-demand",
-   "prompt": "a single speech bubble, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single speech bubble, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-turn-order",
-   "prompt": "a single ladder, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single ladder, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-busy",
-   "prompt": "a single hourglass, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single hourglass, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-freezer",
-   "prompt": "a single chest freezer, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single chest freezer, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-bank",
-   "prompt": "a single bank building with columns, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single bank building with columns, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-milestone",
-   "prompt": "a single trophy, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single trophy, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-ceo-slots",
-   "prompt": "a single three empty chairs, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single three empty chairs, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-unit-price",
-   "prompt": "a single price tag, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single price tag, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-distance",
-   "prompt": "a single footprints, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single footprints, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-entrance",
-   "prompt": "a single door with an arrow, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single door with an arrow, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-eternal",
-   "prompt": "a single infinity ribbon, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single infinity ribbon, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-drive-in",
-   "prompt": "a single convertible car, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single convertible car, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-restructuring",
-   "prompt": "a single organisation chart, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single organisation chart, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-order-of-business",
-   "prompt": "a single numbered podium, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single numbered podium, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-working-9-to-5",
-   "prompt": "a single punch clock, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single punch clock, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-dinnertime",
-   "prompt": "a single knife and fork, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single knife and fork, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-payday",
-   "prompt": "a single pay envelope with coins, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single pay envelope with coins, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-marketing-campaigns",
-   "prompt": "a single billboard, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single billboard, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-cleanup",
-   "prompt": "a single broom, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single broom, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-milestone-depletion",
-   "prompt": "a single red cross stamp, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single red cross stamp, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-remove-after-turn-2",
-   "prompt": "a single tear-off calendar page, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single tear-off calendar page, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-busy-chip",
-   "prompt": "a single round poker chip, plain face, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round poker chip, plain face, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-banknote",
-   "prompt": "a single banknote with a plain oval in the middle, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single banknote with a plain oval in the middle, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-red",
-   "prompt": "a single round red diner emblem with a star, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round red diner emblem with a star, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-yellow",
-   "prompt": "a single round yellow emblem with a burger, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round yellow emblem with a burger, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-blue",
-   "prompt": "a single round blue emblem with a rocket, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round blue emblem with a rocket, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-green",
-   "prompt": "a single round green emblem with a slice of pizza, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round green emblem with a slice of pizza, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-purple",
-   "prompt": "a single round purple emblem with a crescent moon, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round purple emblem with a crescent moon, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-orange",
-   "prompt": "a single round orange emblem with a palm tree, flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background"
+   "prompt": "a single round orange emblem with a palm tree, flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   }
  ]
 }

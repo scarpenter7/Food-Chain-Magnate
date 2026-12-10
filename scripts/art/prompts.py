@@ -36,10 +36,13 @@ PATTERN = 'mid-century modern printed pattern, flat screen-printed colour, limit
 NO_TEXT = ['text', 'lettering', 'words', 'numbers', 'logo', 'watermark']
 
 # ComfyUI (SDXL) prompts for the icons. White backdrop so scripts/art/cutout.py can lift each one off.
-COMFY_STYLE = ('flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, '
-               'limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background')
+# First ComfyUI run (2026-12-09): the look was right, but many came back on cream or coloured panels, patterns or frames,
+# and 'nigiri' became a wallpaper of fish. So: one object, a sticker on pure white with wide margins, and no backdrop of any kind.
+COMFY_STYLE = ('flat mid-century advertising sticker icon, one bold simple object, thick clean outline, screen-printed flat colour, '
+               'limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background')
 COMFY_NEGATIVE = ('text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, '
-                  'drop shadow, frame, border, multiple objects, cluttered, busy background')
+                  'drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, '
+                  'coloured background, background panel, square backdrop, vignette, texture background')
 COMFY_SETTINGS = {'checkpoint': 'sd_xl_base_1.0.safetensors', 'width': 1024, 'height': 1024, 'steps': 30, 'cfg': 6.5,
                   'sampler': 'dpmpp_2m', 'scheduler': 'karras', 'seeds': 4}
 
@@ -290,8 +293,8 @@ SLOTS = [
 ICON = 'a single {}'
 ICONS = [
     ('Food and drink', 'food', '1:1', ICON, {
-        'burger': 'cheeseburger', 'pizza': 'whole pizza', 'soda': 'curvy glass cola bottle', 'lemonade': 'glass of lemonade with a lemon slice',
-        'beer': 'frothy beer mug', 'kimchi': 'small bowl of red kimchi', 'sushi': 'pair of salmon nigiri', 'noodles': 'bowl of noodles with chopsticks',
+        'burger': 'cheeseburger', 'pizza': 'whole round pepperoni pizza seen from above', 'soda': 'curvy glass cola bottle', 'lemonade': 'glass of lemonade with a lemon slice',
+        'beer': 'frothy beer mug', 'kimchi': 'small earthenware bowl of red napa cabbage kimchi', 'sushi': 'two pieces of salmon nigiri sushi on a small wooden serving board', 'noodles': 'bowl of noodles with chopsticks',
         'coffee': 'steaming diner coffee mug',
     }, 'Goods in stock, on houses as demand and on campaigns. Each must read at the size of a letter.'),
     ('Job families', 'family', '1:1', ICON, {

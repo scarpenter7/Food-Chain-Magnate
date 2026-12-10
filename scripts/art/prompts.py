@@ -48,12 +48,18 @@ COMFY_SETTINGS = {'checkpoint': 'sd_xl_base_1.0.safetensors', 'width': 1024, 'he
 PORTRAIT = ('portrait of {}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, '
             'plain cream backdrop')
 # Employees are painted by how far up their career path they are, as Mage Knight's enemies were by Fame.
+# Sam (2026-12-09): the stronger an employee is in the game, the older and more executive they look; the low rungs the opposite.
+# Age and bearing come from the rung; what they wear and hold comes from the subject.
 RUNG = {
-    1: 'young and eager, a little unsure, plain simple work clothes, modest pose',
-    2: 'capable and practised, neat pressed uniform, easy confident smile',
-    3: 'polished and important, crisp tailored clothes, self-assured commanding pose',
-    4: 'a captain of industry, immaculate expensive clothes, gleaming, radiating success',
+    1: 'a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all',
+    2: 'a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile',
+    3: 'a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing',
+    4: 'a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, '
+       'commanding boardroom presence, radiating wealth and authority',
 }
+# Kept out of each rung, so a beginner never looks senior and an executive never looks junior.
+RUNG_NO = {1: ['grey hair', 'wrinkles', 'beard', 'tailored suit'], 2: ['grey hair'], 4: ['young face', 'teenager']}
+RUNG_OF = {}
 MOMENT = '{}, a proud first-time moment, small-town America in the 1950s'
 SCENE = '{}, wide scene, small-town America in the 1950s'
 CUTOUT = '{}, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath'
@@ -66,6 +72,7 @@ TOPDOWN = 'top-down view of {}, flat map illustration, seen straight from above,
 
 def staff(entries):
     """{id: (rung, subject)} -> {id: subject with the rung's look}"""
+    RUNG_OF.update({k: r for k, (r, _) in entries.items()})
     return {k: f'{s}, {RUNG[r]}' for k, (r, s) in entries.items()}
 
 EMPLOYEES = [
@@ -74,9 +81,9 @@ EMPLOYEES = [
         'management-trainee': (1, 'a young man in an oversized grey suit and skinny tie clutching a clipboard'),
         'junior-vice-president': (2, 'a young executive in a navy suit holding a leather briefcase and a memo'),
         'vice-president': (3, 'a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil'),
-        'senior-vice-president': (3, 'a silver-templed executive in a double-breasted suit at a desk with three telephones'),
+        'senior-vice-president': (4, 'a silver-templed executive in a double-breasted suit at a desk with three telephones'),
         'executive-vice-president': (4, 'a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline'),
-    }), 'The CEO and the managers who widen the company. The higher the title, the grander the person.'),
+    }), 'The CEO and the managers who widen the company. The higher the title, the older and grander the person.'),
     ('Kitchen', 'employee', '4:5', PORTRAIT, staff({
         'kitchen-trainee': (1, 'a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly'),
         'burger-cook': (2, 'a short-order cook in a white apron flipping a burger patty with a spatula'),
@@ -88,7 +95,7 @@ EMPLOYEES = [
         'errand-boy': (1, 'a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles'),
         'cart-operator': (2, 'a street vendor in a striped jacket pushing a drinks cart loaded with bottles'),
         'truck-driver': (3, 'a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates'),
-        'zeppelin-pilot': (4, 'an aviator in goggles and a leather flying jacket at the window of an airship gondola with crates of bottles beside him'),
+        'zeppelin-pilot': (4, 'a silver-haired airship commodore in a gold-braided captain\'s uniform at the window of an airship gondola with crates of bottles beside him'),
     }), 'They fetch drinks from the sources on the map. Each rung reaches further, so each looks more far-travelled.'),
     ('Marketing', 'employee', '4:5', PORTRAIT, staff({
         'marketing-trainee': (1, 'a young assistant in a cardigan carrying a rolled-up poster and a paste bucket'),
@@ -99,25 +106,25 @@ EMPLOYEES = [
     ('Recruiting and training', 'employee', '4:5', PORTRAIT, staff({
         'recruiting-girl': (1, 'a cheerful young recruiter in a cardigan holding a stack of application forms'),
         'recruiting-manager': (2, 'a personnel manager in a blouse and blazer shaking hands with a new hire across a desk'),
-        'hr-director': (3, 'an imposing personnel director in a tailored suit beside a wall of filing cabinets'),
-        'trainer': (1, 'a friendly instructor with a wooden pointer at a blackboard chalked with a diagram of a burger'),
+        'hr-director': (4, 'an imposing personnel director in a tailored suit beside a wall of filing cabinets'),
+        'trainer': (1, 'a young instructor fresh out of training with a wooden pointer at a blackboard chalked with a diagram of a burger'),
         'coach': (2, 'a brisk coach in a sweater vest with a whistle and a stopwatch'),
         'guru': (4, 'a serene business guru in an expensive suit sitting cross-legged on a boardroom table, eyes closed, one hand raised'),
     })),
     ('Pricing and money', 'employee', '4:5', PORTRAIT, staff({
         'pricing-manager': (2, 'a clerk in sleeve garters holding up a red price tag and a pencil'),
-        'discount-manager': (2, 'a saleswoman snipping a coupon with big scissors, a red sale tag pinned to her lapel'),
+        'discount-manager': (3, 'a sharp sales manager in a smart skirt suit snipping a coupon with big scissors, a red sale tag pinned to her lapel'),
         'luxuries-manager': (3, 'an elegant head waiter in a tuxedo presenting a silver cloche'),
         'cfo': (4, 'a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes'),
     })),
     ('Growth and service', 'employee', '4:5', PORTRAIT, staff({
         'new-business-developer': (2, 'a builder in a hard hat holding rolled blueprints in front of a newly built suburban house'),
         'local-manager': (2, 'a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant'),
-        'regional-manager': (3, 'a regional manager pointing at a wall map pinned with little flags, car keys in his other hand'),
+        'regional-manager': (4, 'a regional director in a fine suit pointing at a wall map pinned with little flags, car keys in his other hand'),
         'waitress': (1, 'a waitress on roller skates balancing a tray of burgers and sodas'),
     })),
     ('Ketchup: new food', 'employee', '4:5', PORTRAIT, staff({
-        'fry-chef': (2, 'a fry cook lifting a wire basket of golden french fries out of a fryer'),
+        'fry-chef': (3, 'a veteran fry chef lifting a wire basket of golden french fries out of a fryer'),
         'kimchi-master': (3, 'a master cook in a white jacket holding up a large earthenware jar of kimchi'),
         'sushi-cook': (2, 'a cook in a white headband slicing fish on a wooden board'),
         'sushi-chef': (3, 'a sushi master in crisp whites presenting a wooden platter of nigiri'),
@@ -128,16 +135,16 @@ EMPLOYEES = [
         'lead-barista': (3, 'a smart head barista in a waistcoat behind a gleaming chrome espresso machine'),
     }), 'Ketchup modules: Fry Chefs, Kimchi, Sushi, Noodles, Coffee.'),
     ('Ketchup: new staff', 'employee', '4:5', PORTRAIT, staff({
-        'night-shift-manager': (2, 'a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign'),
+        'night-shift-manager': (3, 'a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign'),
         'mass-marketeer': (3, 'an announcer with a megaphone standing on a soapbox before a crowd'),
-        'rural-marketeer': (2, 'a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster'),
+        'rural-marketeer': (3, 'a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster'),
         'gourmet-food-critic': (3, 'a stern food critic in a bow tie tasting from a fork, a notebook open beside his plate'),
         'lobbyist': (3, 'a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall, a rolled street plan under his arm'),
     }), 'Ketchup modules: Night Shift Managers, Mass Marketeers, Rural Marketeers, Gourmet Food Critics, Lobbyists.'),
     ('Ketchup: movie stars', 'employee', '4:5', PORTRAIT, staff({
-        'd-movie-star': (1, 'a hopeful starlet in a modest dress holding out a signed headshot'),
+        'd-movie-star': (2, 'a hopeful starlet in a modest dress holding out a signed headshot'),
         'c-movie-star': (3, 'a rising film star in a sequined dress signing an autograph book'),
-        'b-movie-star': (4, 'a dazzling film star in an evening gown under a spotlight amid popping flashbulbs'),
+        'b-movie-star': (4, 'a dazzling film legend in an evening gown under a spotlight amid popping flashbulbs'),
     }), 'Trained from Waitresses. The B star is the biggest draw, so the most glamorous.'),
 ]
 
@@ -313,7 +320,7 @@ ICONS = [
 
 PARTS = [
     ('Part 1: staff', EMPLOYEES, 'mj',
-     'Every employee card, base game and Ketchup. Portraits, upright. Weaker roles look greener; top roles look like tycoons.'),
+     'Every employee card, base game and Ketchup. Portraits, upright. Four rungs by strength in the game: entry-level hires are gangly teenagers, trained staff are in their twenties, senior roles in their forties, and the top of each career path (CEO, Senior and Executive VPs, Brand Director, HR Director, Guru, CFO, Regional Manager, Zeppelin Pilot, the B-movie star) are silver-haired executives.'),
     ('Part 2: milestones', MILESTONES, 'mj',
      'Every milestone, base game and Ketchup. Each one is the first time something happens, celebrated like an advertisement.'),
     ('Part 3: the map', MAP, 'mj',
@@ -340,11 +347,11 @@ def sections_of(part):
         yield s[0], s[1], s[2], s[3], s[4], (s[5] if len(s) > 5 else ''), (s[6] if len(s) > 6 else '')
 
 
-def mj_full(name, frame, subject, ar, extra):
+def mj_full(name, frame, subject, ar, extra, avoid=()):
     style = OWN_STYLE.get(name, STYLE)
     if name in MOODLESS: style = style.replace('cheerful optimistic mood, ', '')
     flags = f' {extra}' if extra else ''
-    return f'{frame.format(subject)}, {style} --ar {ar}{flags} --no {", ".join(NO_TEXT)}'
+    return f'{frame.format(subject)}, {style} --ar {ar}{flags} --no {", ".join(NO_TEXT + list(avoid))}'
 
 
 def comfy_full(frame, subject):
@@ -385,13 +392,17 @@ for part in PARTS:
         names = list(items)
         batches = []
         if tool == 'mj':
-            for i in range(0, len(names), 10):
-                chunk = names[i:i + 10]
-                subj = '{' + ', '.join(items[n].replace(',', '') for n in chunk) + '}'
-                batches.append({'files': [f'{group}-{n}' for n in chunk], 'prompt': mj_full(name, frame, subj, ar, extra)})
+            avoid = lambda n: RUNG_NO.get(RUNG_OF.get(n), []) if group == 'employee' else []
+            # One paste shares one set of parameters, so pictures with different negatives go in different batches.
+            for key in dict.fromkeys(tuple(avoid(n)) for n in names):
+                same = [n for n in names if tuple(avoid(n)) == key]
+                for i in range(0, len(same), 10):
+                    chunk = same[i:i + 10]
+                    subj = '{' + ', '.join(items[n].replace(',', '') for n in chunk) + '}'
+                    batches.append({'files': [f'{group}-{n}' for n in chunk], 'prompt': mj_full(name, frame, subj, ar, extra, key)})
             out += [f'Batch prompt{"s" if len(batches) > 1 else ""}:', '']
             for b in batches: out += ['```', b['prompt'], '```', '']
-            full = lambda n: mj_full(name, frame, items[n], ar, extra)
+            full = lambda n: mj_full(name, frame, items[n], ar, extra, avoid(n))
         else:
             full = lambda n: comfy_full(frame, items[n])
             comfy += [{'file': f'{group}-{n}', 'prompt': full(n)} for n in names]

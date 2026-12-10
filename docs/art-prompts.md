@@ -57,18 +57,30 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 
 ## Part 1: staff
 
-Every employee card, base game and Ketchup. Portraits, upright. Weaker roles look greener; top roles look like tycoons.
+Every employee card, base game and Ketchup. Portraits, upright. Four rungs by strength in the game: entry-level hires are gangly teenagers, trained staff are in their twenties, senior roles in their forties, and the top of each career path (CEO, Senior and Executive VPs, Brand Director, HR Director, Guru, CFO, Regional Manager, Zeppelin Pilot, the B-movie star) are silver-haired executives.
 
 ### Management
 
 Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
-The CEO and the managers who widen the company. The higher the title, the grander the person.
+The CEO and the managers who widen the company. The higher the title, the older and grander the person.
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a beaming company founder in a sharp charcoal suit holding a hamburger aloft like a trophy one hand on his hip a captain of industry immaculate expensive clothes gleaming radiating success, a young man in an oversized grey suit and skinny tie clutching a clipboard young and eager a little unsure plain simple work clothes modest pose, a young executive in a navy suit holding a leather briefcase and a memo capable and practised neat pressed uniform easy confident smile, a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil polished and important crisp tailored clothes self-assured commanding pose, a silver-templed executive in a double-breasted suit at a desk with three telephones polished and important crisp tailored clothes self-assured commanding pose, a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline a captain of industry immaculate expensive clothes gleaming radiating success}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a beaming company founder in a sharp charcoal suit holding a hamburger aloft like a trophy one hand on his hip a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority, a silver-templed executive in a double-breasted suit at a desk with three telephones a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority, a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
+```
+
+```
+portrait of {a young man in an oversized grey suit and skinny tie clutching a clipboard a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
+```
+
+```
+portrait of {a young executive in a navy suit holding a leather briefcase and a memo a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 Single prompts:
@@ -76,37 +88,37 @@ Single prompts:
 `employee-ceo.png`
 
 ```
-portrait of a beaming company founder in a sharp charcoal suit holding a hamburger aloft like a trophy, one hand on his hip, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a beaming company founder in a sharp charcoal suit holding a hamburger aloft like a trophy, one hand on his hip, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 `employee-management-trainee.png`
 
 ```
-portrait of a young man in an oversized grey suit and skinny tie clutching a clipboard, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a young man in an oversized grey suit and skinny tie clutching a clipboard, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-junior-vice-president.png`
 
 ```
-portrait of a young executive in a navy suit holding a leather briefcase and a memo, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a young executive in a navy suit holding a leather briefcase and a memo, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-vice-president.png`
 
 ```
-portrait of a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-senior-vice-president.png`
 
 ```
-portrait of a silver-templed executive in a double-breasted suit at a desk with three telephones, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a silver-templed executive in a double-breasted suit at a desk with three telephones, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 `employee-executive-vice-president.png`
 
 ```
-portrait of a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 ### Kitchen
@@ -115,10 +127,18 @@ Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
 Cooks make the food. A trainee makes one; a chef makes eight and looks it.
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly young and eager a little unsure plain simple work clothes modest pose, a short-order cook in a white apron flipping a burger patty with a spatula capable and practised neat pressed uniform easy confident smile, a proud burger chef in a tall white toque holding a tray stacked high with burgers polished and important crisp tailored clothes self-assured commanding pose, a pizza cook in a white apron tossing a disc of dough into the air capable and practised neat pressed uniform easy confident smile, a proud moustached pizza chef in a tall white toque holding a large pizza on a wooden peel polished and important crisp tailored clothes self-assured commanding pose}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
+```
+
+```
+portrait of {a short-order cook in a white apron flipping a burger patty with a spatula a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile, a pizza cook in a white apron tossing a disc of dough into the air a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a proud burger chef in a tall white toque holding a tray stacked high with burgers a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a proud moustached pizza chef in a tall white toque holding a large pizza on a wooden peel a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 Single prompts:
@@ -126,31 +146,31 @@ Single prompts:
 `employee-kitchen-trainee.png`
 
 ```
-portrait of a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-burger-cook.png`
 
 ```
-portrait of a short-order cook in a white apron flipping a burger patty with a spatula, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a short-order cook in a white apron flipping a burger patty with a spatula, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-burger-chef.png`
 
 ```
-portrait of a proud burger chef in a tall white toque holding a tray stacked high with burgers, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a proud burger chef in a tall white toque holding a tray stacked high with burgers, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-pizza-cook.png`
 
 ```
-portrait of a pizza cook in a white apron tossing a disc of dough into the air, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a pizza cook in a white apron tossing a disc of dough into the air, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-pizza-chef.png`
 
 ```
-portrait of a proud moustached pizza chef in a tall white toque holding a large pizza on a wooden peel, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a proud moustached pizza chef in a tall white toque holding a large pizza on a wooden peel, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 ### Drinks buyers
@@ -159,10 +179,22 @@ Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
 They fetch drinks from the sources on the map. Each rung reaches further, so each looks more far-travelled.
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles young and eager a little unsure plain simple work clothes modest pose, a street vendor in a striped jacket pushing a drinks cart loaded with bottles capable and practised neat pressed uniform easy confident smile, a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates polished and important crisp tailored clothes self-assured commanding pose, an aviator in goggles and a leather flying jacket at the window of an airship gondola with crates of bottles beside him a captain of industry immaculate expensive clothes gleaming radiating success}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
+```
+
+```
+portrait of {a street vendor in a striped jacket pushing a drinks cart loaded with bottles a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+```
+
+```
+portrait of {a silver-haired airship commodore in a gold-braided captain's uniform at the window of an airship gondola with crates of bottles beside him a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 Single prompts:
@@ -170,25 +202,25 @@ Single prompts:
 `employee-errand-boy.png`
 
 ```
-portrait of a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-cart-operator.png`
 
 ```
-portrait of a street vendor in a striped jacket pushing a drinks cart loaded with bottles, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a street vendor in a striped jacket pushing a drinks cart loaded with bottles, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-truck-driver.png`
 
 ```
-portrait of a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-zeppelin-pilot.png`
 
 ```
-portrait of an aviator in goggles and a leather flying jacket at the window of an airship gondola with crates of bottles beside him, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a silver-haired airship commodore in a gold-braided captain's uniform at the window of an airship gondola with crates of bottles beside him, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 ### Marketing
@@ -197,10 +229,22 @@ Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
 They place billboards, mailers, airplanes and radio campaigns.
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a young assistant in a cardigan carrying a rolled-up poster and a paste bucket young and eager a little unsure plain simple work clothes modest pose, an ad man in shirtsleeves with a pencil behind his ear holding up a poster sketch capable and practised neat pressed uniform easy confident smile, an advertising executive in a smart suit presenting a storyboard on an easel polished and important crisp tailored clothes self-assured commanding pose, a glamorous advertising director in a sharp suit holding a cocktail before a wall of framed advertisements a captain of industry immaculate expensive clothes gleaming radiating success}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a young assistant in a cardigan carrying a rolled-up poster and a paste bucket a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
+```
+
+```
+portrait of {an ad man in shirtsleeves with a pencil behind his ear holding up a poster sketch a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {an advertising executive in a smart suit presenting a storyboard on an easel a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+```
+
+```
+portrait of {a glamorous advertising director in a sharp suit holding a cocktail before a wall of framed advertisements a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 Single prompts:
@@ -208,35 +252,43 @@ Single prompts:
 `employee-marketing-trainee.png`
 
 ```
-portrait of a young assistant in a cardigan carrying a rolled-up poster and a paste bucket, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a young assistant in a cardigan carrying a rolled-up poster and a paste bucket, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-campaign-manager.png`
 
 ```
-portrait of an ad man in shirtsleeves with a pencil behind his ear holding up a poster sketch, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of an ad man in shirtsleeves with a pencil behind his ear holding up a poster sketch, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-brand-manager.png`
 
 ```
-portrait of an advertising executive in a smart suit presenting a storyboard on an easel, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of an advertising executive in a smart suit presenting a storyboard on an easel, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-brand-director.png`
 
 ```
-portrait of a glamorous advertising director in a sharp suit holding a cocktail before a wall of framed advertisements, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a glamorous advertising director in a sharp suit holding a cocktail before a wall of framed advertisements, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 ### Recruiting and training
 
 Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a cheerful young recruiter in a cardigan holding a stack of application forms young and eager a little unsure plain simple work clothes modest pose, a personnel manager in a blouse and blazer shaking hands with a new hire across a desk capable and practised neat pressed uniform easy confident smile, an imposing personnel director in a tailored suit beside a wall of filing cabinets polished and important crisp tailored clothes self-assured commanding pose, a friendly instructor with a wooden pointer at a blackboard chalked with a diagram of a burger young and eager a little unsure plain simple work clothes modest pose, a brisk coach in a sweater vest with a whistle and a stopwatch capable and practised neat pressed uniform easy confident smile, a serene business guru in an expensive suit sitting cross-legged on a boardroom table eyes closed one hand raised a captain of industry immaculate expensive clothes gleaming radiating success}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a cheerful young recruiter in a cardigan holding a stack of application forms a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all, a young instructor fresh out of training with a wooden pointer at a blackboard chalked with a diagram of a burger a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
+```
+
+```
+portrait of {a personnel manager in a blouse and blazer shaking hands with a new hire across a desk a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile, a brisk coach in a sweater vest with a whistle and a stopwatch a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {an imposing personnel director in a tailored suit beside a wall of filing cabinets a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority, a serene business guru in an expensive suit sitting cross-legged on a boardroom table eyes closed one hand raised a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 Single prompts:
@@ -244,47 +296,55 @@ Single prompts:
 `employee-recruiting-girl.png`
 
 ```
-portrait of a cheerful young recruiter in a cardigan holding a stack of application forms, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a cheerful young recruiter in a cardigan holding a stack of application forms, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-recruiting-manager.png`
 
 ```
-portrait of a personnel manager in a blouse and blazer shaking hands with a new hire across a desk, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a personnel manager in a blouse and blazer shaking hands with a new hire across a desk, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-hr-director.png`
 
 ```
-portrait of an imposing personnel director in a tailored suit beside a wall of filing cabinets, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of an imposing personnel director in a tailored suit beside a wall of filing cabinets, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 `employee-trainer.png`
 
 ```
-portrait of a friendly instructor with a wooden pointer at a blackboard chalked with a diagram of a burger, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a young instructor fresh out of training with a wooden pointer at a blackboard chalked with a diagram of a burger, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-coach.png`
 
 ```
-portrait of a brisk coach in a sweater vest with a whistle and a stopwatch, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a brisk coach in a sweater vest with a whistle and a stopwatch, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-guru.png`
 
 ```
-portrait of a serene business guru in an expensive suit sitting cross-legged on a boardroom table, eyes closed, one hand raised, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a serene business guru in an expensive suit sitting cross-legged on a boardroom table, eyes closed, one hand raised, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 ### Pricing and money
 
 Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a clerk in sleeve garters holding up a red price tag and a pencil capable and practised neat pressed uniform easy confident smile, a saleswoman snipping a coupon with big scissors a red sale tag pinned to her lapel capable and practised neat pressed uniform easy confident smile, an elegant head waiter in a tuxedo presenting a silver cloche polished and important crisp tailored clothes self-assured commanding pose, a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes a captain of industry immaculate expensive clothes gleaming radiating success}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a clerk in sleeve garters holding up a red price tag and a pencil a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a sharp sales manager in a smart skirt suit snipping a coupon with big scissors a red sale tag pinned to her lapel a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, an elegant head waiter in a tuxedo presenting a silver cloche a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+```
+
+```
+portrait of {a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 Single prompts:
@@ -292,35 +352,43 @@ Single prompts:
 `employee-pricing-manager.png`
 
 ```
-portrait of a clerk in sleeve garters holding up a red price tag and a pencil, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a clerk in sleeve garters holding up a red price tag and a pencil, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-discount-manager.png`
 
 ```
-portrait of a saleswoman snipping a coupon with big scissors, a red sale tag pinned to her lapel, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a sharp sales manager in a smart skirt suit snipping a coupon with big scissors, a red sale tag pinned to her lapel, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-luxuries-manager.png`
 
 ```
-portrait of an elegant head waiter in a tuxedo presenting a silver cloche, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of an elegant head waiter in a tuxedo presenting a silver cloche, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-cfo.png`
 
 ```
-portrait of a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 ### Growth and service
 
 Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a builder in a hard hat holding rolled blueprints in front of a newly built suburban house capable and practised neat pressed uniform easy confident smile, a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant capable and practised neat pressed uniform easy confident smile, a regional manager pointing at a wall map pinned with little flags car keys in his other hand polished and important crisp tailored clothes self-assured commanding pose, a waitress on roller skates balancing a tray of burgers and sodas young and eager a little unsure plain simple work clothes modest pose}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a builder in a hard hat holding rolled blueprints in front of a newly built suburban house a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile, a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a regional director in a fine suit pointing at a wall map pinned with little flags car keys in his other hand a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
+```
+
+```
+portrait of {a waitress on roller skates balancing a tray of burgers and sodas a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 Single prompts:
@@ -328,25 +396,25 @@ Single prompts:
 `employee-new-business-developer.png`
 
 ```
-portrait of a builder in a hard hat holding rolled blueprints in front of a newly built suburban house, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a builder in a hard hat holding rolled blueprints in front of a newly built suburban house, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-local-manager.png`
 
 ```
-portrait of a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-regional-manager.png`
 
 ```
-portrait of a regional manager pointing at a wall map pinned with little flags, car keys in his other hand, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a regional director in a fine suit pointing at a wall map pinned with little flags, car keys in his other hand, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 `employee-waitress.png`
 
 ```
-portrait of a waitress on roller skates balancing a tray of burgers and sodas, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a waitress on roller skates balancing a tray of burgers and sodas, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 ### Ketchup: new food
@@ -355,10 +423,18 @@ Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
 Ketchup modules: Fry Chefs, Kimchi, Sushi, Noodles, Coffee.
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a fry cook lifting a wire basket of golden french fries out of a fryer capable and practised neat pressed uniform easy confident smile, a master cook in a white jacket holding up a large earthenware jar of kimchi polished and important crisp tailored clothes self-assured commanding pose, a cook in a white headband slicing fish on a wooden board capable and practised neat pressed uniform easy confident smile, a sushi master in crisp whites presenting a wooden platter of nigiri polished and important crisp tailored clothes self-assured commanding pose, a cook lifting noodles from a steaming pot with a wire strainer capable and practised neat pressed uniform easy confident smile, a noodle master stretching long hand-pulled noodles between outstretched arms polished and important crisp tailored clothes self-assured commanding pose, a young counter hand in an apron holding a glass coffee pot young and eager a little unsure plain simple work clothes modest pose, a barista pouring coffee from a pot into a thick diner mug capable and practised neat pressed uniform easy confident smile, a smart head barista in a waistcoat behind a gleaming chrome espresso machine polished and important crisp tailored clothes self-assured commanding pose}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a veteran fry chef lifting a wire basket of golden french fries out of a fryer a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a master cook in a white jacket holding up a large earthenware jar of kimchi a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a sushi master in crisp whites presenting a wooden platter of nigiri a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a noodle master stretching long hand-pulled noodles between outstretched arms a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a smart head barista in a waistcoat behind a gleaming chrome espresso machine a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+```
+
+```
+portrait of {a cook in a white headband slicing fish on a wooden board a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile, a cook lifting noodles from a steaming pot with a wire strainer a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile, a barista pouring coffee from a pot into a thick diner mug a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a young counter hand in an apron holding a glass coffee pot a fresh-faced teenager of about seventeen a raw beginner cheap ill-fitting clothes gangly awkward posture nervous eager grin no authority at all}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 Single prompts:
@@ -366,55 +442,55 @@ Single prompts:
 `employee-fry-chef.png`
 
 ```
-portrait of a fry cook lifting a wire basket of golden french fries out of a fryer, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a veteran fry chef lifting a wire basket of golden french fries out of a fryer, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-kimchi-master.png`
 
 ```
-portrait of a master cook in a white jacket holding up a large earthenware jar of kimchi, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a master cook in a white jacket holding up a large earthenware jar of kimchi, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-sushi-cook.png`
 
 ```
-portrait of a cook in a white headband slicing fish on a wooden board, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a cook in a white headband slicing fish on a wooden board, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-sushi-chef.png`
 
 ```
-portrait of a sushi master in crisp whites presenting a wooden platter of nigiri, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a sushi master in crisp whites presenting a wooden platter of nigiri, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-noodle-cook.png`
 
 ```
-portrait of a cook lifting noodles from a steaming pot with a wire strainer, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a cook lifting noodles from a steaming pot with a wire strainer, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-noodle-chef.png`
 
 ```
-portrait of a noodle master stretching long hand-pulled noodles between outstretched arms, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a noodle master stretching long hand-pulled noodles between outstretched arms, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-barista-trainee.png`
 
 ```
-portrait of a young counter hand in an apron holding a glass coffee pot, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a young counter hand in an apron holding a glass coffee pot, a fresh-faced teenager of about seventeen, a raw beginner, cheap ill-fitting clothes, gangly awkward posture, nervous eager grin, no authority at all, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair, wrinkles, beard, tailored suit
 ```
 
 `employee-barista.png`
 
 ```
-portrait of a barista pouring coffee from a pot into a thick diner mug, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a barista pouring coffee from a pot into a thick diner mug, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-lead-barista.png`
 
 ```
-portrait of a smart head barista in a waistcoat behind a gleaming chrome espresso machine, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a smart head barista in a waistcoat behind a gleaming chrome espresso machine, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 ### Ketchup: new staff
@@ -426,7 +502,7 @@ Ketchup modules: Night Shift Managers, Mass Marketeers, Rural Marketeers, Gourme
 Batch prompt:
 
 ```
-portrait of {a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign capable and practised neat pressed uniform easy confident smile, an announcer with a megaphone standing on a soapbox before a crowd polished and important crisp tailored clothes self-assured commanding pose, a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster capable and practised neat pressed uniform easy confident smile, a stern food critic in a bow tie tasting from a fork a notebook open beside his plate polished and important crisp tailored clothes self-assured commanding pose, a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall a rolled street plan under his arm polished and important crisp tailored clothes self-assured commanding pose}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, an announcer with a megaphone standing on a soapbox before a crowd a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a stern food critic in a bow tie tasting from a fork a notebook open beside his plate a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing, a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall a rolled street plan under his arm a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 Single prompts:
@@ -434,31 +510,31 @@ Single prompts:
 `employee-night-shift-manager.png`
 
 ```
-portrait of a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-mass-marketeer.png`
 
 ```
-portrait of an announcer with a megaphone standing on a soapbox before a crowd, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of an announcer with a megaphone standing on a soapbox before a crowd, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-rural-marketeer.png`
 
 ```
-portrait of a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster, capable and practised, neat pressed uniform, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-gourmet-food-critic.png`
 
 ```
-portrait of a stern food critic in a bow tie tasting from a fork, a notebook open beside his plate, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a stern food critic in a bow tie tasting from a fork, a notebook open beside his plate, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-lobbyist.png`
 
 ```
-portrait of a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall, a rolled street plan under his arm, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall, a rolled street plan under his arm, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 ### Ketchup: movie stars
@@ -467,10 +543,18 @@ Aspect ratio 4:5. Save as `employee-NAME.png` (JPG and WebP also work).
 
 Trained from Waitresses. The B star is the biggest draw, so the most glamorous.
 
-Batch prompt:
+Batch prompts:
 
 ```
-portrait of {a hopeful starlet in a modest dress holding out a signed headshot young and eager a little unsure plain simple work clothes modest pose, a rising film star in a sequined dress signing an autograph book polished and important crisp tailored clothes self-assured commanding pose, a dazzling film star in an evening gown under a spotlight amid popping flashbulbs a captain of industry immaculate expensive clothes gleaming radiating success}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of {a hopeful starlet in a modest dress holding out a signed headshot a young adult in their mid twenties capable and practised neat pressed work clothes easy confident smile}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
+```
+
+```
+portrait of {a rising film star in a sequined dress signing an autograph book a seasoned professional in their forties greying at the temples well-tailored clothes self-assured senior manager bearing}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+```
+
+```
+portrait of {a dazzling film legend in an evening gown under a spotlight amid popping flashbulbs a powerful senior executive in their late fifties silver hair lined distinguished face immaculate expensive tailoring gold cufflinks commanding boardroom presence radiating wealth and authority}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 Single prompts:
@@ -478,19 +562,19 @@ Single prompts:
 `employee-d-movie-star.png`
 
 ```
-portrait of a hopeful starlet in a modest dress holding out a signed headshot, young and eager, a little unsure, plain simple work clothes, modest pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a hopeful starlet in a modest dress holding out a signed headshot, a young adult in their mid twenties, capable and practised, neat pressed work clothes, easy confident smile, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, grey hair
 ```
 
 `employee-c-movie-star.png`
 
 ```
-portrait of a rising film star in a sequined dress signing an autograph book, polished and important, crisp tailored clothes, self-assured commanding pose, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a rising film star in a sequined dress signing an autograph book, a seasoned professional in their forties, greying at the temples, well-tailored clothes, self-assured senior manager bearing, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
 ```
 
 `employee-b-movie-star.png`
 
 ```
-portrait of a dazzling film star in an evening gown under a spotlight amid popping flashbulbs, a captain of industry, immaculate expensive clothes, gleaming, radiating success, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark
+portrait of a dazzling film legend in an evening gown under a spotlight amid popping flashbulbs, a powerful senior executive in their late fifties, silver hair, lined distinguished face, immaculate expensive tailoring, gold cufflinks, commanding boardroom presence, radiating wealth and authority, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, plain cream backdrop, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 4:5 --no text, lettering, words, numbers, logo, watermark, young face, teenager
 ```
 
 ## Part 2: milestones

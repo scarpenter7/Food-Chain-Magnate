@@ -1,0 +1,448 @@
+// Phase flow and the automatic phases (dinnertime, marketing) plus restructuring, order of
+// business, payday and cleanup resolution.
+
+import { EMPLOYEES, isManager } from './data/employees.js';
+import { FREEZER_CAPACITY, GARDEN_HOUSE_DEMAND_LIMIT, HOUSE_DEMAND_LIMIT, marketingTile } from './data/components.js';
+import { blockOf, costInto, entranceCells, houseSquares, key, orthNeighbors, roadDistances, tileOf } from './map.js';
+import {
+  atWork,
+  bankPays,
+  cfoActive,
+  claimMilestone,
+  countAtWork,
+  emptyGoods,
+  hasDriveIn,
+  hasMilestone,
+  hasMilestoneSinceEarlierTurn,
+  log,
+  milestoneBonus,
+  player as getPlayer,
+  playerPaysBank,
+  salaryDue,
+  totalGoods,
+  unitPrice,
+  waitressPay,
+} from './state.js';
+import { startWorkingFor } from './working.js';
+import { GOODS } from './types.js';
+import type { Campaign, GameState, Good, House, PlayerState, StructureSlot } from './types.js';
+
+export function activePlayers(state: GameState): PlayerState[] {
+  return state.turnOrder.map((id) => getPlayer(state, id)).filter((p) => !p.bankrupt);
+}
+
+// ---------------------------------------------------------------- turn start
+
+export function startTurn(state: GameState): void {
+  state.turn++;
+  if (state.nextCeoSlots !== null) {
+    state.ceoSlots = state.nextCeoSlots;
+    state.nextCeoSlots = null;
+  }
+  state.phase = 'restructuring';
+  state.recruitsUsed = {};
+  log(state, { type: 'turnStart', turn: state.turn, ceoSlots: state.ceoSlots });
+  for (const p of state.players) {
+    p.structure = [];
+    p.beach = [];
+    p.pendingStructure = null;
+    p.overflowed = false;
+  }
+  const deciders = activePlayers(state).filter((p) => p.cards.some((c) => c.type !== 'ceo'));
+  if (state.turn === 1 || deciders.length === 0) {
+    // Only the CEO can be played.
+    for (const p of state.players) p.pendingStructure = [];
+    revealStructures(state);
+    return;
+  }
+  for (const p of activePlayers(state)) if (!p.cards.some((c) => c.type !== 'ceo')) p.pendingStructure = [];
+  state.waitingFor = deciders.map((p) => p.id);
+}
+
+// ---------------------------------------------------------------- phase 1: restructuring
+
+/** Structural validity (not capacity): returns an error or null. */
+export function structureError(p: PlayerState, structure: StructureSlot[]): string | null {
+  const ids = new Set<string>();
+  for (const s of structure) {
+    const card = p.cards.find((c) => c.id === s.cardId);
+    if (!card) return `You do not have card ${s.cardId} in hand`;
+    if (card.type === 'ceo') return 'The CEO is always at work; do not list it';
+    if (ids.has(s.cardId)) return `Card ${s.cardId} listed twice`;
+    ids.add(s.cardId);
+  }
+  for (const s of structure) {
+    const card = p.cards.find((c) => c.id === s.cardId)!;
+    if (s.parent === 'ceo') continue;
+    if (isManager(card.type)) return 'Managers can only report to the CEO';
+    const parent = structure.find((x) => x.cardId === s.parent);
+    const parentCard = p.cards.find((c) => c.id === s.parent);
+    if (!parent || !parentCard) return `Card ${s.cardId} reports to someone who is not at work`;
+    if (!isManager(parentCard.type)) return `${EMPLOYEES[parentCard.type].name} has no slots`;
+  }
+  return null;
+}
+
+export function structureOverflows(state: GameState, p: PlayerState, structure: StructureSlot[]): boolean {
+  if (structure.filter((s) => s.parent === 'ceo').length > state.ceoSlots) return true;
+  for (const s of structure) {
+    const card = p.cards.find((c) => c.id === s.cardId)!;
+    if (!isManager(card.type)) continue;
+    if (structure.filter((x) => x.parent === s.cardId).length > EMPLOYEES[card.type].slots!) return true;
+  }
+  return false;
+}
+
+export function revealStructures(state: GameState): void {
+  for (const p of state.players) {
+    const pending = p.pendingStructure ?? [];
+    if (structureOverflows(state, p, pending)) {
+      p.overflowed = true;
+      p.structure = [];
+      log(state, { type: 'overflow', player: p.id });
+    } else {
+      p.structure = pending.map((s) => ({ ...s }));
+    }
+    const working = new Set(p.structure.map((s) => s.cardId));
+    p.beach = p.cards.filter((c) => c.type !== 'ceo' && !working.has(c.id)).map((c) => c.id);
+    p.pendingStructure = null;
+    log(state, { type: 'structureRevealed', player: p.id, structure: p.structure, beach: p.beach });
+    // "played" milestones
+    if (countAtWork(p, 'errand_boy')) claimMilestone(state, p, 'first_errand_boy');
+    if (countAtWork(p, 'cart_operator')) claimMilestone(state, p, 'first_cart_operator');
+    if (countAtWork(p, 'waitress')) claimMilestone(state, p, 'first_waitress');
+    if (countAtWork(p, 'pricing_manager') || countAtWork(p, 'discount_manager')) claimMilestone(state, p, 'first_lower_prices');
+  }
+  state.waitingFor = [];
+  startOrderOfBusiness(state);
+}
+
+// ---------------------------------------------------------------- phase 2: order of business
+
+export function openSlots(state: GameState, p: PlayerState): number {
+  let open = state.ceoSlots - p.structure.filter((s) => s.parent === 'ceo').length;
+  for (const s of p.structure) {
+    const card = p.cards.find((c) => c.id === s.cardId);
+    if (!card || !isManager(card.type)) continue;
+    open += EMPLOYEES[card.type].slots! - p.structure.filter((x) => x.parent === s.cardId).length;
+  }
+  if (hasMilestone(p, 'first_airplane')) open += 2;
+  return Math.max(0, open);
+}
+
+export function startOrderOfBusiness(state: GameState): void {
+  state.phase = 'order_of_business';
+  const prev = state.turnOrder;
+  const slots = new Map(state.players.map((p) => [p.id, openSlots(state, p)]));
+  const queue = [...prev].sort((a, b) => {
+    const pa = getPlayer(state, a);
+    const pb = getPlayer(state, b);
+    if (pa.bankrupt !== pb.bankrupt) return pa.bankrupt ? 1 : -1;
+    return slots.get(b)! - slots.get(a)! || prev.indexOf(a) - prev.indexOf(b);
+  });
+  state.orderQueue = queue;
+  state.orderChoices = prev.map(() => null);
+  log(state, { type: 'orderOfBusiness', openSlots: Object.fromEntries(slots), chooseOrder: queue });
+  autoChooseOrder(state);
+}
+
+/** Bankrupt players, and the last chooser, take what is left. */
+function autoChooseOrder(state: GameState): void {
+  while (state.orderQueue.length) {
+    const id = state.orderQueue[0];
+    const free = state.orderChoices.map((c, i) => (c === null ? i : -1)).filter((i) => i >= 0);
+    if (!getPlayer(state, id).bankrupt && free.length > 1) return;
+    chooseOrder(state, id, getPlayer(state, id).bankrupt ? free[free.length - 1] : free[0]);
+  }
+}
+
+export function chooseOrder(state: GameState, id: string, position: number): void {
+  state.orderChoices[position] = id;
+  state.orderQueue.shift();
+  log(state, { type: 'chooseTurnOrder', player: id, position });
+  if (state.orderQueue.length === 0) {
+    state.turnOrder = state.orderChoices as string[];
+    startWorking(state);
+  } else autoChooseOrder(state);
+}
+
+// ---------------------------------------------------------------- phase 3
+
+export function startWorking(state: GameState): void {
+  state.phase = 'working';
+  const first = activePlayers(state)[0];
+  if (!first) return startDinnertime(state);
+  startWorkingFor(state, first.id);
+}
+
+export function finishWorkingFor(state: GameState): void {
+  const order = activePlayers(state).map((p) => p.id);
+  const idx = order.indexOf(state.working!.player);
+  state.working = null;
+  if (idx + 1 < order.length) startWorkingFor(state, order[idx + 1]);
+  else startDinnertime(state);
+}
+
+// ---------------------------------------------------------------- phase 4: dinnertime
+
+export interface SaleCandidate {
+  player: string;
+  price: number;
+  distance: number;
+  score: number;
+  waitresses: number;
+}
+
+export function demandCounts(goods: Good[]): Record<Good, number> {
+  const c = emptyGoods();
+  for (const g of goods) c[g]++;
+  return c;
+}
+
+/** Chains that could serve a house right now, best first. */
+export function rankChainsForHouse(state: GameState, house: House): SaleCandidate[] {
+  const need = demandCounts(house.demand);
+  const dist = roadDistances(state.map, houseSquares(house));
+  const out: SaleCandidate[] = [];
+  for (const p of activePlayers(state)) {
+    if (GOODS.some((g) => p.goods[g] < need[g])) continue;
+    const drive = hasDriveIn(p);
+    let best = Infinity;
+    for (const r of state.restaurants) {
+      if (r.owner !== p.id || r.status !== 'open') continue;
+      for (const e of entranceCells(r, drive)) best = Math.min(best, costInto(state.map, dist, e));
+    }
+    if (best === Infinity) continue;
+    const price = unitPrice(state, p);
+    out.push({ player: p.id, price, distance: best, score: price + best, waitresses: countAtWork(p, 'waitress') });
+  }
+  const order = state.turnOrder;
+  out.sort((a, b) => a.score - b.score || b.waitresses - a.waitresses || order.indexOf(a.player) - order.indexOf(b.player));
+  return out;
+}
+
+export function startDinnertime(state: GameState): void {
+  state.phase = 'dinnertime';
+  const earned = new Map<string, number>(state.players.map((p) => [p.id, 0]));
+  const houses = [...state.map.houses].sort((a, b) => a.number - b.number);
+  for (const house of houses) {
+    if (!house.demand.length) continue;
+    const ranked = rankChainsForHouse(state, house);
+    if (!ranked.length) {
+      log(state, { type: 'noSale', house: house.id, number: house.number });
+      continue;
+    }
+    const win = ranked[0];
+    const p = getPlayer(state, win.player);
+    const need = demandCounts(house.demand);
+    let income = 0;
+    for (const g of GOODS) {
+      if (!need[g]) continue;
+      p.goods[g] -= need[g];
+      income += need[g] * (win.price * (house.garden ? 2 : 1) + milestoneBonus(p, g));
+    }
+    log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income });
+    house.demand = [];
+    bankPays(state, p, income, 'sale');
+    earned.set(p.id, earned.get(p.id)! + income);
+  }
+  for (const p of activePlayers(state)) {
+    const w = countAtWork(p, 'waitress');
+    if (w) {
+      const tips = w * waitressPay(p);
+      bankPays(state, p, tips, 'waitresses');
+      earned.set(p.id, earned.get(p.id)! + tips);
+    }
+    if (cfoActive(state, p)) {
+      const e = earned.get(p.id)!;
+      const bonus = Math.ceil(e / 2);
+      if (bonus !== 0) bankPays(state, p, bonus, 'cfo');
+    }
+  }
+  for (const p of activePlayers(state)) {
+    if (p.cash < 0) {
+      p.bankrupt = true;
+      log(state, { type: 'bankrupt', player: p.id });
+    }
+  }
+  for (const p of activePlayers(state)) if (p.cash >= 100) claimMilestone(state, p, 'first_cash_100');
+  if (state.gameEndTriggered) return endGame(state);
+  startPayday(state);
+}
+
+// ---------------------------------------------------------------- phase 5: payday
+
+export function startPayday(state: GameState): void {
+  state.phase = 'payday';
+  if (state.variant === 'introductory') return startMarketing(state);
+  // A player with "First to have $100" may not keep a CFO.
+  for (const p of activePlayers(state)) {
+    if (!hasMilestone(p, 'first_cash_100')) continue;
+    for (const c of p.cards.filter((x) => x.type === 'cfo')) fireCard(state, p, c.id, 'first_cash_100');
+  }
+  state.waitingFor = activePlayers(state).map((p) => p.id);
+}
+
+export function fireCard(state: GameState, p: PlayerState, cardId: string, reason: string): void {
+  const card = p.cards.find((c) => c.id === cardId) ?? p.busy.find((c) => c.id === cardId);
+  if (!card) return;
+  p.cards = p.cards.filter((c) => c.id !== cardId);
+  p.busy = p.busy.filter((c) => c.id !== cardId);
+  p.beach = p.beach.filter((c) => c !== cardId);
+  p.structure = p.structure.filter((s) => s.cardId !== cardId);
+  state.supply[card.type]++;
+  log(state, { type: 'fire', player: p.id, card: cardId, employee: card.type, reason });
+}
+
+/** Returns an error if this firing choice leaves the player unable to pay while they could still fire someone. */
+export function paydayError(state: GameState, p: PlayerState, fire: string[]): string | null {
+  for (const id of fire) {
+    const card = p.cards.find((c) => c.id === id);
+    if (!card) return p.busy.some((c) => c.id === id) ? 'Busy marketeers cannot be fired' : `Unknown card ${id}`;
+    if (card.type === 'ceo') return 'You cannot fire your CEO';
+  }
+  const { due } = salaryDue(state, p, fire);
+  if (due > p.cash) {
+    const firing = new Set(fire);
+    const stillSalaried = p.cards.some((c) => !firing.has(c.id) && EMPLOYEES[c.type].salary);
+    if (stillSalaried) return `You owe $${due} but have $${p.cash}: fire more employees`;
+  }
+  return null;
+}
+
+export function resolvePayday(state: GameState, p: PlayerState, fire: string[]): void {
+  for (const id of fire) fireCard(state, p, id, 'fired');
+  let { due } = salaryDue(state, p);
+  // Unpaid busy marketeers leave last; their campaigns stay.
+  while (due > p.cash) {
+    const m = p.busy.find((c) => EMPLOYEES[c.type].salary && salaryDue(state, p).salaried.some((s) => s.id === c.id));
+    if (!m) break;
+    fireCard(state, p, m.id, 'unpaid');
+    due = salaryDue(state, p).due;
+  }
+  due = Math.min(due, p.cash);
+  if (due > 0) playerPaysBank(state, p, due, 'salaries');
+  if (due >= 20) claimMilestone(state, p, 'first_salary_20');
+}
+
+// ---------------------------------------------------------------- phase 6: marketing
+
+export function housesReached(state: GameState, c: Campaign): House[] {
+  const map = state.map;
+  const houses = map.houses;
+  const touches = (h: House, set: Set<string>) => houseSquares(h).some((q) => set.has(key(q)));
+  switch (c.type) {
+    case 'billboard': {
+      const adj = new Set<string>();
+      for (const q of c.cells) for (const n of orthNeighbors(map, q)) adj.add(key(n.pos));
+      return houses.filter((h) => touches(h, adj));
+    }
+    case 'mailbox': {
+      const block = blockOf(map, c.cells);
+      return houses.filter((h) => touches(h, block));
+    }
+    case 'airplane': {
+      const a = c.airplane!;
+      const size = marketingTile(c.number).size!;
+      const vertical = a.side === 'N' || a.side === 'S'; // covers columns
+      return houses.filter((h) => houseSquares(h).some((q) => {
+        const v = vertical ? q.c : q.r;
+        return v >= a.offset && v < a.offset + size;
+      }));
+    }
+    case 'radio': {
+      const tiles = c.cells.map(tileOf);
+      return houses.filter((h) => houseSquares(h).some((q) => {
+        const t = tileOf(q);
+        return tiles.some((x) => Math.abs(x.tr - t.tr) <= 1 && Math.abs(x.tc - t.tc) <= 1);
+      }));
+    }
+  }
+}
+
+export function startMarketing(state: GameState): void {
+  state.phase = 'marketing';
+  state.waitingFor = [];
+  const campaigns = [...state.campaigns].sort((a, b) => a.number - b.number);
+  for (const c of campaigns) {
+    const owner = getPlayer(state, c.owner);
+    const perHouse = c.type === 'radio' && hasMilestone(owner, 'first_radio') ? 2 : 1;
+    const reached = housesReached(state, c).sort((a, b) => a.number - b.number);
+    const placed: { house: number; tokens: number }[] = [];
+    for (const h of reached) {
+      const limit = h.garden ? GARDEN_HOUSE_DEMAND_LIMIT : HOUSE_DEMAND_LIMIT;
+      const n = Math.min(perHouse, limit - h.demand.length);
+      for (let i = 0; i < n; i++) h.demand.push(c.good);
+      if (n > 0) placed.push({ house: h.id, tokens: n });
+    }
+    log(state, { type: 'marketing', campaign: c.number, player: c.owner, good: c.good, placed });
+    if (c.eternal) continue;
+    c.remaining--;
+    if (c.remaining <= 0) endCampaign(state, c);
+  }
+  startCleanup(state);
+}
+
+export function endCampaign(state: GameState, c: Campaign): void {
+  for (const q of c.cells) state.map.cells[q.r][q.c] = { kind: 'empty' };
+  state.campaigns = state.campaigns.filter((x) => x.number !== c.number);
+  const owner = getPlayer(state, c.owner);
+  const m = owner.busy.find((x) => x.id === c.marketeerId);
+  if (m) {
+    owner.busy = owner.busy.filter((x) => x.id !== m.id);
+    owner.cards.push(m);
+  }
+  log(state, { type: 'campaignEnded', campaign: c.number, player: c.owner });
+}
+
+// ---------------------------------------------------------------- phase 7: cleanup
+
+export function canFreeze(state: GameState, p: PlayerState): boolean {
+  return hasMilestoneSinceEarlierTurn(state, p, 'first_throw_away');
+}
+
+export function startCleanup(state: GameState): void {
+  state.phase = 'cleanup';
+  const waiting: string[] = [];
+  for (const p of activePlayers(state)) {
+    const total = totalGoods(p.goods);
+    if (!total) continue;
+    if (canFreeze(state, p)) {
+      if (total > FREEZER_CAPACITY) waiting.push(p.id);
+      continue;
+    }
+    discardAll(state, p);
+  }
+  state.waitingFor = waiting;
+  if (!waiting.length) endTurn(state);
+}
+
+export function discardAll(state: GameState, p: PlayerState): void {
+  const total = totalGoods(p.goods);
+  log(state, { type: 'discard', player: p.id, goods: { ...p.goods } });
+  p.goods = emptyGoods();
+  if (total > 0 && !canFreeze(state, p)) claimMilestone(state, p, 'first_throw_away');
+}
+
+export function endTurn(state: GameState): void {
+  for (const r of state.restaurants) if (r.status === 'coming_soon') r.status = 'open';
+  for (const m of state.milestonesClaimedThisTurn) if (!state.milestonesGone.includes(m)) state.milestonesGone.push(m);
+  state.milestonesClaimedThisTurn = [];
+  log(state, { type: 'turnEnd', turn: state.turn });
+  startTurn(state);
+}
+
+// ---------------------------------------------------------------- end of game
+
+export function endGame(state: GameState): void {
+  state.phase = 'game_over';
+  state.waitingFor = [];
+  state.working = null;
+  const order = state.turnOrder;
+  state.ranking = [...state.players]
+    .sort((a, b) => b.cash - a.cash || order.indexOf(a.id) - order.indexOf(b.id))
+    .map((p) => p.id);
+  log(state, { type: 'gameOver', ranking: state.ranking, cash: Object.fromEntries(state.players.map((p) => [p.id, p.cash])) });
+}
+
+export { atWork };

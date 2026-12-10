@@ -234,9 +234,21 @@ export interface SetupState {
   passed: PlayerId[];
 }
 
+/**
+ * Which content the game is played with: the base game alone, or the base game plus modules of
+ * "The Ketchup Mechanism & Other Ideas" expansion. Module ids are listed in data/expansion.ts.
+ */
+export interface ContentOptions {
+  expansion: boolean;
+  modules: string[];
+}
+
 export interface GameOptions {
   players: { id: PlayerId; name: string }[];
-  seed?: number;
+  /** Seed for the game's RNG (map, turn order). Same seed + same actions = same game. */
+  seed: number;
+  /** Defaults to the base game only. */
+  content?: ContentOptions;
   /** Introductory game: no reserve cards, no milestones, no salaries, $75/player, ends at first bank break. */
   variant?: 'standard' | 'introductory';
   /** Fixed map: tile ids and rotations (row-major). Random when omitted. */
@@ -253,6 +265,7 @@ export interface GameEvent {
 export interface GameState {
   version: 1;
   variant: 'standard' | 'introductory';
+  content: ContentOptions;
   rngState: number;
   turn: number;
   phase: Phase;
@@ -278,6 +291,9 @@ export interface GameState {
   /** Marketing tile numbers in the box for this game (not removed for player count). */
   campaignTiles: number[];
   campaigns: Campaign[];
+  restaurants: Restaurant[];
+  /** Recruit actions used per player this turn (for the payday discount). */
+  recruitsUsed: Record<PlayerId, number>;
   /** Milestones no longer available (claimed in an earlier turn). */
   milestonesGone: MilestoneId[];
   milestonesClaimedThisTurn: MilestoneId[];

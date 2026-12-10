@@ -1,0 +1,1082 @@
+// Food Chain Magnate: the page. One app state, rendered as HTML strings; clicks are handled by one
+// delegated listener reading data-* attributes. Every move comes from the engine's legal actions.
+
+import {
+  createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
+  EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, salaryDue, unitPrice, atWork,
+  rankChainsForHouse, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+} from '../../engine/src/index.js';
+import type { Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
+import { paydayError, canFreeze } from '../../engine/src/phases.js';
+import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/components.js';
+import { moduleOn } from '../../engine/src/data/expansion.js';
+import { isManager } from '../../engine/src/data/employees.js';
+import { GOODS, WORKING_STEPS } from '../../engine/src/types.js';
+import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon } from './art.js';
+import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
+import { renderMap, renderOverlay, mapSize } from './mapview.js';
+import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
+import type { Choice, Step, Preview } from './choices.js';
+import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone } from './fx.js';
+import { recapFor, worldNews, turnStartIndex } from './recap.js';
+import { claims, flag, upForGrabs } from './milestones.js';
+import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
+
+// ---------------------------------------------------------------- app state
+
+export interface Settings { cover: boolean; anim: boolean; bigText: boolean }
+
+export const app = {
+  game: null as GameState | null,
+  history: [] as GameState[],
+  colours: {} as Record<string, string>,
+  settings: { cover: true, anim: true, bigText: false } as Settings,
+  /** The player who has passed the hand-off cover and is looking at the screen. */
+  seenBy: null as string | null,
+  choice: null as Choice | null,
+  hover: null as Preview | null,
+  draft: null as StructureSlot[] | null,
+  draftFor: '' as string,
+  selCard: null as string | null,
+  fire: new Set<string>(),
+  keep: {} as Partial<Record<Good, number>>,
+  stateKey: '' as string,
+  trayPlayer: null as string | null,
+  inspect: null as Pos | null,
+  msg: '' as string,
+  menu: false,
+  /** Chain picked in the player list: the map dims everyone else and the log shows only them. */
+  focus: null as string | null,
+  /** Log length when each player last looked at the screen, for the hand-off digest. */
+  seenLog: {} as Record<string, number>,
+  view: { s: 1, x: 0, y: 0 },
+  screen: 'setup' as 'setup' | 'game',
+};
+
+const SAVE = 'fcm-save-v1';
+
+function save() {
+  if (!app.game || tutorial.on) return;
+  try {
+    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, history: app.history.slice(-40), colours: app.colours, settings: app.settings, seenLog: app.seenLog }));
+  } catch { /* storage full or blocked: play on */ }
+}
+function loadSave(): { game: GameState; history: GameState[]; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number> } | null {
+  try {
+    const raw = localStorage.getItem(SAVE);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+try { const s = loadSave(); if (s?.settings) app.settings = { ...app.settings, ...s.settings }; } catch { /* ignore */ }
+
+// ---------------------------------------------------------------- helpers
+
+const G = () => app.game!;
+const playerOf = (s: GameState, id: string) => s.players.find((p) => p.id === id)!;
+export const colourOf = (id: string) => app.colours[id] ?? 'red';
+const hexOf = (id: string) => COLOUR_HEX[colourOf(id)];
+export const who = (id: string) => {
+  const p = app.game?.players.find((x) => x.id === id);
+  return p ? `<b style="color:${hexOf(id)}">${esc(p.name)}</b>` : esc(id);
+};
+const money = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(n)}`;
+
+export function decision(): Decision | null {
+  if (!app.game) return null;
+  const all = getPendingDecisions(app.game);
+  // in the tutorial the screen always belongs to the learner; their decision comes first
+  return (tutorial.on ? all.find((x) => x.player === ME) : null) ?? all[0] ?? null;
+}
+export const actor = () => decision()?.player ?? null;
+/** The player whose eyes the screen shows. */
+const viewer = () => (tutorial.on ? ME : actor() ?? app.seenBy);
+const view = () => getPlayerView(G(), viewer());
+
+function needCover(): boolean {
+  const a = actor();
+  return !!a && app.settings.cover && !tutorial.on && G().players.length > 1 && app.seenBy !== a;
+}
+
+function resetTransient() {
+  app.choice = null;
+  app.hover = null;
+  app.selCard = null;
+  app.inspect = null;
+  app.msg = '';
+}
+
+// ---------------------------------------------------------------- acting
+
+export function act(a: Action) {
+  const before = G();
+  const r = tryApplyAction(before, a);
+  if (!r.ok) {
+    app.msg = r.error;
+    render();
+    return;
+  }
+  app.history.push(before);
+  if (app.history.length > 60) app.history.shift();
+  app.game = r.state;
+  app.seenLog[a.player] = r.state.log.length;
+  resetTransient();
+  if (actor() && actor() === a.player) app.seenBy = a.player; // same player keeps going: no cover
+  save();
+  render();
+  animate(before, r.state, r.events);
+  tutorialHook('action', a);
+}
+
+function canUndo(): boolean {
+  const prev = app.history[app.history.length - 1];
+  if (!prev || !app.game) return false;
+  const pd = getPendingDecisions(prev)[0];
+  const cur = decision();
+  return !!pd && !!cur && pd.player === cur.player && prev.phase === G().phase && prev.turn === G().turn && !pd.simultaneous;
+}
+
+function undo() {
+  if (!canUndo()) return;
+  app.game = app.history.pop()!;
+  resetTransient();
+  fxClear();
+  save();
+  render();
+}
+
+// ---------------------------------------------------------------- motion
+
+function animate(before: GameState, after: GameState, events: GameEvent[]) {
+  if (!app.settings.anim) {
+    // milestones are always celebrated (as a still card when motion is off)
+    const ms = events.filter((e) => e.type === 'milestone');
+    fxQueue(ms.map((e) => () => { const m = e.milestone as MilestoneId; fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, e.player as string).name, hexOf(e.player as string), true); return 2300; }));
+    return;
+  }
+  const steps: (() => number)[] = [];
+  const banner = (title: string, sub = '') => steps.push(() => { fxBanner(title, sub); return 1300; });
+  let phase = before.phase;
+  for (const e of events) {
+    if (e.type === 'turnStart') banner(`Turn ${e.turn}`, (e.turn as number) === 1 ? 'Everyone starts with just a CEO' : 'Restructuring');
+    if (e.type === 'bankBreak') banner('The bank breaks!', e.count === 1 ? 'Reserve cards are revealed' : 'The game ends after this dinner');
+    if (e.type === 'milestone') {
+      const id = e.player as string;
+      const m = e.milestone as MilestoneId;
+      steps.push(() => { fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, id).name, hexOf(id)); return 2600; });
+    }
+    if (e.type === 'sale') {
+      if (phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain'); }
+      steps.push(() => {
+        fxFloat(`[data-house="${e.house}"]`, `+$${e.income}`, 'gold', hexOf(e.player as string));
+        return 650;
+      });
+    }
+    if (e.type === 'noSale' && phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain'); }
+    if (e.type === 'marketing') {
+      const placed = (e.placed as { house: number; tokens: number }[]) ?? [];
+      if (phase !== 'marketing') { phase = 'marketing'; banner('Marketing', 'Campaigns create demand'); }
+      if (placed.length) steps.push(() => {
+        for (const p of placed) fxFloat(`[data-house="${p.house}"]`, `+${p.tokens} ${e.good}`, 'good');
+        return 600;
+      });
+    }
+    if (e.type === 'payment' && e.reason === 'salaries' && phase !== 'payday') { phase = 'payday'; }
+  }
+  if (before.phase !== after.phase && ['restructuring', 'order_of_business', 'working', 'payday', 'cleanup'].includes(after.phase) && !events.some((e) => e.type === 'turnStart'))
+    banner(phaseName(after.phase));
+  if (after.phase === 'game_over') banner('Game over', `${playerOf(after, after.ranking![0]).name} wins`);
+  fxQueue(steps);
+}
+
+// ---------------------------------------------------------------- rendering
+
+const root = () => document.getElementById('app')!;
+
+export function render() {
+  document.body.classList.toggle('big-text', app.settings.bigText);
+  if (app.screen === 'setup' || !app.game) {
+    root().innerHTML = setupScreen();
+    renderCoach();
+    return;
+  }
+  const s = G();
+  // reset per-decision drafts when the decision changes
+  const d = decision();
+  const key = `${s.turn}|${s.phase}|${d?.player}|${d?.kind}`;
+  if (key !== app.stateKey) {
+    app.stateKey = key;
+    app.fire = new Set();
+    app.keep = {};
+    if (d?.kind !== 'submitStructure') app.draft = null;
+    if (d?.kind === 'freezer') app.keep = greedyKeep(playerOf(s, d.player));
+  }
+  if (needCover()) {
+    root().innerHTML = cover();
+    renderCoach();
+    return;
+  }
+  if (d?.kind === 'submitStructure' && app.draftFor !== `${s.turn}|${d.player}`) {
+    const p = playerOf(s, d.player);
+    const last = lastStructure(s, p);
+    // first time (or last turn's people are gone): start from a sensible full company, not an empty one
+    app.draft = last.length ? withNewcomers(s, p, last) : (suggestStructures(s, p).at(-1) ?? []);
+    app.draftFor = `${s.turn}|${d.player}`;
+  }
+  const v = view();
+  root().innerHTML = `<div class="layout">
+<div class="topbar">${topbar(v)}</div>
+<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button></div>${inspectPanel(v)}${caption(v)}</div>
+<div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
+<div class="side"><div class="sidescroll">${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
+</div>`;
+  applyView();
+  drawOverlay();
+  if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
+  renderCoach();
+}
+
+/** "While you were away": what every other chain did since this player last looked. Public facts only. */
+function awayDigest(a: string): string {
+  const s = G();
+  const since = app.seenLog[a];
+  if (since === undefined || since >= s.log.length) return '';
+  const rows = s.turnOrder.filter((id) => id !== a).map((id) => {
+    const lines = recapFor(s, id, since);
+    return `<div class="awayp"><div class="awayh"><span class="dot" style="background:${hexOf(id)}"></span>${who(id)} <span class="dim">${money(playerOf(s, id).cash)}</span></div>${lines.length ? lines.map((l) => `<div>${l}</div>`).join('') : '<div class="dim">Nothing new.</div>'}</div>`;
+  }).join('');
+  if (!rows.includes('<div>') && !worldNews(s, since).length) return '';
+  const mine = recapFor(s, a, since).filter((l) => /Sold|Paid|bonuses|milestone/i.test(l));
+  const news = worldNews(s, since);
+  return `<div class="away"><h3>While you were away</h3>${rows}${mine.length ? `<div class="awayp"><div class="awayh">You</div>${mine.map((l) => `<div>${l}</div>`).join('')}</div>` : ''}${news.map((n) => `<div class="news">${n}</div>`).join('')}</div>`;
+}
+
+function cover(): string {
+  const a = actor()!;
+  const d = decision()!;
+  const p = playerOf(G(), a);
+  const what = d.kind === 'submitStructure' ? 'set up your company for this turn in secret' : d.kind === 'chooseReserve' ? 'pick your bank reserve card in secret'
+    : d.kind === 'payday' ? 'pay salaries' : d.kind === 'freezer' ? 'decide what goes in the freezer' : d.kind === 'chooseTurnOrder' ? 'pick your place in the turn order'
+    : d.kind === 'placeInitialRestaurant' ? 'open your first restaurant' : 'take your turn';
+  return `<div class="cover"><span class="dot" style="width:46px;height:46px;background:${hexOf(a)}"></span>
+<div class="who" style="color:${hexOf(a)}">${esc(p.name)}</div><p>Pass the screen to ${esc(p.name)}. ${esc(p.name)}, it's time to ${what}.</p>
+${awayDigest(a)}<button class="primary" data-do="uncover">I'm ${esc(p.name)}, show my screen</button>
+<button data-do="menu-new" class="dim" style="margin-top:30px">Back to the start screen</button></div>`;
+}
+
+// ---- top bar
+
+function topbar(v: GameState): string {
+  const d = decision();
+  const turn = d ? `<span class="dot" style="background:${hexOf(d.player)}"></span>${esc(playerOf(v, d.player).name)}${d.simultaneous && v.waitingFor.length > 1 ? ` <small class="dim">(+${v.waitingFor.length - 1} more)</small>` : ''}` : '';
+  return `<span class="round">${v.phase.startsWith('setup') ? 'Setting up' : `Turn ${v.turn}`}</span>
+<span class="chip">${esc(phaseName(v.phase))}</span>
+<span class="chip" data-tip="kw:reserve">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
+<span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
+<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn">↶ Undo</button>
+<button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
+<button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
+<button class="tb" data-do="menu-new">Menu</button>
+<span class="turn">${turn}</span>`;
+}
+
+// ---- map
+
+function currentStep(): Step | null {
+  const c = activeChoice();
+  if (!c) return null;
+  const st = nextStep(G(), c);
+  return 'facet' in st ? st : null;
+}
+
+function activeChoice(): Choice | null {
+  if (app.choice) return app.choice;
+  const d = decision();
+  if (d?.kind === 'placeInitialRestaurant') {
+    const all = getLegalActions(G(), d.player).filter((a) => a.type === 'placeInitialRestaurant');
+    if (all.length) return { title: 'First restaurant', all, picked: [] };
+  }
+  return null;
+}
+
+function mapHtml(v: GameState): string {
+  const st = currentStep();
+  const go = st ? new Set(stepCells(st).keys()) : new Set<string>();
+  return renderMap(v, { colour: colourOf, go, selected: app.inspect });
+}
+
+function drawOverlay() {
+  const g = document.getElementById('overlay');
+  if (!g) return;
+  let p = app.hover;
+  if (!p && app.inspect) p = inspectPreview(app.inspect);
+  g.innerHTML = renderOverlay(G(), p);
+}
+
+function inspectPreview(q: Pos): Preview | null {
+  const cell = G().map.cells[q.r][q.c];
+  if (cell.kind === 'campaign') {
+    const c = G().campaigns.find((x) => x.number === cell.campaignNumber);
+    if (c) return { ghost: [], houses: housesReached(G(), c).map((h) => h.id) };
+  }
+  return null;
+}
+
+function applyView() {
+  const svg = document.getElementById('mapsvg') as unknown as SVGSVGElement | null;
+  if (!svg) return;
+  const { w, h } = mapSize(G());
+  const s = app.view.s;
+  const vw = w / s, vh = h / s;
+  app.view.x = Math.max(-w * 0.25, Math.min(w - vw + w * 0.25, app.view.x));
+  app.view.y = Math.max(-h * 0.25, Math.min(h - vh + h * 0.25, app.view.y));
+  svg.setAttribute('viewBox', `${app.view.x} ${app.view.y} ${vw} ${vh}`);
+}
+
+function caption(v: GameState): string {
+  const st = currentStep();
+  if (st) return `<div class="caption"><b>${esc(app.choice?.title ?? 'Choose')}</b> ${st.facet.ask}</div>`;
+  const d = decision();
+  if (d?.kind === 'working' && v.working) return `<div class="caption"><b>${esc(STEP_NAMES[v.working.step])}</b> Click a glowing card in your company, or a button on the right.</div>`;
+  return '';
+}
+
+function inspectPanel(v: GameState): string {
+  const q = app.inspect;
+  if (!q) return '';
+  const cell = v.map.cells[q.r][q.c];
+  const rows: string[] = [];
+  let title = 'Square';
+  if (cell.kind === 'house' || cell.kind === 'garden') {
+    const h = v.map.houses.find((x) => (cell.houseId ? x.id === cell.houseId : x.garden?.some((g) => g.r === q.r && g.c === q.c)));
+    if (h) {
+      title = `House ${h.number}`;
+      rows.push(`<div>${h.garden ? '<span class="kw" data-kw="garden">Garden</span>: pays double, holds 5 demand.' : 'No garden: holds 3 demand.'}</div>`);
+      rows.push(`<div><span class="kw" data-kw="demand">Demand</span>: ${h.demand.length ? h.demand.map((g) => goodIcon(g)).join(' ') : '<span class="dim">none yet</span>'}</div>`);
+      if (h.demand.length) {
+        const ranked = rankChainsForHouse(v, h);
+        rows.push(ranked.length
+          ? `<div>Would buy from ${who(ranked[0].player)} now: $${ranked[0].price} + ${ranked[0].distance} = <span class="kw" data-kw="score">${ranked[0].score}</span>.</div>` + ranked.slice(1).map((r) => `<div class="dim">then ${who(r.player)}: ${r.score}</div>`).join('')
+          : '<div class="dim">No chain has everything it wants yet.</div>');
+      }
+    }
+  } else if (cell.kind === 'restaurant') {
+    const r = v.restaurants.find((x) => x.id === cell.restaurantId);
+    if (r) {
+      title = 'Restaurant';
+      const p = playerOf(v, r.owner);
+      rows.push(`<div>${who(r.owner)}'s restaurant${r.status === 'coming_soon' ? ': opens next turn' : ''}.</div><div>Unit price $${unitPrice(v, p)}.</div>`);
+    }
+  } else if (cell.kind === 'drink') {
+    title = `${cap(cell.drink!)} source`;
+    rows.push(`<div>Buyers who pass by pick up ${cell.drink}. ${goodIcon(cell.drink!, 22)}</div>`);
+  } else if (cell.kind === 'campaign') {
+    const c = v.campaigns.find((x) => x.number === cell.campaignNumber);
+    if (c) {
+      title = `${cap(c.type)} #${c.number}`;
+      rows.push(`<div>${who(c.owner)} advertises ${goodIcon(c.good)} ${c.good}; ${c.eternal ? '<span class="kw" data-kw="eternal">eternal</span>' : `${c.remaining} turn${c.remaining > 1 ? 's' : ''} left`}.</div><div class="dim">Gold outlines: houses it reaches.</div>`);
+    }
+  } else if (cell.kind === 'road') {
+    title = 'Road';
+    rows.push('<div class="dim">Distance counts the tile borders a road crosses.</div>');
+  } else rows.push('<div class="dim">Empty lot.</div>');
+  return `<div class="inspect"><div class="ihead"><b>${esc(title)}</b><button data-do="close-inspect">✕</button></div>${rows.join('')}</div>`;
+}
+
+// ---- choice bar
+
+function choiceBar(v: GameState): string {
+  const c = activeChoice();
+  if (!c) return app.msg ? `<div class="choices"><span class="warn">${esc(app.msg)}</span><button data-do="clear-msg">OK</button></div>` : '';
+  const st = nextStep(v, c);
+  if (!('facet' in st)) return '';
+  const crumbs = c.picked.map((p) => `<span>${p.label}</span>`).join('<i>›</i>');
+  const many = st.options.length > 40 && st.facet.cells;
+  const buttons = many ? `<span class="dim">${st.options.length} places glow on the map.</span>` : st.options.map((o) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; }).join('');
+  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
+${c.picked.length ? '<button data-do="choice-back">‹ Back</button>' : ''}${app.choice ? '<button data-do="choice-cancel">Cancel</button>' : ''}${app.msg ? `<span class="warn">${esc(app.msg)}</span>` : ''}</div>`;
+}
+
+function pickOption(val: string) {
+  const c = activeChoice();
+  if (!c) return;
+  const st = nextStep(G(), c);
+  if (!('facet' in st)) return;
+  const o = st.options.find((x) => x.val === val);
+  if (!o) return;
+  const next: Choice = { ...c, picked: [...c.picked, { key: st.facet.key, val, label: o.label }] };
+  app.hover = null;
+  const after = nextStep(G(), next);
+  if ('facet' in after) {
+    app.choice = next;
+    render();
+  } else act(after);
+}
+
+// ---- cards
+
+function face(card: Card | { id: string; type: EmployeeType }, opts: { cls?: string; mini?: boolean; flag?: string; attrs?: string } = {}): string {
+  const d = EMPLOYEES[card.type];
+  const fam = familyOf(card.type);
+  const badge = d.slots ? `<span class="badge slots">${d.slots}</span>` : '';
+  const pay = d.salary ? '<span class="badge pay" title="Salary $5">$5</span>' : '';
+  return `<div class="face card f-${fam}${opts.mini ? ' mini' : ''} ${opts.cls ?? ''}" data-tip="emp:${card.type}" data-card="${card.id}" ${opts.attrs ?? ''}>
+<div class="cart">${employeePicture(card.type)}${badge}${pay}${opts.flag ? `<span class="flag">${opts.flag}</span>` : ''}</div>
+<div class="cname">${esc(d.name)}</div><div class="cfx">${esc(cardLine(card.type))}</div></div>`;
+}
+
+/** Cards that have something to do now (working phase), by card id -> actions. */
+function workingSources(): Map<string, Action[]> {
+  const d = decision();
+  const out = new Map<string, Action[]>();
+  if (d?.kind !== 'working') return out;
+  for (const a of getLegalActions(G(), d.player, { allDurations: true })) {
+    let src = '';
+    switch (a.type) {
+      case 'endStep': continue;
+      case 'recruit': src = 'hire'; break;
+      case 'train': src = a.cardId; break;
+      case 'placeCampaign': src = a.marketeerId; break;
+      default: src = (a as { cardId: string }).cardId;
+    }
+    if (!out.has(src)) out.set(src, []);
+    out.get(src)!.push(a);
+  }
+  return out;
+}
+
+function startSource(src: string) {
+  const all = workingSources().get(src);
+  if (!all) return;
+  const p = playerOf(G(), actor()!);
+  const card = [...p.cards, ...p.busy].find((c) => c.id === src);
+  const title = src === 'hire' ? 'Hire' : card ? empName(card.type) : 'Choose';
+  if (all.length === 1) return act(all[0]);
+  app.choice = { title, all, picked: [] };
+  app.inspect = null;
+  render();
+}
+
+// ---- the tray: the company
+
+function tray(v: GameState): string {
+  const d = decision();
+  if (v.phase === 'game_over') return finalTable(v);
+  if (d?.kind === 'submitStructure' && d.player === viewer()) return builder(v, playerOf(v, d.player));
+  const id = app.trayPlayer ?? viewer() ?? v.turnOrder[0];
+  const p = playerOf(v, id);
+  const mine = d?.kind === 'working' && d.player === id;
+  const sources = mine ? workingSources() : new Map<string, Action[]>();
+  const used = new Set(v.working?.player === id ? v.working.used : []);
+  const cardCls = (c: Card) => (sources.has(c.id) ? (claims(G(), sources.get(c.id)!).length ? 'can msc' : 'can') : used.has(c.id) ? 'used idle' : 'idle');
+  const ceo = p.cards.find((c) => c.type === 'ceo');
+  const hidden = p.pendingStructure !== null && id !== viewer();
+  const struct = p.structure;
+  const byParent = (parent: string) => struct.filter((s) => s.parent === parent).map((s) => p.cards.find((c) => c.id === s.cardId)).filter(Boolean) as Card[];
+  const unit = (c: Card): string => (isManager(c.type) ? `<div class="unit">${face(c, { cls: cardCls(c) })}<div class="under">${byParent(c.id).map((x) => face(x, { cls: cardCls(x), mini: true })).join('')}</div></div>` : face(c, { cls: cardCls(c) }));
+  const beach = p.beach.map((bid) => p.cards.find((c) => c.id === bid)).filter(Boolean) as Card[];
+  const hireBtn = sources.has('hire') ? `<button class="primary" data-src="hire">Hire (${hiresLeft(v, p)} left)</button>` : '';
+  return `<div class="trayhead"><span class="dot" style="background:${hexOf(id)}"></span><b class="t">${esc(possessive(p.name))} company</b>
+<span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
+<span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>
+<span class="chip">${ICONS.restaurant(hexOf(id))} ${p.restaurantsLeft} to open</span>
+<span class="goods">${goodsChips(p)}</span>${hireBtn}
+${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
+${hidden ? '<div class="dim">Setting up in secret…</div>' : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
+${beach.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:beach">On the beach</div><div class="hand">${beach.map((c) => face(c, { cls: sources.has(c.id) ? 'can' : 'idle', mini: true })).join('')}</div></div>` : ''}
+${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:busy">On campaigns</div><div class="hand">${p.busy.map((c) => face(c, { cls: 'idle used', mini: true, flag: 'busy' })).join('')}</div></div>` : ''}
+${!struct.length && !beach.length && v.phase !== 'restructuring' ? '' : ''}</div>`}`;
+}
+
+function hiresLeft(v: GameState, p: PlayerState): number {
+  return workingSources().get('hire') ? new Set(workingSources().get('hire')!.map((a) => (a as { employee: string }).employee)).size && remainingHires(v, p) : 0;
+}
+function remainingHires(v: GameState, p: PlayerState): number {
+  let cap = 0;
+  for (const c of atWork(p)) cap += EMPLOYEES[c.type].recruits ?? 0;
+  return Math.max(0, cap - (v.working?.recruitsUsed ?? 0));
+}
+
+/** Who is at work for a chain this turn (public once structures are revealed). */
+function lineup(v: GameState, p: PlayerState): string {
+  if (!p.structure.length) return '';
+  const counts = new Map<EmployeeType, number>();
+  for (const sl of p.structure) {
+    const c = p.cards.find((x) => x.id === sl.cardId);
+    if (c && c.type !== 'ceo') counts.set(c.type, (counts.get(c.type) ?? 0) + 1);
+  }
+  const ads = v.campaigns.filter((c) => c.owner === p.id).length;
+  const items = [...counts].map(([t, n]) => `<span class="mini f-${familyOf(t)}" data-tip="emp:${t}">${esc(EMPLOYEES[t].name)}${n > 1 ? ` ×${n}` : ''}</span>`).join('');
+  return `<div class="lineup"><span class="lbl">At work</span>${items || '<span class="dim">only the CEO</span>'}${ads ? `<span class="mini ads">${ads} ad${ads > 1 ? 's' : ''} running</span>` : ''}</div>`;
+}
+
+/** What this chain did this turn (or last turn, before they have done anything this turn). */
+function recapBlock(v: GameState, p: PlayerState): string {
+  if (v.turn < 1) return '';
+  let lines = recapFor(v, p.id, turnStartIndex(v, v.turn));
+  let label = 'This turn';
+  if (!lines.length && v.turn > 1) {
+    lines = recapFor(v, p.id, turnStartIndex(v, v.turn - 1), turnStartIndex(v, v.turn));
+    label = 'Last turn';
+  }
+  if (!lines.length) return '';
+  return `<div class="recap"><span class="lbl">${label}</span>${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
+}
+
+function goodsChips(p: PlayerState): string {
+  return GOODS.filter((g) => p.goods[g]).map((g) => `<span class="good" title="${g}">${goodIcon(g)}${p.goods[g]}</span>`).join('') || '<span class="dim" style="font-size:12px">no stock</span>';
+}
+
+// ---- restructuring: building the company in secret
+
+function lastStructure(s: GameState, p: PlayerState): StructureSlot[] {
+  const ev = [...s.log].reverse().find((e) => e.type === 'structureRevealed' && e.player === p.id);
+  const prev = (ev?.structure as StructureSlot[] | undefined) ?? [];
+  const owned = new Set(p.cards.map((c) => c.id));
+  let out = prev.filter((x) => owned.has(x.cardId) && (x.parent === 'ceo' || owned.has(x.parent)));
+  out = out.filter((x) => x.parent === 'ceo' || out.some((y) => y.cardId === x.parent));
+  return structureError(p, out) ? [] : out;
+}
+
+const possessive = (name: string) => (name === 'You' ? 'Your' : `${name}'s`);
+
+/** Last turn's company, plus anyone new placed in free slots where they fit without going over. */
+function withNewcomers(s: GameState, p: PlayerState, base: StructureSlot[]): StructureSlot[] {
+  let out = [...base];
+  const placed = new Set(out.map((x) => x.cardId));
+  const fresh = p.cards.filter((c) => c.type !== 'ceo' && !placed.has(c.id));
+  // managers first, so workers can go under them
+  fresh.sort((a, b) => Number(isManager(b.type)) - Number(isManager(a.type)));
+  for (const c of fresh) {
+    const parents = ['ceo', ...out.filter((x) => isManager(p.cards.find((k) => k.id === x.cardId)?.type ?? 'ceo')).map((x) => x.cardId)];
+    for (const parent of parents.reverse()) {
+      const next = [...out, { cardId: c.id, parent }];
+      if (!structureError(p, next) && !structureOverflows(s, p, next)) { out = next; break; }
+    }
+  }
+  return out;
+}
+
+function builder(v: GameState, p: PlayerState): string {
+  const draft = app.draft ?? [];
+  const inDraft = new Set(draft.map((x) => x.cardId));
+  const card = (id: string) => p.cards.find((c) => c.id === id)!;
+  const ceo = p.cards.find((c) => c.type === 'ceo')!;
+  const sel = app.selCard ? card(app.selCard) : null;
+  const selManager = sel ? isManager(sel.type) : false;
+  const under = (parent: string) => draft.filter((x) => x.parent === parent).map((x) => card(x.cardId));
+  const slotBoxes = (parent: string, n: number, filled: number) => {
+    const out: string[] = [];
+    const droppable = sel && (parent === 'ceo' || !selManager);
+    for (let i = filled; i < n; i++) out.push(`<div class="slot${droppable ? ' drop' : ''}" data-drop="${parent}">${droppable ? 'Put here' : 'Open slot'}</div>`);
+    if (droppable && filled >= n) out.push(`<div class="slot over drop" data-drop="${parent}" data-tip="kw:slots">Over the limit!</div>`);
+    return out.join('');
+  };
+  const ceoKids = under('ceo');
+  const unit = (c: Card) => {
+    if (!isManager(c.type)) return face(c, { cls: 'sel-able', attrs: 'data-unplace="1"' });
+    const kids = under(c.id);
+    const n = EMPLOYEES[c.type].slots!;
+    return `<div class="unit">${face(c, { attrs: 'data-unplace="1"' })}<div class="under">${kids.map((k) => face(k, { mini: true, attrs: 'data-unplace="1"' })).join('')}${slotBoxes(c.id, n, kids.length)}</div></div>`;
+  };
+  const hand = p.cards.filter((c) => c.type !== 'ceo' && !inDraft.has(c.id));
+  const over = structureOverflows(v, p, draft);
+  return `<div class="trayhead"><span class="dot" style="background:${hexOf(p.id)}"></span><b class="t">Set up ${esc(possessive(p.name))} company</b>
+<span class="dim">Click a card, then a slot. Click a placed card to take it off. Only people at work act this turn.</span>
+${over ? '<span class="chip bad">Over the limit: everyone but the CEO would sit on the beach</span>' : ''}</div>
+<div class="org"><div class="unit">${face(ceo, { cls: 'idle' })}<div class="under">${ceoKids.map(unit).join('')}${slotBoxes('ceo', v.ceoSlots, ceoKids.length)}</div></div>
+<div class="sep"></div><div><div class="rowlabel">Not at work (${hand.length})</div><div class="hand">${hand.map((c) => face(c, { cls: app.selCard === c.id ? 'sel' : 'can', mini: true, attrs: 'data-pick="1"' })).join('') || '<span class="dim">Everyone is placed.</span>'}</div></div>
+${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:busy">On campaigns</div><div class="hand">${p.busy.map((c) => face(c, { cls: 'idle used', mini: true, flag: 'busy' })).join('')}</div></div>` : ''}</div>`;
+}
+
+function placeInDraft(parent: string) {
+  if (!app.selCard) return;
+  const draft = (app.draft ?? []).filter((x) => x.cardId !== app.selCard);
+  draft.push({ cardId: app.selCard, parent });
+  app.draft = draft;
+  app.selCard = null;
+  render();
+  tutorialHook('draft');
+}
+function unplace(id: string) {
+  app.draft = (app.draft ?? []).filter((x) => x.cardId !== id && x.parent !== id);
+  render();
+}
+
+// ---- side column: the record of play
+
+function record(v: GameState): string {
+  const d = decision();
+  const players = v.turnOrder.map((id) => playerOf(v, id)).map((p, i) => {
+    const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>' : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
+    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
+<button class="see" data-tray="${p.id}">Company</button></div>
+<div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
+<span class="chip">${ICONS.restaurant(hexOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
+<span class="chip">${p.cards.length + p.busy.length} staff</span>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
+<div class="bar" style="margin-top:3px">${goodsChips(p)} ${p.milestones.map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
+${lineup(v, p)}${recapBlock(v, p)}</div>`;
+  }).join('');
+  const ms = MILESTONE_IDS.map((m) => {
+    const gone = v.milestonesGone.includes(m);
+    const owners = v.players.filter((p) => p.milestones.includes(m));
+    return `<span class="chip ms${gone ? ' gone' : ''}" data-tip="ms:${m}">${milestoneBadge(m, 14)} ${esc(MILESTONES[m].name.replace(/^First (to )?/, ''))}${owners.map((p) => `<span class="dot" style="width:9px;height:9px;background:${hexOf(p.id)}"></span>`).join('')}</span>`;
+  }).join('');
+  const supply = (Object.keys(v.supply) as EmployeeType[]).filter((t) => EMPLOYEES[t] && (!EMPLOYEES[t].module || moduleOn(v.content, EMPLOYEES[t].module!)) && t !== 'ceo')
+    .map((t) => `<tr data-tip="emp:${t}"><td>${esc(EMPLOYEES[t].name)}</td><td class="${v.supply[t] ? '' : 'out'}">${v.supply[t]}</td></tr>`).join('');
+  const f = app.focus;
+  const log = v.log.slice(-240).filter((e) => !f || !e.player || e.player === f || e.type === 'turnStart').map((e) => logLine(e, who, v)).filter(Boolean).reverse().slice(0, 80).map((l) => `<div>${l}</div>`).join('');
+  const logHead = f ? `Game log: ${who(f)} only <button class="see" data-focus="${f}">Show everyone</button>` : 'Game log';
+  return `<div class="box"><h2>Chains, in turn order</h2>${players}</div>
+<div class="box"><h2 data-tip="kw:milestone">Milestones</h2><div class="bar">${v.variant === 'introductory' ? '<span class="dim">Not used in the introductory game.</span>' : ms}</div></div>
+<div class="box"><h2>${logHead}</h2><div class="log">${log}</div></div>
+<details class="box"><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
+}
+
+// ---- side column: what you can do now
+
+function phasePills(v: GameState): string {
+  return `<div class="phases">${PHASES.map((p) => `<span class="phase${p.id === v.phase ? ' on' : ''}">${p.short}</span>`).join('<i>›</i>')}</div>`;
+}
+
+function nowPanel(v: GameState): string {
+  const d = decision();
+  if (!d) {
+    if (v.phase === 'game_over') return `<div class="box now"><h3>Game over</h3><p>${who(v.ranking![0])} wins with ${money(playerOf(v, v.ranking![0]).cash)}.</p><button class="primary" data-do="menu-new">New game</button></div>`;
+    return `<div class="box now">${phasePills(v)}<p>Working…</p></div>`;
+  }
+  if (tutorial.on && d.player !== ME) return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>Watch the map and the log: their moves appear as they make them.</p></div>`;
+  const p = playerOf(v, d.player);
+  const head = (title: string, text: string) => `${phasePills(v)}<h3>${title}</h3><p>${text}</p>`;
+  let body = '';
+  switch (d.kind) {
+    case 'placeInitialRestaurant': {
+      const canPass = getLegalActions(G(), d.player).some((a) => a.type === 'passInitialRestaurant');
+      body = head(`${who(p.id)}: open your first restaurant`, 'Click a glowing square for its entrance, then pick which way the building runs. Restaurants open in reverse turn order; no two entrances may share a tile.')
+        + (canPass ? `<div class="actions"><button data-do="pass-restaurant">Wait: place mine after the others</button></div>` : '');
+      break;
+    }
+    case 'chooseReserve': {
+      const prices = moduleOn(v.content, 'reserve_prices');
+      const opts = prices ? RESERVE_PRICE_CARDS.map((x) => ({ v: x, t: `Sets the base unit price to $${x} if most agree` })) : RESERVE_CARDS.map((r) => ({ v: r.value, t: `If most pick this: ${r.ceoSlots} CEO slots after the bank breaks` }));
+      body = head(`${who(p.id)}: pick a bank reserve card`, 'Chosen in secret. When the bank first runs out, everyone\'s card is revealed and added to the bank. <span class="kw" data-kw="reserve">More</span>')
+        + `<div class="actions">${opts.map((o) => `<button data-reserve="${o.v}"><b>$${o.v}</b> <span class="dim">${o.t}</span></button>`).join('')}</div>`;
+      break;
+    }
+    case 'submitStructure': {
+      const draft = app.draft ?? [];
+      const err = structureError(G().players.find((x) => x.id === p.id)!, draft);
+      const over = structureOverflows(G(), playerOf(G(), p.id), draft);
+      const lockMs = err ? [] : claims(G(), [{ type: 'submitStructure', player: p.id, structure: draft }]);
+      body = head(`${who(p.id)}: restructure`, v.turn === 1 ? 'Turn 1: you only have your CEO. Lock in and hire your first employee in the 9 to 5 phase.' : `Choose who works this turn, in secret. The CEO has ${v.ceoSlots} <span class="kw" data-kw="slots">slots</span>; managers add more for people under them. Everyone else waits on the <span class="kw" data-kw="beach">beach</span>.`)
+        + (err ? `<div class="warn">${esc(err)}</div>` : '') + (over ? '<div class="warn">Too many people for the slots: if you lock this in, only your CEO works this turn.</div>' : '')
+        + structureGrabs(p, draft, !!err)
+        + `<div class="actions"><button class="primary${lockMs.length ? ' msbtn' : ''}" data-do="lock-structure" ${err ? 'disabled' : ''}>Lock in (${draft.length} at work)${flag(lockMs)}</button>
+<div class="bar"><button data-do="draft-auto">Fill slots for me</button><button data-do="draft-last">Same as last turn</button><button data-do="draft-clear">Clear</button></div></div>`;
+      break;
+    }
+    case 'chooseTurnOrder': {
+      const ev = [...v.log].reverse().find((e) => e.type === 'orderOfBusiness');
+      const slots = (ev?.openSlots ?? {}) as Record<string, number>;
+      body = head(`${who(p.id)}: pick your turn order`, `Chains with the most open slots pick first. You have ${slots[p.id] ?? openSlots(v, p)} open slots.`)
+        + `<div class="actions">${v.orderChoices.map((c, i) => c === null ? `<button data-order="${i}">Go ${ordinal(i + 1)}</button>` : `<button disabled>${ordinal(i + 1)}: ${esc(playerOf(v, c).name)}</button>`).join('')}</div>`;
+      break;
+    }
+    case 'working':
+      body = workingPanel(v, p);
+      break;
+    case 'payday':
+      body = paydayPanel(v, p);
+      break;
+    case 'freezer':
+      body = freezerPanel(v, p);
+      break;
+  }
+  return `<div class="box now">${body}</div>`;
+}
+
+const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+
+function workingPanel(v: GameState, p: PlayerState): string {
+  const w = v.working!;
+  const si = WORKING_STEPS.indexOf(w.step);
+  const steps = `<div class="steps">${WORKING_STEPS.map((s, i) => `<span class="${i === si ? 'on' : i < si ? 'done' : ''}">${STEP_NAMES[s]}</span>`).join('')}</div>`;
+  const sources = workingSources();
+  const groups: string[] = [];
+  if (sources.has('hire')) {
+    const opts = [...new Set(sources.get('hire')!.map((a) => (a as { employee: EmployeeType }).employee))];
+    const hires = sources.get('hire')!;
+    groups.push(`<div class="grp">Hire · ${remainingHires(v, p)} left</div><div class="bar">${opts.map((t) => { const ms = claims(G(), hires.filter((a) => (a as { employee: string }).employee === t)); return `<button data-hire="${t}" data-tip="emp:${t}" class="${ms.length ? 'msbtn' : ''}">${esc(EMPLOYEES[t].name)}${flag(ms)}</button>`; }).join('')}</div>`);
+  }
+  const byType = new Map<string, string[]>();
+  for (const [src, acts] of sources) {
+    if (src === 'hire') continue;
+    const c = [...p.cards, ...p.busy].find((x) => x.id === src);
+    if (!c) continue;
+    const words = [...new Set(acts.map((a) => ACTION_WORD[a.type] ?? a.type))].join(' / ');
+    const label = acts[0].type === 'train' ? `Train this ${empName(c.type)}` : `${empName(c.type)}: ${words.toLowerCase()}`;
+    const k = acts[0].type === 'train' ? 'Train (people on the beach)' : 'Your staff at work';
+    if (!byType.has(k)) byType.set(k, []);
+    const ms = claims(G(), acts);
+    byType.get(k)!.push(`<button data-src="${src}" data-tip="emp:${c.type}" class="${ms.length ? 'msbtn' : ''}">${esc(label)}${flag(ms)}</button>`);
+  }
+  for (const [k, list] of byType) groups.push(`<div class="grp">${k}</div>${list.join('')}`);
+  const last = si === WORKING_STEPS.length - 1;
+  const nextName = last ? 'End your turn' : `Done: on to ${STEP_NAMES[WORKING_STEPS[si + 1]]}`;
+  const endMs = claims(G(), [{ type: 'endStep', player: p.id }]);
+  const grabs = claims(G(), [...sources.values()].flat()).concat(endMs);
+  return `${phasePills(v)}<h3>${who(p.id)}: working 9 to 5</h3>${steps}${upForGrabs([...new Set(grabs)], 'One of your moves right now would claim')}
+<p>Each person at work acts once, step by step. Acting in a later step closes the earlier ones.</p>
+<div class="actions">${groups.join('') || '<span class="dim">Nobody has anything left to do in this or later steps.</span>'}
+<div class="grp">&nbsp;</div><button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">${nextName} ›${flag(endMs)}</button></div>`;
+}
+
+/** Milestones this line-up claims when revealed, and any a fuller line-up could claim instead. */
+function structureGrabs(p: PlayerState, draft: StructureSlot[], bad: boolean): string {
+  const real = playerOf(G(), p.id);
+  const now = bad ? [] : claims(G(), [{ type: 'submitStructure', player: p.id, structure: draft }]);
+  const best = suggestStructures(G(), real).at(-1) ?? [];
+  const could = claims(G(), [{ type: 'submitStructure', player: p.id, structure: best }]).filter((m) => !now.includes(m));
+  return upForGrabs(now, 'Locking in this company claims') + (could.length ? upForGrabs(could, 'Not in this line-up, but "Fill slots for me" would claim') : '');
+}
+
+function salaried(p: PlayerState): Card[] {
+  return [...p.cards, ...p.busy].filter((c) => EMPLOYEES[c.type].salary);
+}
+
+function paydayPanel(v: GameState, p: PlayerState): string {
+  const real = playerOf(G(), p.id);
+  const fire = [...app.fire];
+  const due = salaryDue(G(), real, fire);
+  const err = paydayError(G(), real, fire);
+  const list = salaried(real).map((c) => `<button data-fire="${c.id}" data-tip="emp:${c.type}" class="${app.fire.has(c.id) ? 'danger' : ''}">${app.fire.has(c.id) ? 'Fire' : 'Keep'}: ${esc(empName(c.type))}${real.busy.some((b) => b.id === c.id) ? ' <span class="dim">(busy)</span>' : ''}</button>`).join('');
+  const payMs = err ? [] : claims(G(), [{ type: 'payday', player: p.id, fire }]);
+  return `${phasePills(v)}<h3>${who(p.id)}: payday</h3>${upForGrabs(payMs, 'Paying these salaries claims')}
+<p>Every paid employee costs <span class="kw" data-kw="salary">$5</span>, at work or not. You may fire anyone with a salary${real.busy.length ? ' (firing a busy marketeer ends their campaign)' : ''}.</p>
+<div class="bar"><span class="chip">Salaries $${due.gross}</span>${due.discount ? `<span class="chip gold">Discount −$${due.discount}</span>` : ''}<span class="chip big">You pay $${due.due}</span><span class="chip">Cash ${money(real.cash)}</span></div>
+${err ? `<div class="warn">${esc(err)}</div>` : ''}
+<div class="actions">${list ? `<div class="grp">Tap to fire</div>${list}` : '<span class="dim">Nobody on a salary.</span>'}
+<button class="primary${payMs.length ? ' msbtn' : ''}" data-do="pay" ${err ? 'disabled' : ''}>Pay $${due.due}${fire.length ? ` and fire ${fire.length}` : ''}${flag(payMs)}</button></div>`;
+}
+
+function greedyKeep(p: PlayerState): Partial<Record<Good, number>> {
+  const keep: Partial<Record<Good, number>> = {};
+  let room = FREEZER_CAPACITY;
+  for (const g of GOODS) { const n = Math.min(room, p.goods[g]); if (n) keep[g] = n; room -= n; }
+  return keep;
+}
+
+function freezerPanel(v: GameState, p: PlayerState): string {
+  const total = GOODS.reduce((n, g) => n + (app.keep[g] ?? 0), 0);
+  const rows = GOODS.filter((g) => p.goods[g]).map((g) => `<div class="bar">${goodIcon(g, 18)} <b style="min-width:70px">${cap(g)}</b>
+<button data-keep="${g}" data-d="-1">−</button><span class="chip">${app.keep[g] ?? 0} / ${p.goods[g]}</span><button data-keep="${g}" data-d="1">+</button></div>`).join('');
+  const frMs = total > FREEZER_CAPACITY ? [] : claims(G(), [{ type: 'freezer', player: p.id, keep: { ...app.keep } }]);
+  return `${phasePills(v)}<h3>${who(p.id)}: cleanup</h3>${upForGrabs(frMs, 'Throwing this away claims')}<p>Your freezer keeps up to ${FREEZER_CAPACITY} items. Everything else is thrown away.</p>${rows}
+<div class="actions"><button class="primary${frMs.length ? ' msbtn' : ''}" data-do="freeze" ${total > FREEZER_CAPACITY ? 'disabled' : ''}>Keep ${total}, throw the rest away${flag(frMs)}</button></div>`;
+}
+
+function finalTable(v: GameState): string {
+  const rows = v.ranking!.map((id, i) => `<tr class="${i === 0 ? 'win' : ''}"><td>${i + 1}</td><td>${who(id)}</td><td>${money(playerOf(v, id).cash)}</td><td>${playerOf(v, id).milestones.length}</td></tr>`).join('');
+  return `<div class="trayhead"><b class="t">Final standings</b></div><table class="final"><tr><th>#</th><th>Chain</th><th>Cash</th><th>Milestones</th></tr>${rows}</table>`;
+}
+
+// ---------------------------------------------------------------- setup screen
+
+let seats = [{ name: 'Sam' }, { name: 'Alex' }];
+let variant: 'standard' | 'introductory' = 'standard';
+let modules: string[] = [];
+
+function setupScreen(): string {
+  const saved = loadSave();
+  const seatRows = seats.map((s, i) => `<div class="row seat"><span class="dot" style="background:${COLOUR_HEX[PLAYER_COLOURS[i]]}"></span>
+<input data-seat="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name of player ${i + 1}">${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}</div>`).join('');
+  const mods = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => `<label><input type="checkbox" data-mod="${m.id}" ${modules.includes(m.id) ? 'checked' : ''}><span>${esc(m.name)}<small class="dim">${esc(m.summary)}</small></span></label>`).join('');
+  return `<div class="setup"><h1>Food Chain Magnate</h1>
+<p class="lead">Run a fast-food chain: hire and train staff, market burgers, pizza and drinks, and sell to the houses of the city. The richest chain when the bank runs out of money for the second time wins.</p>
+${saved?.game ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
+<div class="row"><button data-do="tutorial">New to the game? Play the tutorial</button></div>
+<h2>Players (2–5, sharing this screen)</h2>${seatRows}
+${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a player</button></div>' : ''}
+<h2>Game</h2><div class="row"><label><input type="radio" name="variant" data-variant="standard" ${variant === 'standard' ? 'checked' : ''}> Standard</label>
+<label><input type="radio" name="variant" data-variant="introductory" ${variant === 'introductory' ? 'checked' : ''}> Introductory <small class="dim">(no milestones, no salaries, no reserve; ends when the bank first breaks)</small></label></div>
+${variant === 'standard' ? `<details><summary class="dim">Expansion modules</summary><div class="mods">${mods}</div></details>` : ''}
+<h2>Screen</h2><div class="row"><label><input type="checkbox" data-set="cover" ${app.settings.cover ? 'checked' : ''}> Hand-off screen between players (hides secret choices)</label></div>
+<div class="row" style="margin-top:14px"><button class="primary" data-do="start">Start the game</button></div></div>`;
+}
+
+function startGame() {
+  const players = seats.map((s, i) => ({ id: `p${i + 1}`, name: s.name.trim() || `Player ${i + 1}` }));
+  const content = { expansion: modules.length > 0, modules: [...modules] };
+  app.game = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), variant, content });
+  app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
+  app.history = [];
+  app.seenBy = null;
+  app.seenLog = {};
+  app.focus = null;
+  app.screen = 'game';
+  app.view = { s: 1, x: 0, y: 0 };
+  resetTransient();
+  save();
+  render();
+  fxBanner('Food Chain Magnate', 'Open your first restaurants');
+}
+
+export function startCustomGame(g: GameState, colours: Record<string, string>) {
+  app.game = g;
+  app.colours = colours;
+  app.history = [];
+  app.seenBy = null;
+  app.seenLog = {};
+  app.focus = null;
+  app.screen = 'game';
+  app.view = { s: 1, x: 0, y: 0 };
+  resetTransient();
+  render();
+}
+
+// ---------------------------------------------------------------- events
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (dragMoved) { dragMoved = false; return; }
+  const el = t.closest('[data-do],[data-opt],[data-src],[data-hire],[data-reserve],[data-order],[data-fire],[data-keep],[data-tray],[data-focus],[data-drop],[data-pick],[data-unplace],[data-cell],[data-card]') as HTMLElement | null;
+  if (!el) return;
+  const ds = el.dataset;
+  const d = decision();
+  if (ds.do) return doCommand(ds.do, el);
+  if (ds.opt !== undefined) return pickOption(ds.opt);
+  if (ds.src) return startSource(ds.src);
+  if (ds.hire) return act({ type: 'recruit', player: d!.player, employee: ds.hire as EmployeeType });
+  if (ds.reserve) return act({ type: 'chooseReserve', player: d!.player, value: Number(ds.reserve) });
+  if (ds.order) return act({ type: 'chooseTurnOrder', player: d!.player, position: Number(ds.order) });
+  if (ds.fire) { app.fire.has(ds.fire) ? app.fire.delete(ds.fire) : app.fire.add(ds.fire); return render(); }
+  if (ds.keep) {
+    const g = ds.keep as Good;
+    const p = playerOf(G(), d!.player);
+    app.keep[g] = Math.max(0, Math.min(p.goods[g], (app.keep[g] ?? 0) + Number(ds.d)));
+    return render();
+  }
+  if (ds.focus) { app.focus = app.focus === ds.focus ? null : ds.focus; return render(); }
+  if (ds.tray) { app.trayPlayer = ds.tray === viewer() ? null : ds.tray; return render(); }
+  if (ds.drop) return placeInDraft(ds.drop);
+  if (ds.pick !== undefined) { app.selCard = app.selCard === ds.card ? null : ds.card!; return render(); }
+  if (ds.unplace !== undefined) return unplace(ds.card!);
+  if (ds.cell) {
+    const st = currentStep();
+    if (st) {
+      const val = stepCells(st).get(ds.cell);
+      if (val) return pickOption(val);
+    }
+    const [r, c] = ds.cell.split(',').map(Number);
+    app.inspect = app.inspect && app.inspect.r === r && app.inspect.c === c ? null : { r, c };
+    return render();
+  }
+  if (ds.card) {
+    const sources = workingSources();
+    if (sources.has(ds.card)) return startSource(ds.card);
+  }
+});
+
+function doCommand(cmd: string, el: HTMLElement) {
+  const d = decision();
+  switch (cmd) {
+    case 'start': return startGame();
+    case 'continue': {
+      const s = loadSave();
+      if (!s) return;
+      app.game = s.game; app.history = s.history ?? []; app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
+      resetTransient();
+      return render();
+    }
+    case 'tutorial': return startTutorial(seats[0]?.name.trim() || 'Chef');
+    case 'seat-add': seats.push({ name: `Player ${seats.length + 1}` }); return render();
+    case 'seat-remove': seats.splice(Number(el.dataset.i), 1); return render();
+    case 'uncover': app.seenBy = actor(); app.trayPlayer = null; app.seenLog[app.seenBy!] = G().log.length; save(); render(); tutorialHook('uncover'); return;
+    case 'menu-new':
+      if (app.game && app.game.phase !== 'game_over' && !tutorial.on && !confirmLeave()) return;
+      tutorial.on = false;
+      app.screen = 'setup';
+      fxClear();
+      return render();
+    case 'undo': return undo();
+    case 'toggle-anim': app.settings.anim = !app.settings.anim; save(); return render();
+    case 'toggle-text': app.settings.bigText = !app.settings.bigText; save(); return render();
+    case 'zoom-in': return zoom(1.25);
+    case 'zoom-out': return zoom(0.8);
+    case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
+    case 'close-inspect': app.inspect = null; return render();
+    case 'clear-msg': app.msg = ''; return render();
+    case 'choice-cancel': app.choice = null; app.hover = null; app.msg = ''; return render();
+    case 'choice-back': {
+      const c = activeChoice();
+      if (c) { app.choice = { ...c, picked: c.picked.slice(0, -1) }; app.hover = null; render(); }
+      return;
+    }
+    case 'pass-restaurant': return act({ type: 'passInitialRestaurant', player: d!.player });
+    case 'end-step': return act({ type: 'endStep', player: d!.player });
+    case 'lock-structure': return act({ type: 'submitStructure', player: d!.player, structure: app.draft ?? [] });
+    case 'draft-clear': app.draft = []; app.selCard = null; return render();
+    case 'draft-last': app.draft = lastStructure(G(), playerOf(G(), d!.player)); return render();
+    case 'draft-auto': {
+      const s = suggestStructures(G(), playerOf(G(), d!.player));
+      app.draft = s[s.length - 1] ?? [];
+      render();
+      tutorialHook('draft');
+      return;
+    }
+    case 'pay': return act({ type: 'payday', player: d!.player, fire: [...app.fire] });
+    case 'freeze': return act({ type: 'freezer', player: d!.player, keep: { ...app.keep } });
+  }
+}
+
+function confirmLeave(): boolean {
+  // The game is saved after every move, so leaving loses nothing.
+  return true;
+}
+
+// ---- map: hover previews, pan and zoom
+
+document.addEventListener('mouseover', (ev) => {
+  const t = ev.target as HTMLElement;
+  const opt = t.closest('[data-opt]') as HTMLElement | null;
+  const cell = t.closest('[data-cell]') as HTMLElement | null;
+  let p: Preview | null = null;
+  const c = activeChoice();
+  if (c && (opt || cell)) {
+    const st = nextStep(G(), c);
+    if ('facet' in st) {
+      const val = opt ? opt.dataset.opt : stepCells(st).get(cell!.dataset.cell!);
+      const o = st.options.find((x) => x.val === val);
+      if (o) p = previewOf(G(), o.actions[0]);
+    }
+  }
+  if (p !== app.hover && (p || app.hover)) {
+    app.hover = p;
+    drawOverlay();
+  }
+  // hovering a chain in the player list lights up its restaurants, ads and demand on the map
+  const hp = (t.closest('[data-hoverp]') as HTMLElement | null)?.dataset.hoverp ?? null;
+  const mw = document.getElementById('mapwrap');
+  if (mw && (mw.dataset.hoverp ?? null) !== hp) {
+    if (hp) mw.dataset.hoverp = hp; else delete mw.dataset.hoverp;
+    mw.classList.toggle('hover-on', !!hp);
+    mw.style.setProperty('--hp', hp ?? '');
+    for (const el of mw.querySelectorAll('[data-owner]')) el.classList.toggle('lit', !!hp && el.getAttribute('data-owner') === hp);
+  }
+  showTip(t, ev as MouseEvent);
+});
+document.addEventListener('mousemove', (ev) => moveTip(ev));
+
+let drag: { x: number; y: number; vx: number; vy: number } | null = null;
+let dragMoved = false;
+document.addEventListener('pointerdown', (ev) => {
+  const wrap = (ev.target as HTMLElement).closest('#mapwrap');
+  if (!wrap || (ev.target as HTMLElement).closest('button,.inspect')) return;
+  drag = { x: ev.clientX, y: ev.clientY, vx: app.view.x, vy: app.view.y };
+  dragMoved = false;
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!drag || app.view.s <= 1) return;
+  const svg = document.getElementById('mapsvg');
+  if (!svg) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 5) dragMoved = true;
+  if (!dragMoved) return;
+  const { w } = mapSize(G());
+  const k = w / app.view.s / svg.clientWidth;
+  app.view.x = drag.vx - dx * k;
+  app.view.y = drag.vy - dy * k;
+  applyView();
+});
+document.addEventListener('pointerup', () => { drag = null; setTimeout(() => { dragMoved = false; }, 0); });
+document.addEventListener('wheel', (ev) => {
+  if (!(ev.target as HTMLElement).closest('#mapwrap')) return;
+  ev.preventDefault();
+  zoom(ev.deltaY < 0 ? 1.15 : 1 / 1.15);
+}, { passive: false });
+
+function zoom(f: number) {
+  if (!app.game) return;
+  const { w, h } = mapSize(G());
+  const old = app.view.s;
+  const s = Math.max(1, Math.min(4, old * f));
+  const cxm = app.view.x + w / old / 2, cym = app.view.y + h / old / 2;
+  app.view = { s, x: cxm - w / s / 2, y: cym - h / s / 2 };
+  if (s === 1) app.view = { s: 1, x: 0, y: 0 };
+  applyView();
+}
+
+document.addEventListener('input', (ev) => {
+  const t = ev.target as HTMLInputElement;
+  if (t.dataset.seat !== undefined) seats[Number(t.dataset.seat)].name = t.value;
+});
+document.addEventListener('change', (ev) => {
+  const t = ev.target as HTMLInputElement;
+  if (t.dataset.variant) { variant = t.dataset.variant as typeof variant; render(); }
+  if (t.dataset.mod) { modules = t.checked ? [...modules, t.dataset.mod] : modules.filter((m) => m !== t.dataset.mod); }
+  if (t.dataset.set === 'cover') { app.settings.cover = t.checked; save(); }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { if (app.choice) doCommand('choice-cancel', document.body); else if (app.inspect) doCommand('close-inspect', document.body); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); undo(); }
+});
+
+// ---------------------------------------------------------------- tooltips
+
+const tipEl = () => document.getElementById('tip')!;
+let tipFor: Element | null = null;
+
+function tipContent(key: string): string | null {
+  const [kind, id] = key.split(':');
+  if (kind === 'emp') {
+    const t = id as EmployeeType;
+    const terms = [...cardText(t).join(' ').matchAll(/data-kw="(\w+)"/g)].map((m) => m[1]);
+    return `<div class="tipmain"><div class="ttitle">${esc(EMPLOYEES[t].name)}</div><div class="tsub">${EMPLOYEES[t].entryLevel ? 'Entry level' : 'Trained'}${app.game ? ` · ${app.game.supply[t] ?? 0} left in the supply` : ''}</div>${cardText(t).map((l) => `<div class="tline">${l}</div>`).join('')}</div>${termsBox(terms)}`;
+  }
+  if (kind === 'kw') {
+    const k = KEYWORDS[id];
+    return k ? `<div class="tipmain"><div class="ttitle">${esc(k[0])}</div><div class="tline">${esc(k[1])}</div></div>` : null;
+  }
+  if (kind === 'ms') {
+    const m = MILESTONES[id as MilestoneId];
+    const gone = app.game?.milestonesGone.includes(id as MilestoneId);
+    return `<div class="tipmain"><div class="ttitle">${esc(m.name)}</div><div class="tsub">${gone ? 'Gone: someone reached it in an earlier turn' : 'Still available'}</div><div class="tline"><b>When:</b> ${esc(m.trigger)}</div><div class="tline"><b>Reward:</b> ${esc(m.effect)}</div></div>${termsBox(['milestone'])}`;
+  }
+  return null;
+}
+function termsBox(terms: string[]): string {
+  const uniq = [...new Set(terms)].filter((k) => KEYWORDS[k]);
+  return uniq.length ? `<div class="tipterms">${uniq.map((k) => `<div class="tipbox"><b>${esc(KEYWORDS[k][0])}</b>${esc(KEYWORDS[k][1])}</div>`).join('')}</div>` : '';
+}
+
+function showTip(t: HTMLElement, ev: MouseEvent) {
+  const el = t.closest('[data-tip],[data-kw]');
+  if (el === tipFor) return;
+  tipFor = el;
+  const box = tipEl();
+  if (!el) { box.style.display = 'none'; return; }
+  const key = el.getAttribute('data-tip') ?? `kw:${el.getAttribute('data-kw')}`;
+  const html = tipContent(key);
+  if (!html) { box.style.display = 'none'; return; }
+  box.innerHTML = html;
+  box.style.display = 'flex';
+  moveTip(ev);
+}
+function moveTip(ev: MouseEvent) {
+  const box = tipEl();
+  if (box.style.display !== 'flex') return;
+  const r = box.getBoundingClientRect();
+  let x = ev.clientX + 16, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 6) x = ev.clientX - r.width - 16;
+  if (y + r.height > innerHeight - 6) y = innerHeight - r.height - 6;
+  box.style.left = `${Math.max(4, x)}px`;
+  box.style.top = `${Math.max(4, y)}px`;
+}
+
+// ---------------------------------------------------------------- start
+
+export { G, playerOf, viewer, nowPanel };
+void applyAction; void canFreeze; void goodWord; void campaignIcon; void remaining;
+
+(window as unknown as { __fcm: unknown }).__fcm = { app, decision, actor };
+render();
+loadArt().then((ok) => { if (ok) render(); });

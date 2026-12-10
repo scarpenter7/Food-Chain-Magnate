@@ -1,0 +1,159 @@
+// Words: card text (written from the engine's data, in our own words), keyword definitions, phase
+// names and log lines.
+
+import { EMPLOYEES, MILESTONES, trainingPaths } from '../../engine/src/index.js';
+import type { EmployeeType, GameEvent, GameState, Good, MilestoneId, Phase, WorkingStep } from '../../engine/src/index.js';
+
+export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+export const empName = (t: EmployeeType) => EMPLOYEES[t].name;
+
+const FOOD_WORD: Record<string, string> = { burger: 'burger', pizza: 'pizza' };
+export const goodWord = (g: Good, n = 1) => (n === 1 ? g : g === 'pizza' ? 'pizzas' : g === 'lemonade' || g === 'soda' || g === 'beer' ? g : g + 's');
+
+/** One-line summary for the card face. */
+export function cardLine(t: EmployeeType): string {
+  const d = EMPLOYEES[t];
+  if (d.role === 'ceo') return `Boss. ${d.slots} slots; hires 1`;
+  if (d.slots) return `Manager, ${d.slots} slots`;
+  if (d.recruits) return `Hires ${d.recruits}`;
+  if (d.trains) return `Trains ${d.trains} step${d.trains > 1 ? 's' : ''}`;
+  if (d.produces) return `Makes ${d.produces.amount} ${d.produces.food === 'choice' ? 'burgers or pizzas' : d.produces.food + (d.produces.amount > 1 ? 's' : '')}`;
+  if (d.buyer) return d.buyer.kind === 'errand' ? 'Fetches 1 drink' : `${d.buyer.kind === 'zeppelin' ? 'Flies' : 'Drives'} ${d.buyer.range}, ${d.buyer.perSource} per source`;
+  if (d.marketing) return `${d.marketing.types.map(cap).join(', ')}; up to ${d.marketing.maxDuration} turns`;
+  if (d.priceModifier) return `Unit price ${d.priceModifier > 0 ? '+' : '−'}$${Math.abs(d.priceModifier)}`;
+  switch (t) {
+    case 'waitress': return 'Tips at dinner; wins ties';
+    case 'new_business_developer': return 'Builds a house or garden';
+    case 'local_manager': return 'Opens a restaurant nearby';
+    case 'regional_manager': return 'Opens or moves a restaurant';
+    case 'cfo': return '+50% of dinner income';
+    case 'fry_chef': return '+$10 per house served';
+    case 'mass_marketeer': return 'Extra marketing round';
+    default: return d.starRank ? 'Picks turn order first' : '';
+  }
+}
+
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Full rules text for a tooltip, as a list of lines (may contain keyword markup). */
+export function cardText(t: EmployeeType): string[] {
+  const d = EMPLOYEES[t];
+  const out: string[] = [];
+  if (d.role === 'ceo') out.push(`Always at work. Has the CEO's <span class="kw" data-kw="slots">slots</span> (3 at the start) and hires 1 person per turn.`);
+  else if (d.slots) out.push(`Manager with <span class="kw" data-kw="slots">${d.slots} slots</span>: up to ${d.slots} people can work under them. Managers report straight to the CEO.`);
+  if (d.recruits && d.role !== 'ceo') out.push(`Hires ${d.recruits} entry-level ${d.recruits > 1 ? 'people' : 'person'} per turn.`);
+  if (d.trains) out.push(`Trains people on the <span class="kw" data-kw="beach">beach</span>: ${d.trains} training step${d.trains > 1 ? 's' : ''} per turn.`);
+  if (d.produces) out.push(`Makes ${d.produces.amount} ${d.produces.food === 'choice' ? 'burgers or pizzas (pick one)' : d.produces.food + 's'} each turn.`);
+  if (d.buyer?.kind === 'errand') out.push('Fetches 1 drink of any kind from the store. No route needed.');
+  if (d.buyer?.kind === 'road') out.push(`Drives up to ${d.buyer.range} tiles along roads from your restaurant (<span class="kw" data-kw="range">range</span>) and takes ${d.buyer.perSource} drinks from every drink source passed.`);
+  if (d.buyer?.kind === 'zeppelin') out.push(`Flies over up to ${d.buyer.range} tiles, ignoring roads, and takes ${d.buyer.perSource} drinks from every source on them.`);
+  if (d.marketing) {
+    const range = d.marketing.range === null ? 'anywhere on the map' : `within ${d.marketing.range} tiles of your restaurant`;
+    out.push(`Starts one campaign (${d.marketing.types.join(', ')}) ${range}, for up to ${d.marketing.maxDuration} turns. Away on the campaign until it ends (<span class="kw" data-kw="busy">busy</span>).`);
+  }
+  if (d.priceModifier) out.push(`Changes your <span class="kw" data-kw="unitprice">unit price</span> by ${d.priceModifier > 0 ? '+' : '−'}$${Math.abs(d.priceModifier)}.`);
+  switch (t) {
+    case 'waitress': out.push('Earns a $3 tip at dinnertime. When chains tie for a house, the one with more waitresses wins.'); break;
+    case 'new_business_developer': out.push('Places a new house with a <span class="kw" data-kw="garden">garden</span>, or adds a garden to a house.'); break;
+    case 'local_manager': out.push('Opens a restaurant within 3 tiles of one of yours. Your restaurants become <span class="kw" data-kw="drivein">drive-ins</span>.'); break;
+    case 'regional_manager': out.push('Opens a restaurant anywhere, or moves one of yours. Your restaurants become <span class="kw" data-kw="drivein">drive-ins</span>.'); break;
+    case 'cfo': out.push('Adds 50% (rounded up) to your dinnertime income.'); break;
+    case 'fry_chef': out.push('Earns $10 for every house you sell to.'); break;
+    case 'mass_marketeer': out.push('Every campaign on the map runs one extra time in the marketing phase.'); break;
+  }
+  if (d.starRank) out.push('Movie star: picks turn order before others, and wins waitress ties (B beats C beats D).');
+  out.push(d.salary ? `Paid a <span class="kw" data-kw="salary">salary</span> of $5 every payday.` : 'Entry level: no salary.');
+  const next = trainingPaths(t, 1).map((p) => empName(p[0]));
+  if (next.length) out.push(`<span class="dim">Trains into: ${next.join(', ')}.</span>`);
+  return out;
+}
+
+export const KEYWORDS: Record<string, [string, string]> = {
+  slots: ['Slots', 'How many people can report to someone. The CEO has 3 at the start (the bank reserve can change that). Fill more than you have and everyone but the CEO ends up on the beach for the turn.'],
+  beach: ['The beach', 'Cards you own that are not at work this turn. Only people on the beach can be trained.'],
+  busy: ['Busy', 'A marketeer running a campaign. They come back to your hand when the campaign ends, and still draw a salary.'],
+  salary: ['Salary', '$5 per paid employee every payday, including those on the beach and busy marketeers. Fire people you cannot pay.'],
+  unitprice: ['Unit price', '$10 to start, changed by pricing managers and milestones. Houses pay unit price for each item; a garden doubles it.'],
+  distance: ['Distance', 'How many tile edges the road crosses between the house and your restaurant entrance.'],
+  range: ['Range', 'For buyers: how many tiles they can travel. For marketeers: how far from your restaurant a campaign may start.'],
+  drivein: ['Drive-in', 'With a local or regional manager at work, every corner of your restaurants counts as an entrance.'],
+  garden: ['Garden', 'A house with a garden pays double and holds up to 5 demand instead of 3.'],
+  demand: ['Demand', 'What a house wants to eat or drink. At dinnertime a house buys all of it from one chain that has everything, or nothing.'],
+  milestone: ['Milestone', 'A one-off reward for being first to do something. Everyone who does it in the same turn gets it; after that it is gone.'],
+  eternal: ['Eternal', 'A campaign that never runs out.'],
+  reserve: ['Bank reserve', 'Each chain secretly picks $100, $200 or $300. When the bank runs out, the cards are revealed: the money refills the bank and the most popular card sets CEO slots.'],
+  score: ['Price + distance', 'A house buys from the chain with the lowest unit price plus distance. Ties go to more waitresses, then turn order.'],
+};
+
+export const PHASES: { id: Phase; name: string; short: string }[] = [
+  { id: 'restructuring', name: 'Restructuring', short: 'Restructure' },
+  { id: 'order_of_business', name: 'Order of business', short: 'Order' },
+  { id: 'working', name: 'Working 9 to 5', short: '9 to 5' },
+  { id: 'dinnertime', name: 'Dinnertime', short: 'Dinner' },
+  { id: 'payday', name: 'Payday', short: 'Payday' },
+  { id: 'marketing', name: 'Marketing campaigns', short: 'Marketing' },
+  { id: 'cleanup', name: 'Cleanup', short: 'Cleanup' },
+];
+export const phaseName = (p: Phase) =>
+  PHASES.find((x) => x.id === p)?.name ?? ({ setup_restaurants: 'Opening restaurants', setup_reserve: 'Bank reserve', game_over: 'Game over' } as Record<string, string>)[p] ?? p;
+
+export const STEP_NAMES: Record<WorkingStep, string> = {
+  recruit: 'Hire', train: 'Train', marketing: 'Marketing', production: 'Food & drinks', houses: 'Houses & gardens', restaurants: 'Restaurants',
+};
+
+export const milestoneName = (m: MilestoneId) => MILESTONES[m].name;
+
+/** A log line for an event, or null to leave it out. `who` gives a coloured name for a player id. */
+export function logLine(e: GameEvent, who: (id: string) => string, state: GameState): string | null {
+  const p = e.player ? who(e.player as string) : '';
+  const goodsList = (g: Record<string, number> | undefined) =>
+    g ? Object.entries(g).filter(([, n]) => n).map(([k, n]) => `${n} ${goodWord(k as Good, n)}`).join(', ') : '';
+  switch (e.type) {
+    case 'turnStart': return `<b>Turn ${e.turn}</b> begins.`;
+    case 'placeInitialRestaurant': return `${p} opens their first restaurant.`;
+    case 'passInitialRestaurant': return `${p} waits to open their first restaurant.`;
+    case 'chooseReserve': return `${p} picks a bank reserve card.`;
+    case 'overflow': return `${p} filled too many slots: everyone but the CEO goes to the beach.`;
+    case 'chooseTurnOrder': return `${p} takes turn order position ${(e.position as number) + 1}.`;
+    case 'workingStart': return `${p} goes to work.`;
+    case 'recruit': return `${p} hires a ${empName(e.employee as EmployeeType)}${e.phantom ? ' (must be trained now)' : ''}.`;
+    case 'train': return `${p} trains a ${empName(e.from as EmployeeType)} into a ${empName(e.to as EmployeeType)}.`;
+    case 'campaign': {
+      const c = e.campaign as { type: string; good: Good; number: number; remaining: number; eternal: boolean };
+      return `${p} starts ${c.type} #${c.number} for ${c.good} (${c.eternal ? 'eternal' : c.remaining + ' turns'}).`;
+    }
+    case 'produce': return `${p} makes ${e.amount} ${goodWord(e.good as Good, e.amount as number)}.`;
+    case 'buy': return `${p} picks up ${goodsList(e.drinks as Record<string, number>) || 'nothing'}.`;
+    case 'placeHouse': return `${p} builds house ${e.number} with a garden.`;
+    case 'addGarden': return `${p} adds a garden to a house.`;
+    case 'placeRestaurant': return `${p} opens a new restaurant (coming soon).`;
+    case 'moveRestaurant': return `${p} moves a restaurant.`;
+    case 'milestone': return `${p} reaches a milestone: <b>${esc(milestoneName(e.milestone as MilestoneId))}</b>.`;
+    case 'milestoneExpired': return `Milestone gone: ${esc(milestoneName(e.milestone as MilestoneId))}.`;
+    case 'gainCard': return `${p} gains a ${empName(e.employee as EmployeeType)}.`;
+    case 'sale': return `House ${e.number}: ${p} sells ${goodsList(e.goods as Record<string, number>)} for <b>$${e.income}</b>.`;
+    case 'noSale': return `House ${e.number} finds no chain that has everything.`;
+    case 'income':
+      if (e.reason === 'sale') return null;
+      return `${p} earns $${e.amount} (${e.reason === 'waitresses' ? 'tips' : e.reason === 'cfo' ? 'CFO' : e.reason}).`;
+    case 'payment': return `${p} pays $${e.amount}${e.reason === 'salaries' ? ' in salaries' : ''}.`;
+    case 'fire': return `${p} lets a ${empName(e.employee as EmployeeType)} go.`;
+    case 'marketing': {
+      const placed = (e.placed as { house: number; tokens: number }[]) ?? [];
+      if (!placed.length) return null;
+      return `Campaign #${e.campaign} (${p}) adds ${e.good} demand to ${placed.length} house${placed.length > 1 ? 's' : ''}.`;
+    }
+    case 'campaignEnded': return `Campaign #${e.campaign} ends; the marketeer comes back to ${p}.`;
+    case 'discard': return `${p} throws away ${goodsList(e.goods as Record<string, number>)}.`;
+    case 'freezer': return `${p} keeps some stock in the freezer.`;
+    case 'bankBreak': return `<b>The bank breaks</b> (${e.count === 1 ? 'first time' : 'second time: the game ends'}).`;
+    case 'reserveRevealed': return `Reserve cards revealed: $${e.bankAdded} added to the bank${e.ceoSlots ? `; CEOs get ${e.ceoSlots} slots` : ''}.`;
+    case 'bankrupt': return `${p} goes bankrupt.`;
+    case 'phantomLost': return `${p} loses an untrained hire.`;
+    case 'gameOver': return `<b>Game over.</b>`;
+    default: return null;
+  }
+}
+
+

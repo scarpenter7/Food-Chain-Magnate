@@ -1,0 +1,51 @@
+// Builds dist/index.html: one self-contained page (engine + UI + styles), the way the Mage Knight
+// artifact is shipped. `--watch` rebuilds on change.
+import * as esbuild from 'esbuild';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+
+const watch = process.argv.includes('--watch');
+
+async function assemble(js) {
+  const css = await readFile(new URL('./src/styles.css', import.meta.url), 'utf8');
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Chain Magnate</title>
+<meta name="claude:search" content="A playable hot-seat board game page for 2 to 5 players sharing one screen, plus a guided tutorial game against a computer rival. Players run fast-food chains on a city map: hire and train staff, advertise, cook and sell to houses. Dark slate panels with gold accents, card-style employees, and a clickable map.">
+<style>${css}</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tip"></div>
+<div id="fx"></div>
+<script>${js.replace(/<\/script/gi, '<\\/script')}</script>
+</body>
+</html>
+`;
+  await mkdir(new URL('./dist/', import.meta.url), { recursive: true });
+  await writeFile(new URL('./dist/index.html', import.meta.url), html);
+  console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
+}
+
+const options = {
+  entryPoints: [new URL('./src/main.ts', import.meta.url).pathname],
+  bundle: true,
+  format: 'iife',
+  target: 'es2020',
+  minify: !watch,
+  write: false,
+  legalComments: 'none',
+};
+
+if (watch) {
+  const ctx = await esbuild.context({
+    ...options,
+    plugins: [{ name: 'assemble', setup(b) { b.onEnd(async (r) => { if (r.outputFiles?.[0]) await assemble(r.outputFiles[0].text); }); } }],
+  });
+  await ctx.watch();
+} else {
+  const r = await esbuild.build(options);
+  await assemble(r.outputFiles[0].text);
+}

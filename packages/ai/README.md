@@ -16,6 +16,12 @@ state = runBots(state, bots);                  // bots act until a human must de
 const action = bots.bot.chooseAction(state, 'bot'); // or ask for one action at a time
 ```
 
+## In the browser UI
+
+The setup screen of `packages/ui` lets any seat be a computer player (style and difficulty).
+Computer players act on a short timer, wait while a person is choosing, and can be paused from the
+top bar or stepped one move at a time. A game of only computer players can be watched.
+
 ## Options
 
 | Option | Values |
@@ -35,6 +41,8 @@ Strategy sources and how each tip is used: [docs/AI_STRATEGY.md](../../docs/AI_S
 - `src/openings.ts` — opening books and the Strategist's map read
 - `src/analysis.ts` — distances, who wins a house, production capacity, dinner estimate, price cuts
 - `src/values.ts` — what each employee is worth right now
+- `src/relocation.ts` — whether to open a restaurant or move one (Regional Manager), and what
+  restaurant managers are worth
 - `src/decisions.ts` — one function per decision (restaurant, reserve, structure, hire, train,
   campaigns, production, houses, restaurants, payday, freezer)
 - `src/bot.ts` — `createBot`, `runBots`

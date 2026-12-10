@@ -17,6 +17,7 @@ import {
   turnsLeft,
 } from './analysis.js';
 import type { Opening } from './personalities.js';
+import { restaurantManagerValue } from './relocation.js';
 
 export const SALARY = 5;
 
@@ -217,7 +218,8 @@ export function rawValue(ctx: Ctx, t: EmployeeType): number {
       return hasMilestone(ctx.me, 'first_cash_100') ? -50 : Math.max(4, inc * 0.5);
     case 'restaurant_manager': {
       if (late) return 2;
-      return ctx.me.restaurantsLeft > 0 ? (t === 'regional_manager' ? 14 : 10) : t === 'local_manager' ? 5 : 3;
+      // Drive-in plus the best new restaurant (or, for a regional manager with none left, the best move).
+      return 1 + restaurantManagerValue(ctx, t as 'local_manager' | 'regional_manager');
     }
     case 'new_business_developer':
       return late ? 1 : 8;

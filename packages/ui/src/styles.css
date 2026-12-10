@@ -25,6 +25,9 @@ input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); 
 .setup { max-width: 640px; margin: 40px auto; padding: 22px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 40px #0008; }
 .setup .row { display: flex; gap: 8px; margin: 6px 0; align-items: center; flex-wrap: wrap; }
 .setup .seat { background: var(--panel2); border-radius: 10px; padding: 4px 10px 4px 6px; }
+.setup .seat input[data-seat] { width: 140px; }
+.setup .seat select { padding: 4px 6px; }
+.setup .seatblurb { flex-basis: 100%; padding-left: 22px; }
 .setup .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 4px 0; font-size: 13px; }
 .setup .mods label { display: flex; gap: 6px; align-items: flex-start; } .setup .mods small { display: block; }
 .setup .lead { color: #d9d2c0; margin: 0 0 14px; }
@@ -58,6 +61,7 @@ input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); 
 .actions .grp { margin: 6px 0 1px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel2); font-size: 12px; white-space: nowrap; }
 .chip.big { font-size: 14px; font-weight: 600; padding: 3px 11px; } .chip.gold { border-color: var(--accent); color: #ffe2a0; } .chip.bad { border-color: #a8452f; color: #ffb4a4; }
+.chip.bot { border-color: #5a7a9a; color: #b9d4ee; }
 .chip.ms { border-color: #8a7a4a; } .chip.gone { opacity: .45; text-decoration: line-through; }
 .phases { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-bottom: 8px; font-size: 11.5px; color: var(--muted); }
 .phases .phase.on { color: #241803; background: var(--accent); border-radius: 10px; padding: 0 8px; font-weight: 700; }

@@ -21,6 +21,8 @@ import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone } from './fx.js';
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs } from './milestones.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
+import { createBot, PERSONALITIES, DIFFICULTIES } from '../../ai/src/index.js';
+import type { Bot, PersonalityId, Difficulty } from '../../ai/src/index.js';
 
 // ---------------------------------------------------------------- app state
 
@@ -51,17 +53,23 @@ export const app = {
   seenLog: {} as Record<string, number>,
   view: { s: 1, x: 0, y: 0 },
   screen: 'setup' as 'setup' | 'game',
+  /** Seats played by the computer: personality and difficulty, by player id. */
+  bots: {} as Record<string, BotSeat>,
+  /** Computer players wait while this is on (to look at the board). */
+  botsPaused: false,
 };
+
+export interface BotSeat { personality: PersonalityId; difficulty: Difficulty }
 
 const SAVE = 'fcm-save-v1';
 
 function save() {
   if (!app.game || tutorial.on) return;
   try {
-    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, history: app.history.slice(-40), colours: app.colours, settings: app.settings, seenLog: app.seenLog }));
+    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, history: app.history.slice(-40), colours: app.colours, settings: app.settings, seenLog: app.seenLog, bots: app.bots }));
   } catch { /* storage full or blocked: play on */ }
 }
-function loadSave(): { game: GameState; history: GameState[]; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number> } | null {
+function loadSave(): { game: GameState; history: GameState[]; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number>; bots?: Record<string, BotSeat> } | null {
   try {
     const raw = localStorage.getItem(SAVE);
     return raw ? JSON.parse(raw) : null;
@@ -85,16 +93,27 @@ export function decision(): Decision | null {
   if (!app.game) return null;
   const all = getPendingDecisions(app.game);
   // in the tutorial the screen always belongs to the learner; their decision comes first
-  return (tutorial.on ? all.find((x) => x.player === ME) : null) ?? all[0] ?? null;
+  if (tutorial.on) return all.find((x) => x.player === ME) ?? all[0] ?? null;
+  // people before computer players: bots answer their own secret choices in the background
+  return all.find((x) => !isBot(x.player)) ?? all[0] ?? null;
 }
 export const actor = () => decision()?.player ?? null;
-/** The player whose eyes the screen shows. */
-const viewer = () => (tutorial.on ? ME : actor() ?? app.seenBy);
+export const isBot = (id: string | null | undefined) => !!id && !tutorial.on && !!app.bots[id];
+const humans = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => !isBot(id));
+/** The player whose eyes the screen shows. While a computer player acts, the last person to look keeps the screen. */
+const viewer = () => {
+  if (tutorial.on) return ME;
+  const a = actor();
+  if (a && !isBot(a)) return a;
+  const h = humans();
+  return app.seenBy && !isBot(app.seenBy) ? app.seenBy : h.length === 1 ? h[0] : null;
+};
 const view = () => getPlayerView(G(), viewer());
 
 function needCover(): boolean {
   const a = actor();
-  return !!a && app.settings.cover && !tutorial.on && G().players.length > 1 && app.seenBy !== a;
+  // only needed when the screen passes between two people
+  return !!a && !isBot(a) && app.settings.cover && !tutorial.on && humans().length > 1 && app.seenBy !== a;
 }
 
 function resetTransient() {
@@ -118,9 +137,10 @@ export function act(a: Action) {
   app.history.push(before);
   if (app.history.length > 60) app.history.shift();
   app.game = r.state;
-  app.seenLog[a.player] = r.state.log.length;
-  resetTransient();
-  if (actor() && actor() === a.player) app.seenBy = a.player; // same player keeps going: no cover
+  if (!isBot(a.player)) app.seenLog[a.player] = r.state.log.length;
+  // keep a half-built choice (e.g. a structure draft) when it was a computer player who moved
+  if (!isBot(a.player)) resetTransient(); else app.msg = '';
+  if (actor() && actor() === a.player && !isBot(a.player)) app.seenBy = a.player; // same player keeps going: no cover
   save();
   render();
   animate(before, r.state, r.events);
@@ -188,6 +208,47 @@ function animate(before: GameState, after: GameState, events: GameEvent[]) {
   fxQueue(steps);
 }
 
+// ---------------------------------------------------------------- computer players
+
+const botCache = new Map<string, Bot>();
+let botTimer = 0;
+
+function botFor(id: string): Bot {
+  const seat = app.bots[id];
+  const key = `${id}|${seat.personality}|${seat.difficulty}`;
+  let b = botCache.get(key);
+  if (!b) {
+    b = createBot({ personality: seat.personality, difficulty: seat.difficulty, seed: 7919 * (Number(id.replace(/\D/g, '')) || 1) });
+    botCache.set(key, b);
+  }
+  return b;
+}
+
+/** Let one computer player act after a short pause, so people can follow along. */
+function scheduleBots() {
+  if (botTimer || tutorial.on || app.botsPaused || !app.game || app.screen !== 'game' || app.game.phase === 'game_over') return;
+  const d = getPendingDecisions(app.game).find((x) => isBot(x.player));
+  if (!d) return;
+  // While a person is choosing (including secret choices made at the same time), the computer players
+  // wait, so the page never redraws under someone's hand. They answer right after.
+  if (decision() && !isBot(decision()!.player)) return;
+  botTimer = window.setTimeout(() => {
+    botTimer = 0;
+    if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game') return;
+    const now = getPendingDecisions(app.game).find((x) => isBot(x.player));
+    if (!now) return;
+    let a: Action;
+    try {
+      a = botFor(now.player).chooseAction(app.game, now.player);
+    } catch (e) {
+      app.msg = `A computer player got stuck: ${(e as Error).message}`;
+      app.botsPaused = true;
+      return render();
+    }
+    act(a);
+  }, app.settings.anim ? 550 : 40);
+}
+
 // ---------------------------------------------------------------- rendering
 
 const root = () => document.getElementById('app')!;
@@ -199,6 +260,7 @@ export function render() {
     renderCoach();
     return;
   }
+  scheduleBots();
   const s = G();
   // reset per-decision drafts when the decision changes
   const d = decision();
@@ -275,6 +337,7 @@ function topbar(v: GameState): string {
 <button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn">↶ Undo</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
+${Object.keys(app.bots).length && !tutorial.on ? `<button class="tb" data-do="toggle-bots" title="Pause or resume the computer players">${app.botsPaused ? '▶ Computer players' : '⏸ Computer players'}</button>` : ''}
 <button class="tb" data-do="menu-new">Menu</button>
 <span class="turn">${turn}</span>`;
 }
@@ -608,7 +671,7 @@ function record(v: GameState): string {
   const d = decision();
   const players = v.turnOrder.map((id) => playerOf(v, id)).map((p, i) => {
     const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>' : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
-    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
+    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="${esc(PERSONALITIES[app.bots[p.id].personality].blurb)}">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
 <span class="chip">${ICONS.restaurant(hexOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
@@ -645,6 +708,12 @@ function nowPanel(v: GameState): string {
     return `<div class="box now">${phasePills(v)}<p>Working…</p></div>`;
   }
   if (tutorial.on && d.player !== ME) return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>Watch the map and the log: their moves appear as they make them.</p></div>`;
+  if (isBot(d.player)) {
+    const seat = app.bots[d.player];
+    return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>${esc(PERSONALITIES[seat.personality].name)}, ${esc(seat.difficulty)}. ${esc(PERSONALITIES[seat.personality].blurb)}</p>
+<p class="dim">${app.botsPaused ? 'Computer players are paused.' : 'Watch the map and the log: their moves appear as they make them.'}</p>
+<div class="actions"><button data-do="toggle-bots">${app.botsPaused ? '▶ Resume' : '⏸ Pause'}</button>${app.botsPaused ? '<button data-do="bot-step">Next move</button>' : ''}</div></div>`;
+  }
   const p = playerOf(v, d.player);
   const head = (title: string, text: string) => `${phasePills(v)}<h3>${title}</h3><p>${text}</p>`;
   let body = '';
@@ -781,26 +850,34 @@ function finalTable(v: GameState): string {
 
 // ---------------------------------------------------------------- setup screen
 
-let seats = [{ name: 'Sam' }, { name: 'Alex' }];
+interface SeatSetup { name: string; bot?: BotSeat }
+let seats: SeatSetup[] = [{ name: 'Sam' }, { name: PERSONALITIES.adaptive.name, bot: { personality: 'adaptive', difficulty: 'normal' } }];
+const PERSONALITY_IDS = Object.keys(PERSONALITIES) as PersonalityId[];
+const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as Difficulty[];
 let variant: 'standard' | 'introductory' = 'standard';
 let modules: string[] = [];
 
 function setupScreen(): string {
   const saved = loadSave();
   const seatRows = seats.map((s, i) => `<div class="row seat"><span class="dot" style="background:${COLOUR_HEX[PLAYER_COLOURS[i]]}"></span>
-<input data-seat="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name of player ${i + 1}">${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}</div>`).join('');
+<input data-seat="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name of player ${i + 1}">
+<select data-seatkind="${i}" aria-label="Who plays seat ${i + 1}"><option value="human" ${s.bot ? '' : 'selected'}>Person</option><option value="bot" ${s.bot ? 'selected' : ''}>Computer</option></select>
+${s.bot ? `<select data-seatbot="${i}" aria-label="Computer player style">${PERSONALITY_IDS.map((id) => `<option value="${id}" ${s.bot!.personality === id ? 'selected' : ''}>${esc(PERSONALITIES[id].name)}</option>`).join('')}</select>
+<select data-seatlevel="${i}" aria-label="Computer player difficulty">${DIFFICULTY_IDS.map((id) => `<option value="${id}" ${s.bot!.difficulty === id ? 'selected' : ''}>${cap(id)}</option>`).join('')}</select>` : ''}
+${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}
+${s.bot ? `<small class="dim seatblurb">${esc(PERSONALITIES[s.bot.personality].blurb)}</small>` : ''}</div>`).join('');
   const mods = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => `<label><input type="checkbox" data-mod="${m.id}" ${modules.includes(m.id) ? 'checked' : ''}><span>${esc(m.name)}<small class="dim">${esc(m.summary)}</small></span></label>`).join('');
   return `<div class="setup"><h1>Food Chain Magnate</h1>
 <p class="lead">Run a fast-food chain: hire and train staff, market burgers, pizza and drinks, and sell to the houses of the city. The richest chain when the bank runs out of money for the second time wins.</p>
 ${saved?.game ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
 <div class="row"><button data-do="tutorial">New to the game? Play the tutorial</button></div>
-<h2>Players (2–5, sharing this screen)</h2>${seatRows}
-${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a player</button></div>' : ''}
+<h2>Players (2–5)</h2><p class="dim">People share this screen; computer players take their own turns.</p>${seatRows}
+${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person</button><button data-do="seat-add-bot">+ Add a computer player</button></div>' : ''}
 <h2>Game</h2><div class="row"><label><input type="radio" name="variant" data-variant="standard" ${variant === 'standard' ? 'checked' : ''}> Standard</label>
 <label><input type="radio" name="variant" data-variant="introductory" ${variant === 'introductory' ? 'checked' : ''}> Introductory <small class="dim">(no milestones, no salaries, no reserve; ends when the bank first breaks)</small></label></div>
 ${variant === 'standard' ? `<details><summary class="dim">Expansion modules</summary><div class="mods">${mods}</div></details>` : ''}
 <h2>Screen</h2><div class="row"><label><input type="checkbox" data-set="cover" ${app.settings.cover ? 'checked' : ''}> Hand-off screen between players (hides secret choices)</label></div>
-<div class="row" style="margin-top:14px"><button class="primary" data-do="start">Start the game</button></div></div>`;
+<div class="row" style="margin-top:14px"><button class="primary" data-do="start">${seats.every((x) => x.bot) ? 'Watch the computer players' : 'Start the game'}</button></div></div>`;
 }
 
 function startGame() {
@@ -808,6 +885,8 @@ function startGame() {
   const content = { expansion: modules.length > 0, modules: [...modules] };
   app.game = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), variant, content });
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
+  app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { ...s.bot }]] : [])));
+  app.botsPaused = false;
   app.history = [];
   app.seenBy = null;
   app.seenLog = {};
@@ -822,6 +901,8 @@ function startGame() {
 
 export function startCustomGame(g: GameState, colours: Record<string, string>) {
   app.game = g;
+  app.bots = {};
+  app.botsPaused = false;
   app.colours = colours;
   app.history = [];
   app.seenBy = null;
@@ -884,11 +965,27 @@ function doCommand(cmd: string, el: HTMLElement) {
       const s = loadSave();
       if (!s) return;
       app.game = s.game; app.history = s.history ?? []; app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
+      app.bots = s.bots ?? {}; app.botsPaused = false;
       resetTransient();
       return render();
     }
     case 'tutorial': return startTutorial(seats[0]?.name.trim() || 'Chef');
     case 'seat-add': seats.push({ name: `Player ${seats.length + 1}` }); return render();
+    case 'seat-add-bot': {
+      // a style nobody at the table plays yet, if there is one
+      const taken = new Set(seats.map((x) => x.bot?.personality));
+      const personality = PERSONALITY_IDS.find((id) => !taken.has(id)) ?? 'adaptive';
+      seats.push({ name: PERSONALITIES[personality].name, bot: { personality, difficulty: 'normal' } });
+      return render();
+    }
+    case 'toggle-bots': app.botsPaused = !app.botsPaused; return render();
+    case 'bot-step': {
+      // one computer move while paused
+      const g = app.game;
+      const next = g && getPendingDecisions(g).find((x) => isBot(x.player));
+      if (next) act(botFor(next.player).chooseAction(g!, next.player));
+      return;
+    }
     case 'seat-remove': seats.splice(Number(el.dataset.i), 1); return render();
     case 'uncover': app.seenBy = actor(); app.trayPlayer = null; app.seenLog[app.seenBy!] = G().log.length; save(); render(); tutorialHook('uncover'); return;
     case 'menu-new':
@@ -1010,6 +1107,26 @@ document.addEventListener('input', (ev) => {
   if (t.dataset.seat !== undefined) seats[Number(t.dataset.seat)].name = t.value;
 });
 document.addEventListener('change', (ev) => {
+  const t = ev.target as HTMLSelectElement;
+  const seat = (k: string | undefined) => (k === undefined ? null : seats[Number(k)]);
+  const a = seat(t.dataset.seatkind);
+  if (a) {
+    const wasDefault = a.bot ? a.name === PERSONALITIES[a.bot.personality].name : /^Player \d$/.test(a.name);
+    a.bot = t.value === 'bot' ? { personality: 'adaptive', difficulty: 'normal' } : undefined;
+    if (wasDefault) a.name = a.bot ? PERSONALITIES[a.bot.personality].name : `Player ${seats.indexOf(a) + 1}`;
+    return render();
+  }
+  const b = seat(t.dataset.seatbot);
+  if (b?.bot) {
+    const wasDefault = b.name === PERSONALITIES[b.bot.personality].name;
+    b.bot.personality = t.value as PersonalityId;
+    if (wasDefault) b.name = PERSONALITIES[b.bot.personality].name;
+    return render();
+  }
+  const c = seat(t.dataset.seatlevel);
+  if (c?.bot) { c.bot.difficulty = t.value as Difficulty; return render(); }
+});
+document.addEventListener('change', (ev) => {
   const t = ev.target as HTMLInputElement;
   if (t.dataset.variant) { variant = t.dataset.variant as typeof variant; render(); }
   if (t.dataset.mod) { modules = t.checked ? [...modules, t.dataset.mod] : modules.filter((m) => m !== t.dataset.mod); }
@@ -1077,6 +1194,6 @@ function moveTip(ev: MouseEvent) {
 export { G, playerOf, viewer, nowPanel };
 void applyAction; void canFreeze; void goodWord; void campaignIcon; void remaining;
 
-(window as unknown as { __fcm: unknown }).__fcm = { app, decision, actor };
+(window as unknown as { __fcm: unknown }).__fcm = { app, decision, actor, isBot };
 render();
 loadArt().then((ok) => { if (ok) render(); });

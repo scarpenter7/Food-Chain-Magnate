@@ -46,6 +46,7 @@ import {
   zeroGoods,
 } from './analysis.js';
 import { bookHire, openingFor } from './openings.js';
+import { moveOptions } from './relocation.js';
 import {
   canAffordSalaries,
   careerValue,
@@ -607,21 +608,34 @@ export function houses(ctx: Ctx): Action | null {
 
 // ---------------------------------------------------------------- working: restaurants
 
+/** Giving up a spot has hidden costs (campaigns placed for it, houses we were building up). */
+const MOVE_CHURN = 6;
+
 export function restaurants(ctx: Ctx): Action | null {
   const s = ctx.state;
-  if (ctx.me.restaurantsLeft <= 0) return null;
-  const legal = getLegalActions(s, ctx.me.id).filter((a): a is Extract<Action, { type: 'placeRestaurant' }> => a.type === 'placeRestaurant');
-  if (!legal.length) return null;
-  const current = playerEntrances(s, ctx.me, true);
-  const seen = new Map<string, number>();
+  const late = endgame(ctx);
+  const legal = getLegalActions(s, ctx.me.id);
   const options: Option<Action>[] = [];
-  for (const a of legal) {
-    const e = entranceOf(a.topLeft, a.entrance);
-    const k = `${e.r},${e.c}`;
-    if (!seen.has(k)) seen.set(k, spotScore(ctx, e, current));
-    options.push({ item: a, score: seen.get(k)! * 10 });
+  // Open a new restaurant (local or regional manager).
+  const places = legal.filter((a): a is Extract<Action, { type: 'placeRestaurant' }> => a.type === 'placeRestaurant');
+  if (places.length) {
+    const current = playerEntrances(s, ctx.me, true);
+    const seen = new Map<string, number>();
+    for (const a of places) {
+      const e = entranceOf(a.topLeft, a.entrance);
+      const k = `${e.r},${e.c}`;
+      if (!seen.has(k)) seen.set(k, spotScore(ctx, e, current));
+      const score = seen.get(k)! * 10;
+      // Late in the game a new restaurant has little time to pay off.
+      if (score > (late ? 8 : 3)) options.push({ item: a, score });
+    }
   }
-  return choose(ctx, options, endgame(ctx) ? 8 : 3);
+  // Or move one with a regional manager (see relocation.ts for the reasoning).
+  const regionals = [...new Set(legal.filter((a) => a.type === 'moveRestaurant').map((a) => (a as { cardId: string }).cardId))];
+  for (const m of moveOptions(ctx, regionals, late ? 0.3 : 1)) {
+    options.push({ item: m.action, score: m.score - MOVE_CHURN });
+  }
+  return choose(ctx, options, 3);
 }
 
 // ---------------------------------------------------------------- payday

@@ -40,6 +40,28 @@ what is legal: every rule question goes to the engine.
 | Do not try to do everything; focus on paying salaries. | ET-open | `canAffordSalaries`, `payday` (fires staff who cost more than they bring) |
 | Each opening misses some milestones: adapt to what rivals took. | ET-open | `readMap` checks whether a rival already rushed a billboard |
 
+## Moving restaurants
+
+A Regional Manager may pick up one of the chain's restaurants and put it anywhere a restaurant may go
+(rules: "pick up one of his restaurants already on the board and place it somewhere else and/or
+rotate it"; restaurants placed or moved by a regional manager open at once, with no "coming soon").
+The strategy guides say little about moving, so the bots follow these judgements
+(`src/relocation.ts`):
+
+| Judgement | Code |
+|---|---|
+| A move gives up every house the old spot served, so it is judged on the *change* in reach: coverage of all our restaurants after the move minus before, house by house (closer is better; houses a rival reaches first count for little; gardens, houses with demand and houses our campaigns feed count for more). | `coverage`, `moveOptions` |
+| The restaurant step comes after production and before dinner, so a move can win houses *tonight* with the goods already in hand; the bot simulates the move and re-runs its dinner estimate. Moving away from tonight's buyers counts against it the same way. | `moveOptions` (`tonight`) |
+| Moving a "coming soon" restaurant opens it at once. | engine rule; picked up by the dinner estimate |
+| While the chain still has restaurants to open, a new restaurant adds reach without losing any, so it usually beats a move (the regional manager can do only one). | `restaurants()` compares both on one scale |
+| Do not churn: a move must clear a fixed cost (campaigns were placed for the old spot, rivals' prices were judged against it). | `MOVE_CHURN` = 6 |
+| Near the end, long-term reach is worth less than tonight's sales. | future part x0.3 in the end game |
+| A Local or Regional Manager is worth the drive-in (an entrance at every corner) plus the best new restaurant it could open, or, for a regional manager with no restaurants left, the best move. | `restaurantManagerValue`, `moveUpside` |
+
+Moves stay rare in bot games because a Regional Manager takes three trainings
+(Management Trainee → Junior VP → VP → Regional Manager). In 24 test games bots opened 7 extra
+restaurants, trained 2 Regional Managers and made 1 move.
+
 ## How a bot decides
 
 - **Company value.** `companyValue(cards)` builds the best structure from a set of cards (managers
@@ -78,14 +100,14 @@ house, and has no end-game plan; **normal** adds a little noise; **hard** plays 
 | Each personality vs a random player | 23-24 wins of 24 for every personality |
 | 2 players, mixed | Strategist 9/12, Ad Man 8/12, Recruiter 5/12, Trainer 2/12 |
 | 3 players, mixed | Strategist 8/18, Ad Man 6/18, Recruiter 6/18, Trainer 4/18 |
-| 4 players, mixed | Recruiter 10/24, Ad Man 8/24, Strategist 5/24, Trainer 1/24 |
-| Hard vs easy | hard 18/24 |
+| 4 players, mixed | Recruiter 10/24, Ad Man 6/24, Strategist 5/24, Trainer 3/24 |
+| Hard vs easy | hard 20/24 |
 
 Games last 10-13 turns. The Trainer is the weakest in short games, as the guides warn.
 
 ## Known gaps
 
 - No look-ahead past this turn's dinner; plans come from opening books and value rules.
-- Restaurants are never moved (Regional Manager), and Lobbyists etc. are not played (not in the engine yet).
+- Expansion employees the engine does not have yet (Lobbyists etc.) are not played.
 - Map tiles in the engine are not yet the printed ones (see RULES_DECISIONS.md); tuning may shift
   once they are.

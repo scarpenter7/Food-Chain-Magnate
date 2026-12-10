@@ -34,7 +34,7 @@ export interface GameResult {
   ms: number;
 }
 
-export function playGame(seats: Seat[], seed: number, opts: { maxTurns?: number; strict?: boolean; options?: Partial<GameOptions> } = {}): GameResult {
+export function playGame(seats: Seat[], seed: number, opts: { maxTurns?: number; strict?: boolean; options?: Partial<GameOptions>; keepLog?: boolean } = {}): GameResult {
   const t0 = Date.now();
   const players = seats.map((_, i) => ({ id: `p${i + 1}`, name: `P${i + 1}` }));
   let state = createGame({ players, seed, ...opts.options });
@@ -55,7 +55,7 @@ export function playGame(seats: Seat[], seed: number, opts: { maxTurns?: number;
     state = applyAction(state, a).state;
     steps++;
     // Keep the log short so copies stay cheap (bots only read recent turns and turn-1 hires).
-    if (state.log.length > 3000) state = { ...state, log: state.log.filter((e) => (e.turn as number) >= state.turn - 3 || (e.type === 'recruit' && e.turn === 1)) };
+    if (!opts.keepLog && state.log.length > 3000) state = { ...state, log: state.log.filter((e) => (e.turn as number) >= state.turn - 3 || (e.type === 'recruit' && e.turn === 1)) };
   }
   return {
     state,

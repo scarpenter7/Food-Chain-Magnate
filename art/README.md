@@ -35,6 +35,12 @@ picture with its size, plus `public/art/sets.json`; pass `--out` to write elsewh
 - Load `manifest.json` for the chosen set; anything it lacks is drawn as a placeholder, so a set can grow a few pictures at a time.
 - Nothing in a picture carries writing: names, prices, house numbers, bank values and campaign numbers are drawn by the UI on top.
 - Shapes: employees 4:5 (portrait, head near the top), milestones and bank cards 4:3, phases and screens 16:9, card backs 5:7,
-  everything else square. Roads are one grid square each, drawn with the road entering from the bottom (corner and end) and turned
-  by the UI; ground pictures repeat without a seam.
+  everything else square.
+- **The map is drawn, then filled with paint.** No square has a picture of its own, so roads and tile edges always join:
+  `scripts/art/city_map.py` is the working reference. From the grid, a road square reaches out to each road neighbour and stops
+  short of the others; kerbs and corners are rounded; a road heading straight at the map's edge runs off it. Asphalt fills the
+  roads, pavement runs along them, and lawn, park, lot or farmland lies between, each a `ground-*` material repeated from one
+  fixed map origin (never restarted per square or tile). The UI draws the centre line (dashed by map position, so it runs on
+  across edges), zebra crossings at junctions, and a light halftone over everything. Sizes are given in squares at the top of
+  the file. Houses, restaurants, drink sources and campaigns stand on top as cut-outs.
 - Restaurant colours (red, yellow, blue, green, purple, orange) are placeholders until the UI settles the player colours.

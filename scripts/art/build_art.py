@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 # Largest size kept for each kind of picture (width, height); pictures keep their own shape inside it.
 SIZE = {
     'employee': (720, 900), 'milestone': (960, 720),
-    'road': (768, 768), 'ground': (1024, 1024),
+    'ground': (1024, 1024),
     'house': (640, 640), 'drinks': (768, 768), 'restaurant': (900, 900), 'marketing': (512, 512),
     'back': (500, 700), 'bank': (960, 720), 'phase': (1600, 900), 'screen': (2560, 1440),
     'food': (256, 256), 'family': (256, 256), 'icon': (256, 256), 'phase-icon': (256, 256), 'marker': (384, 384),
@@ -57,6 +57,9 @@ def build(folder, out, names):
             im = cutout(im)
             box = im.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox()
             if box: im = im.crop(box)
+        if g == 'ground':
+            from city_map import tileable   # a material must repeat without a seam, whatever came back from the generator
+            im = tileable(im).convert('RGBA')
         im.thumbnail(SIZE[g], Image.LANCZOS)
         im.save(os.path.join(out, name + '.webp'), 'WEBP', quality=88, method=6)
         made[name] = {'w': im.width, 'h': im.height, 'group': g}

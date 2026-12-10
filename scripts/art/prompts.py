@@ -71,6 +71,8 @@ MOMENT = '{}, a proud first-time moment, small-town America in the 1950s'
 SCENE = '{}, wide scene, small-town America in the 1950s'
 CUTOUT = '{}, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath'
 TOPDOWN = 'top-down view of {}, flat map illustration, seen straight from above, fills the whole frame edge to edge'
+# A material seen from far above: an even texture with no single subject, horizon, edge or centre, so it can repeat.
+GROUND = 'seamless texture of {}, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration'
 
 # Section: (name, group, aspect ratio, frame, {id: subject}, note, extra Midjourney parameters)
 # An id is what the engine will call the thing: kebab-case of its name in the rules.
@@ -208,20 +210,19 @@ MILESTONES = [
 # ------------------------------------------------------------------ part 3: the map
 
 MAP = [
-    ('Roads', 'road', '1:1', TOPDOWN, {
-        'straight': 'a single city road square, one straight asphalt road running top to bottom through the middle edge to edge, cream sidewalks on both sides, lawn beyond',
-        'corner': 'a single city road square, an asphalt road entering from the bottom edge and turning to leave by the right edge, cream sidewalks, lawn beyond',
-        'tee': 'a single city road square, asphalt roads meeting in a T junction, entering from the left, right and bottom edges, cream sidewalks, lawn beyond',
-        'cross': 'a single city road square, two asphalt roads crossing at a four-way intersection, cream sidewalks at the corners',
-        'end': 'a single city road square, an asphalt road entering from the bottom edge and ending in a rounded cul-de-sac, cream sidewalks, lawn beyond',
-    }, 'One square of the city grid each. The game turns them to fit, so keep each road centred and meeting the edges squarely. Lobbyists lay these too.'),
-    ('Ground', 'ground', '1:1', TOPDOWN, {
-        'lawn-1': 'neat suburban lawn with a few shrubs', 'lawn-2': 'neat suburban lawn with a flower border',
-        'lot': 'an empty city lot of packed earth and patchy grass',
-        'pavement': 'cream concrete pavement slabs',
-        'park': 'a small city park with lawns, paths, trees and a round fountain',
-        'rural': 'patchwork farm fields with a red barn and a dirt track',
-    }, 'Seamless ground under everything that is not road. Park and Rural are the Ketchup Lobbyists and Rural Marketeers tiles.', '--tile'),
+    # Sam (2026-12-09): every tile has to join its neighbours, and above all the roads must connect. So no square is painted
+    # on its own: the game draws the roads from the grid (scripts/art/city_map.py) and fills them, and the ground between,
+    # with these materials. Each repeats without a seam (--tile) and is laid across the whole map from one origin.
+    ('Ground materials', 'ground', '1:1', GROUND, {
+        'asphalt': 'smooth dark blue-grey asphalt road surface with faint patches and wear',
+        'pavement': 'pale cream concrete pavement slabs with fine joints',
+        'lawn-1': 'neat suburban lawn grass with a few soft darker patches',
+        'lawn-2': 'neat suburban lawn grass with scattered tiny shrubs and flower dots',
+        'lot': 'empty lot of packed earth with sparse patchy grass',
+        'park': 'city park ground of lush grass, gravel paths and round tree canopies',
+        'rural': 'patchwork of farm fields, wheat, corn rows and pasture',
+    }, 'Materials, not pictures of places: the game cuts the roads, kerbs and pavements out of them, paints the centre lines and crossings, '
+       'and lays the ground between. Several lawns are mixed. Park and Rural are the Ketchup Lobbyists and Rural Marketeers squares.', '--tile'),
     ('Houses and gardens', 'house', '1:1', CUTOUT, {
         '1': 'a small pastel-blue suburban bungalow with a pitched roof',
         '2': 'a mint-green ranch house with a carport',
@@ -331,7 +332,9 @@ PARTS = [
     ('Part 2: milestones', MILESTONES, 'mj',
      'Every milestone, base game and Ketchup. Each one is the first time something happens, celebrated like an advertisement.'),
     ('Part 3: the map', MAP, 'mj',
-     'Road squares and seamless ground (Midjourney --tile), and the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns.'),
+     'Seamless materials (Midjourney --tile) that the game lays across the whole map and cuts the roads out of, so every road and every tile '
+     'edge joins up; then the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns. '
+     'scripts/art/city_map.py draws a preview patch from whatever is in the folder.'),
     ('Part 4: cards, phases and screens', SLOTS, 'mj',
      'Card backs, bank reserve cards, a scene for each phase and the big backdrops.'),
     ('Part 5: icons (ComfyUI)', ICONS, 'comfy',
@@ -344,7 +347,7 @@ PARTS = [
 NO_REFERENCE = {'Card backs'}
 OWN_STYLE = {'Card backs': PATTERN}
 # Cut-outs and top-down ground: a scene's lighting and mood make them muddy.
-MOODLESS = {'Roads', 'Ground'}
+MOODLESS = {'Ground materials'}
 
 # ------------------------------------------------------------------ what each picture is for
 
@@ -352,8 +355,7 @@ MOODLESS = {'Roads', 'Ground'}
 ROLE = {
     'employee': 'Card art: the picture on this employee\'s card (hand, company pyramid, hiring supply).',
     'milestone': 'Card art: the picture on this milestone card.',
-    'road': 'Map terrain: one road square of the city grid, turned by the game to fit.',
-    'ground': 'Map terrain: repeating ground under every square that is not road.',
+    'ground': 'Map terrain: a seamless material the game lays across the whole map.',
     'house': 'Map piece: a house standing on the map; the game writes its number on it.',
     'drinks': 'Map piece: a drink source that buyers collect from.',
     'restaurant': 'Map piece: a player\'s restaurant on the map, in its chain\'s colour.',
@@ -369,8 +371,13 @@ ROLE = {
     'marker': 'Token.',
 }
 ROLE_ITEM = {
-    'ground-park': 'Map terrain: a park square (Ketchup Lobbyists).',
-    'ground-rural': 'Map terrain: the rural area tile beyond the city (Ketchup Rural Marketeers).',
+    'ground-asphalt': 'Map terrain: the road surface. The game cuts every road out of it from the grid, so roads always connect.',
+    'ground-pavement': 'Map terrain: the pavement the game runs along every road\'s kerb.',
+    'ground-lawn-1': 'Map terrain: lawn between the roads, mixed with the other lawn.',
+    'ground-lawn-2': 'Map terrain: lawn between the roads, mixed with the other lawn.',
+    'ground-lot': 'Map terrain: an empty lot.',
+    'ground-park': 'Map terrain: park squares (Ketchup Lobbyists).',
+    'ground-rural': 'Map terrain: the rural area beyond the city (Ketchup Rural Marketeers).',
     'house-garden-1': 'Map piece: a garden laid beside a house, which raises what it pays.',
     'house-garden-2': 'Map piece: a garden laid beside a house, which raises what it pays.',
     'house-apartment-1': 'Map piece: an apartment building (Ketchup New Districts).',

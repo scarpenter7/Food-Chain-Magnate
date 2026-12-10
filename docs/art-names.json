@@ -355,24 +355,12 @@
   "group": "milestone",
   "tool": "mj"
  },
- "road-straight": {
-  "group": "road",
+ "ground-asphalt": {
+  "group": "ground",
   "tool": "mj"
  },
- "road-corner": {
-  "group": "road",
-  "tool": "mj"
- },
- "road-tee": {
-  "group": "road",
-  "tool": "mj"
- },
- "road-cross": {
-  "group": "road",
-  "tool": "mj"
- },
- "road-end": {
-  "group": "road",
+ "ground-pavement": {
+  "group": "ground",
   "tool": "mj"
  },
  "ground-lawn-1": {
@@ -384,10 +372,6 @@
   "tool": "mj"
  },
  "ground-lot": {
-  "group": "ground",
-  "tool": "mj"
- },
- "ground-pavement": {
   "group": "ground",
   "tool": "mj"
  },

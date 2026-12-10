@@ -37,8 +37,7 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 | Part 2 | Milestones | Card art | 18 | 4:3 | `milestone-NAME` | Midjourney |
 | Part 2 | Ketchup: new milestones | Card art | 17 | 4:3 | `milestone-NAME` | Midjourney |
 | Part 2 | Ketchup: module milestones | Card art | 4 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 3 | Roads | Map terrain | 5 | 1:1 | `road-NAME` | Midjourney |
-| Part 3 | Ground | Map terrain | 6 | 1:1 | `ground-NAME` | Midjourney |
+| Part 3 | Ground materials | Map terrain | 7 | 1:1 | `ground-NAME` | Midjourney |
 | Part 3 | Houses and gardens | Map piece | 10 | 1:1 | `house-NAME` | Midjourney |
 | Part 3 | Drink sources | Map piece | 3 | 1:1 | `drinks-NAME` | Midjourney |
 | Part 3 | Restaurants | Map piece | 8 | 1:1 | `restaurant-NAME` | Midjourney |
@@ -53,7 +52,7 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 | Part 5 | Phase symbols | Icon | 7 | 1:1 | `phase-icon-NAME` | ComfyUI |
 | Part 5 | Markers and emblems | Token | 10 | 1:1 | `marker-NAME` | ComfyUI |
 
-50 in part 1, 39 in part 2, 40 in part 3, 18 in part 4, 59 in part 5: 206 pictures in all.
+50 in part 1, 39 in part 2, 36 in part 3, 18 in part 4, 59 in part 5: 202 pictures in all.
 
 ## Part 1: staff
 
@@ -867,100 +866,62 @@ a lobbyist and a city official cutting the ribbon on a freshly paved road, a pro
 
 ## Part 3: the map
 
-Road squares and seamless ground (Midjourney --tile), and the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns.
+Seamless materials (Midjourney --tile) that the game lays across the whole map and cuts the roads out of, so every road and every tile edge joins up; then the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns. scripts/art/city_map.py draws a preview patch from whatever is in the folder.
 
-### Roads
-
-Aspect ratio 1:1. Save as `road-NAME.png` (JPG and WebP also work).
-
-One square of the city grid each. The game turns them to fit, so keep each road centred and meeting the edges squarely. Lobbyists lay these too.
-
-Batch prompt:
-
-```
-top-down view of {a single city road square one straight asphalt road running top to bottom through the middle edge to edge cream sidewalks on both sides lawn beyond, a single city road square an asphalt road entering from the bottom edge and turning to leave by the right edge cream sidewalks lawn beyond, a single city road square asphalt roads meeting in a T junction entering from the left right and bottom edges cream sidewalks lawn beyond, a single city road square two asphalt roads crossing at a four-way intersection cream sidewalks at the corners, a single city road square an asphalt road entering from the bottom edge and ending in a rounded cul-de-sac cream sidewalks lawn beyond}, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
-```
-
-Single prompts:
-
-`road-straight.png`: Map terrain: one road square of the city grid, turned by the game to fit.
-
-```
-top-down view of a single city road square, one straight asphalt road running top to bottom through the middle edge to edge, cream sidewalks on both sides, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
-```
-
-`road-corner.png`: Map terrain: one road square of the city grid, turned by the game to fit.
-
-```
-top-down view of a single city road square, an asphalt road entering from the bottom edge and turning to leave by the right edge, cream sidewalks, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
-```
-
-`road-tee.png`: Map terrain: one road square of the city grid, turned by the game to fit.
-
-```
-top-down view of a single city road square, asphalt roads meeting in a T junction, entering from the left, right and bottom edges, cream sidewalks, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
-```
-
-`road-cross.png`: Map terrain: one road square of the city grid, turned by the game to fit.
-
-```
-top-down view of a single city road square, two asphalt roads crossing at a four-way intersection, cream sidewalks at the corners, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
-```
-
-`road-end.png`: Map terrain: one road square of the city grid, turned by the game to fit.
-
-```
-top-down view of a single city road square, an asphalt road entering from the bottom edge and ending in a rounded cul-de-sac, cream sidewalks, lawn beyond, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark
-```
-
-### Ground
+### Ground materials
 
 Aspect ratio 1:1. Save as `ground-NAME.png` (JPG and WebP also work).
 
-Seamless ground under everything that is not road. Park and Rural are the Ketchup Lobbyists and Rural Marketeers tiles.
+Materials, not pictures of places: the game cuts the roads, kerbs and pavements out of them, paints the centre lines and crossings, and lays the ground between. Several lawns are mixed. Park and Rural are the Ketchup Lobbyists and Rural Marketeers squares.
 
 Batch prompt:
 
 ```
-top-down view of {neat suburban lawn with a few shrubs, neat suburban lawn with a flower border, an empty city lot of packed earth and patchy grass, cream concrete pavement slabs, a small city park with lawns paths trees and a round fountain, patchwork farm fields with a red barn and a dirt track}, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of {smooth dark blue-grey asphalt road surface with faint patches and wear, pale cream concrete pavement slabs with fine joints, neat suburban lawn grass with a few soft darker patches, neat suburban lawn grass with scattered tiny shrubs and flower dots, empty lot of packed earth with sparse patchy grass, city park ground of lush grass gravel paths and round tree canopies, patchwork of farm fields wheat corn rows and pasture}, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
 Single prompts:
 
-`ground-lawn-1.png`: Map terrain: repeating ground under every square that is not road.
+`ground-asphalt.png`: Map terrain: the road surface. The game cuts every road out of it from the grid, so roads always connect.
 
 ```
-top-down view of neat suburban lawn with a few shrubs, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of smooth dark blue-grey asphalt road surface with faint patches and wear, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-lawn-2.png`: Map terrain: repeating ground under every square that is not road.
+`ground-pavement.png`: Map terrain: the pavement the game runs along every road's kerb.
 
 ```
-top-down view of neat suburban lawn with a flower border, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of pale cream concrete pavement slabs with fine joints, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-lot.png`: Map terrain: repeating ground under every square that is not road.
+`ground-lawn-1.png`: Map terrain: lawn between the roads, mixed with the other lawn.
 
 ```
-top-down view of an empty city lot of packed earth and patchy grass, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of neat suburban lawn grass with a few soft darker patches, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-pavement.png`: Map terrain: repeating ground under every square that is not road.
+`ground-lawn-2.png`: Map terrain: lawn between the roads, mixed with the other lawn.
 
 ```
-top-down view of cream concrete pavement slabs, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of neat suburban lawn grass with scattered tiny shrubs and flower dots, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-park.png`: Map terrain: a park square (Ketchup Lobbyists).
+`ground-lot.png`: Map terrain: an empty lot.
 
 ```
-top-down view of a small city park with lawns, paths, trees and a round fountain, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of empty lot of packed earth with sparse patchy grass, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
-`ground-rural.png`: Map terrain: the rural area tile beyond the city (Ketchup Rural Marketeers).
+`ground-park.png`: Map terrain: park squares (Ketchup Lobbyists).
 
 ```
-top-down view of patchwork farm fields with a red barn and a dirt track, flat map illustration, seen straight from above, fills the whole frame edge to edge, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+seamless texture of city park ground of lush grass, gravel paths and round tree canopies, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
+```
+
+`ground-rural.png`: Map terrain: the rural area beyond the city (Ketchup Rural Marketeers).
+
+```
+seamless texture of patchwork of farm fields, wheat, corn rows and pasture, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
 ```
 
 ### Houses and gardens

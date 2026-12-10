@@ -1,7 +1,9 @@
 // Enumeration of legal actions, for UIs (highlight what can be done) and AI players.
 
 import type { Action, BoardPlacement } from './actions.js';
-import { EMPLOYEES, isManager } from './data/employees.js';
+import { EMPLOYEES, isManager, trainsInto } from './data/employees.js';
+import { moduleOn } from './data/expansion.js';
+import { RESERVE_PRICE_CARDS } from './data/components.js';
 import { FREEZER_CAPACITY, marketingTile, RESERVE_CARDS } from './data/components.js';
 import { getPendingDecisions } from './engine.js';
 import { CORNERS, key, roadEntries, roadSteps, samePos, tileOf, nodeKey } from './map.js';
@@ -40,7 +42,7 @@ export function getLegalActions(state: GameState, playerId: PlayerId, opts: Lega
       return out;
     }
     case 'chooseReserve':
-      return RESERVE_CARDS.map((r) => ({ type: 'chooseReserve', player: p.id, value: r.value }));
+      return (moduleOn(state.content, 'reserve_prices') ? RESERVE_PRICE_CARDS : RESERVE_CARDS.map((r) => r.value)).map((value) => ({ type: 'chooseReserve' as const, player: p.id, value }));
     case 'submitStructure':
       return suggestStructures(state, p).map((structure) => ({ type: 'submitStructure', player: p.id, structure }));
     case 'chooseTurnOrder':
@@ -176,7 +178,7 @@ export function trainingActions(state: GameState, p: PlayerState): Action[] {
   for (const id of p.beach) {
     const card = p.cards.find((c) => c.id === id);
     if (!card || (w.trained.includes(id) && !multi)) continue;
-    for (const path of trainingPaths(card.type, multi ? total : Math.max(...trainers.map(([, n]) => n)))) {
+    for (const path of trainingPaths(card.type, multi ? total : Math.max(...trainers.map(([, n]) => n)), state.content)) {
       if (validTrainingPath(state, p, card.type, path)) continue;
       if (multi) {
         // use trainers in order until the path is covered
@@ -196,12 +198,12 @@ export function trainingActions(state: GameState, p: PlayerState): Action[] {
   return out;
 }
 
-export function trainingPaths(from: EmployeeType, maxSteps: number): EmployeeType[][] {
+export function trainingPaths(from: EmployeeType, maxSteps: number, content?: GameState['content']): EmployeeType[][] {
   const out: EmployeeType[][] = [];
   const walk = (cur: EmployeeType, path: EmployeeType[]) => {
     if (path.length) out.push(path);
     if (path.length >= maxSteps) return;
-    for (const t of EMPLOYEES[cur].trainsInto) walk(t, [...path, t]);
+    for (const t of trainsInto(content, cur)) walk(t, [...path, t]);
   };
   walk(from, []);
   return out;

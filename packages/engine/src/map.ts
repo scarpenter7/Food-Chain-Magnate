@@ -45,7 +45,7 @@ export function buildMap(layout: { tileId: string; rotation: number }[][]): MapS
             const number = numberAt.get(`${r},${c}`);
             if (number === undefined) throw new Error(`Tile ${tileId}: house at ${r},${c} has no number`);
             const sq = [{ r, c }, { r, c: c + 1 }, { r: r + 1, c }, { r: r + 1, c: c + 1 }];
-            const house: House = { id: houseId++, number, cells: sq.map((q) => ({ r: tr * TILE_SIZE + q.r, c: tc * TILE_SIZE + q.c })), garden: null, placed: false, demand: [] };
+            const house: House = { id: houseId++, number, cells: sq.map((q) => ({ r: tr * TILE_SIZE + q.r, c: tc * TILE_SIZE + q.c })), garden: null, placed: false, demand: [], demandOwners: [] };
             for (const q of sq) {
               seen.add(`${q.r},${q.c}`);
             }

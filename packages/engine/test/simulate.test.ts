@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, createGame, getLegalActions, getPendingDecisions, getPlayerView, structureError } from '../src/index.js';
+import { applyAction, createGame, EXPANSION_MODULES, getLegalActions, getPendingDecisions, getPlayerView, structureError } from '../src/index.js';
 import type { Action, GameState } from '../src/index.js';
 import { EMPLOYEES } from '../src/data/employees.js';
 import { totalGoods } from '../src/state.js';
@@ -30,12 +30,14 @@ function pickAction(state: GameState, actions: Action[], rand: () => number): Ac
 
 /** Money in play plus face-down reserve cards, minus everything the reserves can ever add. */
 function moneyTotal(state: GameState): number {
-  const reserves = state.players.reduce((n, p) => n + (p.reserve ?? 0), 0);
+  const reserves = state.content.modules.includes('reserve_prices')
+    ? 200 * state.players.length
+    : state.players.reduce((n, p) => n + (p.reserve ?? 0), 0);
   return state.bank + state.players.reduce((n, p) => n + p.cash, 0) + (state.reserveRevealed ? 0 : reserves) - reserves;
 }
 
-function play(seed: number, players: number, variant: 'standard' | 'introductory', maxTurns = 40) {
-  let state = createGame({ players: Array.from({ length: players }, (_, i) => ({ id: `p${i + 1}`, name: `P${i + 1}` })), seed, variant });
+function play(seed: number, players: number, variant: 'standard' | 'introductory', maxTurns = 40, modules: string[] = []) {
+  let state = createGame({ players: Array.from({ length: players }, (_, i) => ({ id: `p${i + 1}`, name: `P${i + 1}` })), seed, variant, content: { expansion: modules.length > 0, modules } });
   const rand = agentRng(seed * 7 + players);
   const startMoney = moneyTotal(state);
   let steps = 0;
@@ -82,6 +84,14 @@ describe('random full games', () => {
       }
     }
     expect(ended).toBeGreaterThan(0);
+  }, 120_000);
+
+  it('plays with every implemented expansion module switched on', () => {
+    const modules = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => m.id);
+    for (const players of [3, 5]) {
+      const { state } = play(900 + players, players, 'standard', 40, modules);
+      expect(state.turn).toBeGreaterThan(1);
+    }
   }, 120_000);
 
   it('replays identically from the same seed and actions', () => {

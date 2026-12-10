@@ -31,7 +31,7 @@ function atWorkUnderCeo(s: GameState, playerId: string, ids: string[]) {
 
 describe('components', () => {
   it('has the 222 base employee cards', () => {
-    const total = Object.values(EMPLOYEES).reduce((n, e) => n + e.count, 0);
+    const total = Object.values(EMPLOYEES).filter((e) => !e.module).reduce((n, e) => n + e.count, 0);
     expect(total).toBe(222);
   });
   it('uses 1/1/2/3 copies of 1x cards for 2/3/4/5 players', () => {
@@ -92,6 +92,7 @@ describe('setup', () => {
     expect(twoPlayerGame().content).toEqual({ expansion: false, modules: [] });
     expect(() => validateContent({ expansion: false, modules: ['coffee'] })).toThrow(/expansion/);
     expect(() => validateContent({ expansion: true, modules: ['six_players'] })).toThrow();
+    expect(() => validateContent({ expansion: true, modules: ['coffee'] })).toThrow(/not implemented/);
     expect(() => validateContent({ expansion: true, modules: ['hard_choices', 'new_milestones'] })).toThrow(/cannot be combined/);
     expect(presetContent('asian_fusion').modules).toEqual(['sushi', 'kimchi', 'noodles', 'ketchup']);
   });

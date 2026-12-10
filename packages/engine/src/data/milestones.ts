@@ -45,6 +45,9 @@ export const MILESTONES: Record<MilestoneId, MilestoneDef> = {
     effect: 'From next turn your CEO counts as CFO (+50%). You may not have a CFO.' },
   first_salary_20: { id: 'first_salary_20', name: 'First to pay $20 or more in salaries', trigger: 'Pay $20 or more in salaries in one payday.',
     effect: 'Several trainers may train the same person in one turn.' },
+  ketchup: { id: 'ketchup', name: 'Someone sells your demand (Ketchup)', trigger: 'Another chain sells to a house where your campaign created demand.',
+    effect: 'From the next dinnertime on, houses rate you at unit price + distance - 1.' },
 };
 
-export const MILESTONE_IDS = Object.keys(MILESTONES) as MilestoneId[];
+/** The 18 base-game milestones (expansion milestones are listed separately). */
+export const MILESTONE_IDS = (Object.keys(MILESTONES) as MilestoneId[]).filter((m) => m !== 'ketchup');

@@ -1,7 +1,8 @@
 // Phase flow and the automatic phases (dinnertime, marketing) plus restructuring, order of
 // business, payday and cleanup resolution.
 
-import { EMPLOYEES, isManager } from './data/employees.js';
+import { EMPLOYEES, isManager, MOVIE_STARS } from './data/employees.js';
+import { moduleOn } from './data/expansion.js';
 import { FREEZER_CAPACITY, GARDEN_HOUSE_DEMAND_LIMIT, HOUSE_DEMAND_LIMIT, marketingTile } from './data/components.js';
 import { blockOf, costInto, entranceCells, houseSquares, key, orthNeighbors, roadDistances, tileOf } from './map.js';
 import {
@@ -25,7 +26,7 @@ import {
 } from './state.js';
 import { startWorkingFor } from './working.js';
 import { GOODS } from './types.js';
-import type { Campaign, GameState, Good, House, PlayerState, StructureSlot } from './types.js';
+import type { Campaign, GameState, Good, House, MilestoneId, PlayerState, StructureSlot } from './types.js';
 
 export function activePlayers(state: GameState): PlayerState[] {
   return state.turnOrder.map((id) => getPlayer(state, id)).filter((p) => !p.bankrupt);
@@ -130,6 +131,12 @@ export function openSlots(state: GameState, p: PlayerState): number {
   return Math.max(0, open);
 }
 
+/** Best movie star at work (1 = B), or Infinity. */
+export function starRank(p: PlayerState): number {
+  const ranks = atWork(p).filter((c) => MOVIE_STARS.includes(c.type)).map((c) => EMPLOYEES[c.type].starRank!);
+  return ranks.length ? Math.min(...ranks) : Infinity;
+}
+
 export function startOrderOfBusiness(state: GameState): void {
   state.phase = 'order_of_business';
   const prev = state.turnOrder;
@@ -138,6 +145,10 @@ export function startOrderOfBusiness(state: GameState): void {
     const pa = getPlayer(state, a);
     const pb = getPlayer(state, b);
     if (pa.bankrupt !== pb.bankrupt) return pa.bankrupt ? 1 : -1;
+    // Movie Stars: a chain with a movie star at work chooses before everyone else (B, then C, then D).
+    const sa = starRank(pa);
+    const sb = starRank(pb);
+    if (sa !== sb) return sa - sb;
     return slots.get(b)! - slots.get(a)! || prev.indexOf(a) - prev.indexOf(b);
   });
   state.orderQueue = queue;
@@ -189,8 +200,11 @@ export interface SaleCandidate {
   player: string;
   price: number;
   distance: number;
+  /** What the house compares: unit price + distance (minus module bonuses such as Ketchup). */
   score: number;
   waitresses: number;
+  /** Movie Stars module: 1 = B, 2 = C, 3 = D, Infinity = none. */
+  star: number;
 }
 
 export function demandCounts(goods: Good[]): Record<Good, number> {
@@ -214,16 +228,18 @@ export function rankChainsForHouse(state: GameState, house: House): SaleCandidat
     }
     if (best === Infinity) continue;
     const price = unitPrice(state, p);
-    out.push({ player: p.id, price, distance: best, score: price + best, waitresses: countAtWork(p, 'waitress') });
+    const ketchup = hasMilestone(p, 'ketchup') ? 1 : 0;
+    out.push({ player: p.id, price, distance: best, score: price + best - ketchup, waitresses: countAtWork(p, 'waitress'), star: starRank(p) });
   }
   const order = state.turnOrder;
-  out.sort((a, b) => a.score - b.score || b.waitresses - a.waitresses || order.indexOf(a.player) - order.indexOf(b.player));
+  out.sort((a, b) => a.score - b.score || a.star - b.star || b.waitresses - a.waitresses || order.indexOf(a.player) - order.indexOf(b.player));
   return out;
 }
 
 export function startDinnertime(state: GameState): void {
   state.phase = 'dinnertime';
   const earned = new Map<string, number>(state.players.map((p) => [p.id, 0]));
+  const ketchupOwed = new Set<string>();
   const houses = [...state.map.houses].sort((a, b) => a.number - b.number);
   for (const house of houses) {
     if (!house.demand.length) continue;
@@ -241,8 +257,13 @@ export function startDinnertime(state: GameState): void {
       p.goods[g] -= need[g];
       income += need[g] * (win.price * (house.garden ? 2 : 1) + milestoneBonus(p, g));
     }
+    // Fry Chefs: $10 per house served, per fry chef at work.
+    income += 10 * countAtWork(p, 'fry_chef');
     log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income });
+    // Ketchup: chains whose campaigns created this demand, when someone else sells it.
+    for (const owner of house.demandOwners ?? []) if (owner !== p.id) ketchupOwed.add(owner);
     house.demand = [];
+    house.demandOwners = [];
     bankPays(state, p, income, 'sale');
     earned.set(p.id, earned.get(p.id)! + income);
   }
@@ -266,6 +287,15 @@ export function startDinnertime(state: GameState): void {
     }
   }
   for (const p of activePlayers(state)) if (p.cash >= 100) claimMilestone(state, p, 'first_cash_100');
+  if (moduleOn(state.content, 'ketchup')) {
+    for (const id of ketchupOwed) {
+      const p = getPlayer(state, id);
+      if (hasMilestone(p, 'ketchup')) continue;
+      p.milestones.push('ketchup');
+      p.milestoneTurns.ketchup = state.turn;
+      log(state, { type: 'milestone', player: p.id, milestone: 'ketchup' });
+    }
+  }
   if (state.gameEndTriggered) return endGame(state);
   startPayday(state);
 }
@@ -364,18 +394,28 @@ export function startMarketing(state: GameState): void {
   state.phase = 'marketing';
   state.waitingFor = [];
   const campaigns = [...state.campaigns].sort((a, b) => a.number - b.number);
-  for (const c of campaigns) {
-    const owner = getPlayer(state, c.owner);
-    const perHouse = c.type === 'radio' && hasMilestone(owner, 'first_radio') ? 2 : 1;
-    const reached = housesReached(state, c).sort((a, b) => a.number - b.number);
-    const placed: { house: number; tokens: number }[] = [];
-    for (const h of reached) {
-      const limit = h.garden ? GARDEN_HOUSE_DEMAND_LIMIT : HOUSE_DEMAND_LIMIT;
-      const n = Math.min(perHouse, limit - h.demand.length);
-      for (let i = 0; i < n; i++) h.demand.push(c.good);
-      if (n > 0) placed.push({ house: h.id, tokens: n });
+  // Mass Marketeers: every one at work (any chain) adds a whole extra marketing round.
+  const rounds = 1 + (moduleOn(state.content, 'mass_marketeers') ? activePlayers(state).reduce((n, p) => n + countAtWork(p, 'mass_marketeer'), 0) : 0);
+  for (let round = 1; round <= rounds; round++) {
+    for (const c of campaigns) {
+      const owner = getPlayer(state, c.owner);
+      const perHouse = c.type === 'radio' && hasMilestone(owner, 'first_radio') ? 2 : 1;
+      const reached = housesReached(state, c).sort((a, b) => a.number - b.number);
+      const placed: { house: number; tokens: number }[] = [];
+      for (const h of reached) {
+        const limit = h.garden ? GARDEN_HOUSE_DEMAND_LIMIT : HOUSE_DEMAND_LIMIT;
+        const n = Math.min(perHouse, limit - h.demand.length);
+        if (!h.demandOwners) h.demandOwners = [];
+        for (let i = 0; i < n; i++) {
+          h.demand.push(c.good);
+          h.demandOwners.push(c.owner);
+        }
+        if (n > 0) placed.push({ house: h.id, tokens: n });
+      }
+      log(state, { type: 'marketing', campaign: c.number, player: c.owner, good: c.good, placed, round });
     }
-    log(state, { type: 'marketing', campaign: c.number, player: c.owner, good: c.good, placed });
+  }
+  for (const c of campaigns) {
     if (c.eternal) continue;
     c.remaining--;
     if (c.remaining <= 0) endCampaign(state, c);
@@ -426,8 +466,17 @@ export function discardAll(state: GameState, p: PlayerState): void {
 
 export function endTurn(state: GameState): void {
   for (const r of state.restaurants) if (r.status === 'coming_soon') r.status = 'open';
-  for (const m of state.milestonesClaimedThisTurn) if (!state.milestonesGone.includes(m)) state.milestonesGone.push(m);
+  for (const m of state.milestonesClaimedThisTurn) if (m !== 'ketchup' && !state.milestonesGone.includes(m)) state.milestonesGone.push(m);
   state.milestonesClaimedThisTurn = [];
+  if (moduleOn(state.content, 'hard_choices')) {
+    const expiring: MilestoneId[] =
+      state.turn === 2 ? ['first_burger_marketed', 'first_pizza_marketed', 'first_drink_marketed', 'first_train'] : state.turn === 3 ? ['first_hire_3'] : [];
+    for (const m of expiring) {
+      if (state.milestonesGone.includes(m)) continue;
+      state.milestonesGone.push(m);
+      log(state, { type: 'milestoneExpired', milestone: m });
+    }
+  }
   log(state, { type: 'turnEnd', turn: state.turn });
   startTurn(state);
 }

@@ -59,7 +59,13 @@ export type EmployeeType =
   | 'burger_cook'
   | 'burger_chef'
   | 'pizza_cook'
-  | 'pizza_chef';
+  | 'pizza_chef'
+  // expansion: The Ketchup Mechanism & Other Ideas
+  | 'fry_chef'
+  | 'mass_marketeer'
+  | 'movie_star_b'
+  | 'movie_star_c'
+  | 'movie_star_d';
 
 export type CampaignType = 'billboard' | 'mailbox' | 'airplane' | 'radio';
 
@@ -81,7 +87,9 @@ export type MilestoneId =
   | 'first_airplane'
   | 'first_radio'
   | 'first_cash_100'
-  | 'first_salary_20';
+  | 'first_salary_20'
+  // expansion: Ketchup module ("Someone sells your demand"); one per player, never runs out
+  | 'ketchup';
 
 export interface Card {
   id: string;
@@ -116,6 +124,8 @@ export interface House {
   placed: boolean;
   /** Demand (marketing) tokens currently on the house. */
   demand: Good[];
+  /** Owner of the campaign that placed each demand token (parallel to `demand`). */
+  demandOwners: PlayerId[];
 }
 
 export interface DrinkSource {
@@ -282,6 +292,8 @@ export interface GameState {
   waitingFor: PlayerId[];
   bank: number;
   bankBreaks: number;
+  /** Base unit price before modifiers ($10; Reserve Prices module may change it). */
+  basePrice: number;
   ceoSlots: number;
   /** CEO slots to apply from next turn on, after the first bank break. */
   nextCeoSlots: number | null;

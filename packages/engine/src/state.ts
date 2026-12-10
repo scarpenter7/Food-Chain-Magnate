@@ -1,5 +1,6 @@
 import { EMPLOYEES, SALARIED_MARKETEERS } from './data/employees.js';
-import { BASE_UNIT_PRICE, reserveSlots, SALARY } from './data/components.js';
+import { RESERVE_PRICE_TIE_ORDER, RESERVE_PRICES_BANK_PER_PLAYER, reserveSlots, SALARY } from './data/components.js';
+import { moduleOn } from './data/expansion.js';
 import { entranceCells } from './map.js';
 import type { Card, EmployeeType, GameEvent, GameState, Good, GoodCounts, MilestoneId, PlayerId, PlayerState, Pos } from './types.js';
 
@@ -149,9 +150,20 @@ export function breakBank(state: GameState): void {
     state.gameEndTriggered = true;
     return;
   }
-  // First break: reveal reserve cards, add their money, and set CEO slots for later turns.
   state.reserveRevealed = true;
   const values = state.players.map((p) => p.reserve ?? 0);
+  if (moduleOn(state.content, 'reserve_prices')) {
+    // Reserve Prices: $200 per player into the bank; the most common card sets the base unit price.
+    const added = RESERVE_PRICES_BANK_PER_PLAYER * state.players.length;
+    state.bank += added;
+    const tally = new Map<number, number>();
+    for (const v of values) if (v) tally.set(v, (tally.get(v) ?? 0) + 1);
+    const best = [...tally.entries()].sort((a, b) => b[1] - a[1] || RESERVE_PRICE_TIE_ORDER.indexOf(a[0]) - RESERVE_PRICE_TIE_ORDER.indexOf(b[0]))[0];
+    if (best) state.basePrice = best[0];
+    log(state, { type: 'reserveRevealed', reserves: Object.fromEntries(state.players.map((p) => [p.id, p.reserve])), basePrice: state.basePrice, bankAdded: added });
+    return;
+  }
+  // First break: reveal reserve cards, add their money, and set CEO slots for later turns.
   state.bank += values.reduce((a, b) => a + b, 0);
   const tally = new Map<number, number>();
   for (const v of values) if (v) tally.set(reserveSlots(v), (tally.get(reserveSlots(v)) ?? 0) + 1);
@@ -181,7 +193,7 @@ export function playerEntrances(state: GameState, p: PlayerState, includeComingS
 }
 
 export function unitPrice(state: GameState, p: PlayerState): number {
-  let price = BASE_UNIT_PRICE;
+  let price = state.basePrice;
   for (const c of atWork(p)) price += EMPLOYEES[c.type].priceModifier ?? 0;
   if (hasMilestone(p, 'first_lower_prices')) price -= 1;
   return price;

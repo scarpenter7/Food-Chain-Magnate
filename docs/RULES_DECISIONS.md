@@ -66,3 +66,27 @@ Every item marked **UNVERIFIED** lives in one data table, so a correction is a o
   drink source orthogonally next to any square of the route is collected once.
 - Overflowing structure: allowed (it is a legal if foolish play); everyone but the CEO goes to the beach.
 - Marketing campaigns keep their own cells; a campaign whose marketeer was fired keeps running.
+
+## Expansion: The Ketchup Mechanism & Other Ideas
+
+Choose content with `content: { expansion: true, modules: [...] }` or `presetContent(id)`.
+Card counts are from the expansion component list. Implemented so far:
+
+- **Hard Choices**: at the end of turn 2, unclaimed First burger/pizza/drink marketed and First to train
+  someone are removed; at the end of turn 3, First to hire 3 people.
+- **Ketchup**: when another chain sells to a house holding demand your campaign created, you gain the
+  Ketchup milestone at the end of that dinnertime (one per chain, never runs out). From then on houses
+  rate you at price + distance - 1. Demand tokens remember which chain's campaign placed them.
+- **Fry Chefs** (6 cards): trained from a burger or pizza cook; +$10 per house served per fry chef at
+  work. Counts as dinnertime income (so the CFO bonus applies). *Inferred:* salary $5.
+- **Movie Stars** (B; +C with 4 players; +D with 5): trained from a waitress, best letter left first,
+  one per chain. *Inferred:* the star must be at work to act: it then chooses turn order before every
+  other chain and wins any tie on price + distance before waitresses are counted. Salary, no tips.
+- **Reserve Prices**: each player keeps one of $5 / $10 / $20. At the first break the bank gets $200 per
+  player and the most common card sets the base unit price (ties: $20, then $5, then $10). CEO slots
+  stay at 3. *Inferred:* each player's three cards are one of each value.
+- **Mass Marketeers** (6 cards): trained from a marketing trainee. Each one at work, in any chain, adds a
+  full extra round of all campaigns in phase 6; campaign durations drop once, after the last round.
+
+Still to implement: New Districts and Six Players (need the new tile layouts), Lobbyists, New Milestones,
+Coffee, Kimchi, Sushi, Noodles, Night Shift Managers, Rural Marketeers, Gourmet Food Critics.

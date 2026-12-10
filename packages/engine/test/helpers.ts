@@ -50,8 +50,9 @@ export function twoPlayerGame(opts: Partial<GameOptions> = {}): GameState {
   s = act(s, { type: 'placeInitialRestaurant', player: 'b', topLeft: { r: 8, c: 5 }, entrance: 'NW' });
   s = act(s, { type: 'placeInitialRestaurant', player: 'a', topLeft: { r: 3, c: 0 }, entrance: 'NE' });
   if (s.phase === 'setup_reserve') {
-    s = act(s, { type: 'chooseReserve', player: 'a', value: 100 });
-    s = act(s, { type: 'chooseReserve', player: 'b', value: 200 });
+    const prices = s.content.modules.includes('reserve_prices');
+    s = act(s, { type: 'chooseReserve', player: 'a', value: prices ? 5 : 100 });
+    s = act(s, { type: 'chooseReserve', player: 'b', value: prices ? 10 : 200 });
   }
   return s;
 }

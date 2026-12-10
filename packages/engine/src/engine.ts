@@ -1,5 +1,6 @@
 import type { Action } from './actions.js';
-import { RESERVE_CARDS, FREEZER_CAPACITY } from './data/components.js';
+import { RESERVE_CARDS, RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from './data/components.js';
+import { moduleOn } from './data/expansion.js';
 import {
   chooseOrder,
   canFreeze,
@@ -144,7 +145,8 @@ function dispatch(state: GameState, a: Action): void {
     }
     case 'chooseReserve': {
       check(state.phase === 'setup_reserve', 'Not choosing reserve cards now');
-      check(RESERVE_CARDS.some((r) => r.value === a.value), 'Choose one of your reserve cards ($100, $200 or $300)');
+      const values = moduleOn(state.content, 'reserve_prices') ? RESERVE_PRICE_CARDS : RESERVE_CARDS.map((r) => r.value);
+      check(values.includes(a.value), `Choose one of your reserve cards (${values.map((v) => '$' + v).join(', ')})`);
       p.reserve = a.value;
       state.waitingFor = state.waitingFor.filter((x) => x !== p.id);
       log(state, { type: 'chooseReserve', player: p.id });

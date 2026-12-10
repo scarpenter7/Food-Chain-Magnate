@@ -56,6 +56,12 @@ export const RESERVE_CARDS: { value: number; ceoSlots: number }[] = [
   { value: 300, ceoSlots: 2 },
 ];
 
+/** Reserve Prices module: each player keeps one; the majority sets the base unit price at the first break. */
+export const RESERVE_PRICE_CARDS = [5, 10, 20];
+/** Tie order for Reserve Prices: $20 beats $10 and $5; $5 beats $10. */
+export const RESERVE_PRICE_TIE_ORDER = [20, 5, 10];
+export const RESERVE_PRICES_BANK_PER_PLAYER = 200;
+
 export function reserveSlots(value: number): number {
   const r = RESERVE_CARDS.find((x) => x.value === value);
   if (!r) throw new Error(`Unknown reserve card ${value}`);

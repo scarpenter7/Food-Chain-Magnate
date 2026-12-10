@@ -2,7 +2,7 @@
 // recruit -> train -> marketing -> production (food & drinks) -> houses -> restaurants.
 
 import type { Action, BoardPlacement } from './actions.js';
-import { EMPLOYEES } from './data/employees.js';
+import { EMPLOYEES, MOVIE_STARS, trainsInto } from './data/employees.js';
 import { marketingTile } from './data/components.js';
 import {
   adjacentToRoad,
@@ -123,10 +123,15 @@ export function validTrainingPath(state: GameState, p: PlayerState, from: Employ
   if (!path.length) return 'Empty training path';
   let cur = from;
   for (const t of path) {
-    if (!EMPLOYEES[cur].trainsInto.includes(t)) return `${EMPLOYEES[cur].name} cannot be trained into ${EMPLOYEES[t]?.name ?? t}`;
+    if (!trainsInto(state.content, cur).includes(t)) return `${EMPLOYEES[cur].name} cannot be trained into ${EMPLOYEES[t]?.name ?? t}`;
     cur = t;
   }
   if (state.supply[cur] <= 0) return `No ${EMPLOYEES[cur].name} cards left`;
+  if (MOVIE_STARS.includes(cur)) {
+    if ([...p.cards, ...p.busy].some((c) => MOVIE_STARS.includes(c.type))) return 'A chain may have only one movie star';
+    const best = MOVIE_STARS.find((m) => state.supply[m] > 0);
+    if (best !== cur) return `The next movie star to hire is the ${EMPLOYEES[best!].name}`;
+  }
   if (cur === 'cfo' && hasMilestone(p, 'first_cash_100')) return 'You may not have a CFO (First to have $100)';
   return null;
 }
@@ -419,7 +424,7 @@ export function doPlaceHouse(state: GameState, p: PlayerState, cardId: string, t
   const { house, garden } = newHouseCells(topLeft, vertical, gardenFirst);
   const id = Math.max(0, ...state.map.houses.map((h) => h.id)) + 1;
   const number = state.houseTilesLeft.shift()!;
-  state.map.houses.push({ id, number, cells: house, garden, placed: true, demand: [] });
+  state.map.houses.push({ id, number, cells: house, garden, placed: true, demand: [], demandOwners: [] });
   for (const q of house) state.map.cells[q.r][q.c] = { kind: 'house', houseId: id };
   for (const q of garden) state.map.cells[q.r][q.c] = { kind: 'garden', houseId: id };
   markUsed(state, card.id);

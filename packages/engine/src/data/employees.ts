@@ -1,4 +1,4 @@
-import type { CampaignType, EmployeeType, Food } from '../types.js';
+import type { CampaignType, ContentOptions, EmployeeType, Food } from '../types.js';
 
 /**
  * Employee card data for the base game (222 cards).
@@ -49,6 +49,10 @@ export interface EmployeeDef {
   marketing?: { types: CampaignType[]; range: number | null; maxDuration: number };
   /** Unit price modifier. */
   priceModifier?: number;
+  /** Expansion module that adds this card (absent = base game). */
+  module?: string;
+  /** Movie stars: B beats C beats D. */
+  starRank?: number;
 }
 
 const E = (d: EmployeeDef) => d;
@@ -68,7 +72,7 @@ export const EMPLOYEES: Record<EmployeeType, EmployeeDef> = {
   executive_vice_president: E({ type: 'executive_vice_president', name: 'Executive Vice President', role: 'manager', entryLevel: false, salary: true, count: 3, limited: true, slots: 10, trainsInto: [] }),
 
   // Income / expansion
-  waitress: E({ type: 'waitress', name: 'Waitress', role: 'waitress', entryLevel: true, salary: false, count: 12, limited: false, trainsInto: [] }),
+  waitress: E({ type: 'waitress', name: 'Waitress', role: 'waitress', entryLevel: true, salary: false, count: 12, limited: false, trainsInto: ['movie_star_b', 'movie_star_c', 'movie_star_d'] }),
   new_business_developer: E({ type: 'new_business_developer', name: 'New Business Developer', role: 'new_business_developer', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: [] }),
   local_manager: E({ type: 'local_manager', name: 'Local Manager', role: 'restaurant_manager', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: [] }),
   regional_manager: E({ type: 'regional_manager', name: 'Regional Manager', role: 'restaurant_manager', entryLevel: false, salary: true, count: 3, limited: true, trainsInto: [] }),
@@ -100,7 +104,7 @@ export const EMPLOYEES: Record<EmployeeType, EmployeeDef> = {
     buyer: { kind: 'zeppelin', range: 4, perSource: 2 } }),
 
   // Marketing
-  marketing_trainee: E({ type: 'marketing_trainee', name: 'Marketing Trainee', role: 'marketeer', entryLevel: true, salary: false, count: 12, limited: false, trainsInto: ['campaign_manager'],
+  marketing_trainee: E({ type: 'marketing_trainee', name: 'Marketing Trainee', role: 'marketeer', entryLevel: true, salary: false, count: 12, limited: false, trainsInto: ['campaign_manager', 'mass_marketeer'],
     marketing: { types: ['billboard'], range: 2, maxDuration: 2 } }),
   campaign_manager: E({ type: 'campaign_manager', name: 'Campaign Manager', role: 'marketeer', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: ['brand_manager'],
     marketing: { types: ['billboard', 'mailbox'], range: 3, maxDuration: 3 } }),
@@ -110,19 +114,28 @@ export const EMPLOYEES: Record<EmployeeType, EmployeeDef> = {
     marketing: { types: ['billboard', 'mailbox', 'airplane', 'radio'], range: null, maxDuration: 5 } }),
 
   // Kitchen
+  // ---- expansion: The Ketchup Mechanism & Other Ideas
+  fry_chef: E({ type: 'fry_chef', name: 'Fry Chef', role: 'kitchen', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: [], module: 'fry_chefs' }),
+  mass_marketeer: E({ type: 'mass_marketeer', name: 'Mass Marketeer', role: 'marketeer', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: [], module: 'mass_marketeers' }),
+  movie_star_b: E({ type: 'movie_star_b', name: 'B-Movie Star', role: 'waitress', entryLevel: false, salary: true, count: 1, limited: false, trainsInto: [], module: 'movie_stars', starRank: 1 }),
+  movie_star_c: E({ type: 'movie_star_c', name: 'C-Movie Star', role: 'waitress', entryLevel: false, salary: true, count: 1, limited: false, trainsInto: [], module: 'movie_stars', starRank: 2 }),
+  movie_star_d: E({ type: 'movie_star_d', name: 'D-Movie Star', role: 'waitress', entryLevel: false, salary: true, count: 1, limited: false, trainsInto: [], module: 'movie_stars', starRank: 3 }),
+
   kitchen_trainee: E({ type: 'kitchen_trainee', name: 'Kitchen Trainee', role: 'kitchen', entryLevel: true, salary: false, count: 12, limited: false, trainsInto: ['burger_cook', 'pizza_cook'],
     produces: { food: 'choice', amount: 1 } }),
-  burger_cook: E({ type: 'burger_cook', name: 'Burger Cook', role: 'kitchen', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: ['burger_chef'],
+  burger_cook: E({ type: 'burger_cook', name: 'Burger Cook', role: 'kitchen', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: ['burger_chef', 'fry_chef'],
     produces: { food: 'burger', amount: 3 } }),
   burger_chef: E({ type: 'burger_chef', name: 'Burger Chef', role: 'kitchen', entryLevel: false, salary: true, count: 3, limited: true, trainsInto: [],
     produces: { food: 'burger', amount: 8 } }),
-  pizza_cook: E({ type: 'pizza_cook', name: 'Pizza Cook', role: 'kitchen', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: ['pizza_chef'],
+  pizza_cook: E({ type: 'pizza_cook', name: 'Pizza Cook', role: 'kitchen', entryLevel: false, salary: true, count: 6, limited: false, trainsInto: ['pizza_chef', 'fry_chef'],
     produces: { food: 'pizza', amount: 3 } }),
   pizza_chef: E({ type: 'pizza_chef', name: 'Pizza Chef', role: 'kitchen', entryLevel: false, salary: true, count: 3, limited: true, trainsInto: [],
     produces: { food: 'pizza', amount: 8 } }),
 };
 
 export const EMPLOYEE_TYPES = Object.keys(EMPLOYEES).filter((t) => t !== 'ceo') as EmployeeType[];
+/** Base-game card count check helper. */
+export const BASE_EMPLOYEE_TYPES = EMPLOYEE_TYPES.filter((t) => !EMPLOYEES[t].module);
 
 export function isManager(t: EmployeeType): boolean {
   return EMPLOYEES[t].role === 'manager';
@@ -135,15 +148,30 @@ export function limitedCopies(playerCount: number): number {
   return 3;
 }
 
-export function initialSupply(playerCount: number): Record<EmployeeType, number> {
+export function cardInPlay(content: ContentOptions | undefined, t: EmployeeType): boolean {
+  const m = EMPLOYEES[t].module;
+  return !m || (!!content && content.expansion && content.modules.includes(m));
+}
+
+/** Career paths in play for this content (expansion cards only with their module). */
+export function trainsInto(content: ContentOptions | undefined, t: EmployeeType): EmployeeType[] {
+  return EMPLOYEES[t].trainsInto.filter((x) => cardInPlay(content, x));
+}
+
+export function initialSupply(playerCount: number, content?: ContentOptions): Record<EmployeeType, number> {
   const s = {} as Record<EmployeeType, number>;
   for (const t of Object.keys(EMPLOYEES) as EmployeeType[]) {
     const d = EMPLOYEES[t];
-    s[t] = d.limited ? Math.min(d.count, limitedCopies(playerCount)) : d.count;
+    s[t] = !cardInPlay(content, t) ? 0 : d.limited ? Math.min(d.count, limitedCopies(playerCount)) : d.count;
   }
+  // Movie stars: B with 2-3 players, B+C with 4, B+C+D with 5+.
+  if (s.movie_star_c) s.movie_star_c = playerCount >= 4 ? 1 : 0;
+  if (s.movie_star_d) s.movie_star_d = playerCount >= 5 ? 1 : 0;
   s.ceo = 0;
   return s;
 }
+
+export const MOVIE_STARS: EmployeeType[] = ['movie_star_b', 'movie_star_c', 'movie_star_d'];
 
 /** Marketeers whose salary is waived by the "First billboard placed" milestone. */
 export const SALARIED_MARKETEERS: EmployeeType[] = ['campaign_manager', 'brand_manager', 'brand_director'];

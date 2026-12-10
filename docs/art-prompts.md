@@ -1361,7 +1361,7 @@ a triumphant tycoon on a skyscraper terrace above the city at sunset, champagne 
 
 ## Part 5: icons (ComfyUI)
 
-The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. Negative prompt for all of them: text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background.
+The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. Negative prompt for all of them: text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background, landscape, scenery, sky, street, room interior.
 
 ### Food and drink
 
@@ -1472,19 +1472,19 @@ a single graduation cap, flat mid-century advertising spot illustration icon, on
 `family-pricing.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
-a single price tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single blank paper price tag with a string loop, shaped like a luggage tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `family-growth.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
-a single little house with a plus sign, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single small house with a big red plus sign beside it, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `family-service.png`: Icon: the emblem on the frame of every employee card in this job family.
 
 ```
-a single serving tray, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single empty round silver serving tray balanced on one raised hand, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `family-ceo.png`: Icon: the emblem on the frame of every employee card in this job family.
@@ -1546,7 +1546,7 @@ a single stack of books with an arrow up, flat mid-century advertising spot illu
 `icon-range-road.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
-a single road signpost, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single wooden signpost with two blank arrow signs, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `icon-range-air.png`: Icon: a small symbol beside numbers and in rules tips.
@@ -1558,7 +1558,7 @@ a single small airship, flat mid-century advertising spot illustration icon, one
 `icon-house.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
-a single small suburban house, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single small suburban house, front view, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `icon-garden.png`: Icon: a small symbol beside numbers and in rules tips.
@@ -1570,7 +1570,7 @@ a single potted flower, flat mid-century advertising spot illustration icon, one
 `icon-demand.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
-a single speech bubble, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single empty speech balloon with a bold red outline, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `icon-turn-order.png`: Icon: a small symbol beside numbers and in rules tips.
@@ -1606,19 +1606,19 @@ a single trophy, flat mid-century advertising spot illustration icon, one bold s
 `icon-ceo-slots.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
-a single three empty chairs, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single three plain wooden chairs in a row seen from the side, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `icon-unit-price.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
-a single price tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single blank paper price tag with a string loop, shaped like a luggage tag, tilted, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `icon-distance.png`: Icon: a small symbol beside numbers and in rules tips.
 
 ```
-a single footprints, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single dotted path line winding to a red map pin, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `icon-entrance.png`: Icon: a small symbol beside numbers and in rules tips.
@@ -1650,13 +1650,13 @@ Single prompts:
 `phase-icon-restructuring.png`: Icon: this phase's step in the phase bar.
 
 ```
-a single organisation chart, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single pyramid of six blank cards, one on top, two below, three at the bottom, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `phase-icon-order-of-business.png`: Icon: this phase's step in the phase bar.
 
 ```
-a single numbered podium, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single three-step winners podium, plain blocks, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `phase-icon-working-9-to-5.png`: Icon: this phase's step in the phase bar.
@@ -1680,7 +1680,7 @@ a single pay envelope with coins, flat mid-century advertising spot illustration
 `phase-icon-marketing-campaigns.png`: Icon: this phase's step in the phase bar.
 
 ```
-a single billboard, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single roadside billboard on two wooden posts with a blank face, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `phase-icon-cleanup.png`: Icon: this phase's step in the phase bar.
@@ -1700,13 +1700,13 @@ Single prompts:
 `marker-milestone-depletion.png`: Token: marks a milestone type as gone (Ketchup Hard Choices).
 
 ```
-a single red cross stamp, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single big red X mark painted with two brush strokes, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `marker-remove-after-turn-2.png`: Token: on milestones that leave the game after turn 2 (Ketchup New Milestones).
 
 ```
-a single tear-off calendar page, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single tear-off calendar block with blank pages, top page half torn away, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `marker-busy-chip.png`: Token: on a busy marketeer and their campaign; the game writes the number.
@@ -1718,7 +1718,7 @@ a single round poker chip, plain face, flat mid-century advertising spot illustr
 `marker-banknote.png`: Money: the face of a banknote; the game writes the amount.
 
 ```
-a single banknote with a plain oval in the middle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
+a single blank green paper banknote with an ornate border and an empty oval in the middle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
 `marker-chain-red.png`: Emblem: this chain's badge in the player panel, turn order and score.

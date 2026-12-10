@@ -39,12 +39,14 @@ NO_TEXT = ['text', 'lettering', 'words', 'numbers', 'logo', 'watermark']
 # First ComfyUI run (2026-12-09): the look was right, but many came back on cream or coloured panels, patterns or frames,
 # and 'nigiri' became a wallpaper of fish. So: one object on pure white with wide margins, and no backdrop of any kind.
 # Second run: 'sticker' gave die-cut borders and badges, and 'diner' put a label on the mug; both are gone.
+# Third run (all 59): abstract symbols misfired (a 'cross stamp' became a first-aid kit, 'price tag' a labelled jar, 'footprints' shoes)
+# and objects that live outdoors came with whole landscapes. Those subjects are now plain physical objects, and scenery is negative.
 COMFY_STYLE = ('flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, '
                'limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background')
 COMFY_NEGATIVE = ('text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, '
                   'drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, '
                   'coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, '
-                  'packaging, brand name, photo background')
+                  'packaging, brand name, photo background, landscape, scenery, sky, street, room interior')
 COMFY_SETTINGS = {'checkpoint': 'sd_xl_base_1.0.safetensors', 'width': 1024, 'height': 1024, 'steps': 30, 'cfg': 6.5,
                   'sampler': 'dpmpp_2m', 'scheduler': 'karras', 'seeds': 4}
 
@@ -301,23 +303,23 @@ ICONS = [
     }, 'Goods in stock, on houses as demand and on campaigns. Each must read at the size of a letter.'),
     ('Job families', 'family', '1:1', ICON, {
         'management': 'necktie', 'kitchen': 'chef hat', 'drinks': 'crate of bottles', 'marketing': 'megaphone', 'recruiting': 'handshake',
-        'training': 'graduation cap', 'pricing': 'price tag', 'growth': 'little house with a plus sign', 'service': 'serving tray',
+        'training': 'graduation cap', 'pricing': 'blank paper price tag with a string loop, shaped like a luggage tag', 'growth': 'small house with a big red plus sign beside it', 'service': 'empty round silver serving tray balanced on one raised hand',
         'ceo': 'top hat', 'coffee': 'espresso cup', 'lobbying': 'fedora hat', 'star': 'movie camera',
     }, 'The emblem on each employee card\'s frame, by the family it belongs to.'),
     ('Game symbols', 'icon', '1:1', ICON, {
         'cash': 'stack of green banknotes', 'salary': 'pay envelope', 'hire': 'open door', 'train': 'stack of books with an arrow up',
-        'range-road': 'road signpost', 'range-air': 'small airship', 'house': 'small suburban house', 'garden': 'potted flower',
-        'demand': 'speech bubble', 'turn-order': 'ladder', 'busy': 'hourglass', 'freezer': 'chest freezer', 'bank': 'bank building with columns',
-        'milestone': 'trophy', 'ceo-slots': 'three empty chairs', 'unit-price': 'price tag', 'distance': 'footprints', 'entrance': 'door with an arrow',
+        'range-road': 'wooden signpost with two blank arrow signs', 'range-air': 'small airship', 'house': 'small suburban house, front view', 'garden': 'potted flower',
+        'demand': 'empty speech balloon with a bold red outline', 'turn-order': 'ladder', 'busy': 'hourglass', 'freezer': 'chest freezer', 'bank': 'bank building with columns',
+        'milestone': 'trophy', 'ceo-slots': 'three plain wooden chairs in a row seen from the side', 'unit-price': 'blank paper price tag with a string loop, shaped like a luggage tag, tilted', 'distance': 'dotted path line winding to a red map pin', 'entrance': 'door with an arrow',
         'eternal': 'infinity ribbon', 'drive-in': 'convertible car',
     }, 'Small symbols beside numbers and in tips.'),
     ('Phase symbols', 'phase-icon', '1:1', ICON, {
-        'restructuring': 'organisation chart', 'order-of-business': 'numbered podium', 'working-9-to-5': 'punch clock', 'dinnertime': 'knife and fork',
-        'payday': 'pay envelope with coins', 'marketing-campaigns': 'billboard', 'cleanup': 'broom',
+        'restructuring': 'pyramid of six blank cards, one on top, two below, three at the bottom', 'order-of-business': 'three-step winners podium, plain blocks', 'working-9-to-5': 'punch clock', 'dinnertime': 'knife and fork',
+        'payday': 'pay envelope with coins', 'marketing-campaigns': 'roadside billboard on two wooden posts with a blank face', 'cleanup': 'broom',
     }, 'The steps of the phase bar.'),
     ('Markers and emblems', 'marker', '1:1', ICON, {
-        'milestone-depletion': 'red cross stamp', 'remove-after-turn-2': 'tear-off calendar page', 'busy-chip': 'round poker chip, plain face',
-        'banknote': 'banknote with a plain oval in the middle', 'chain-red': 'round red diner emblem with a star', 'chain-yellow': 'round yellow emblem with a burger',
+        'milestone-depletion': 'big red X mark painted with two brush strokes', 'remove-after-turn-2': 'tear-off calendar block with blank pages, top page half torn away', 'busy-chip': 'round poker chip, plain face',
+        'banknote': 'blank green paper banknote with an ornate border and an empty oval in the middle', 'chain-red': 'round red diner emblem with a star', 'chain-yellow': 'round yellow emblem with a burger',
         'chain-blue': 'round blue emblem with a rocket', 'chain-green': 'round green emblem with a slice of pizza', 'chain-purple': 'round purple emblem with a crescent moon',
         'chain-orange': 'round orange emblem with a palm tree',
     }, 'Ketchup Hard Choices and New Milestones markers, the busy chip and the banknote (the game writes the numbers), and an emblem for each chain.'),

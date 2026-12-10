@@ -9,7 +9,7 @@
   "scheduler": "karras",
   "seeds": 4
  },
- "negative": "text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background",
+ "negative": "text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background, landscape, scenery, sky, street, room interior",
  "items": [
   {
    "file": "food-burger",
@@ -73,15 +73,15 @@
   },
   {
    "file": "family-pricing",
-   "prompt": "a single price tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single blank paper price tag with a string loop, shaped like a luggage tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-growth",
-   "prompt": "a single little house with a plus sign, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single small house with a big red plus sign beside it, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-service",
-   "prompt": "a single serving tray, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single empty round silver serving tray balanced on one raised hand, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "family-ceo",
@@ -117,7 +117,7 @@
   },
   {
    "file": "icon-range-road",
-   "prompt": "a single road signpost, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single wooden signpost with two blank arrow signs, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-range-air",
@@ -125,7 +125,7 @@
   },
   {
    "file": "icon-house",
-   "prompt": "a single small suburban house, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single small suburban house, front view, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-garden",
@@ -133,7 +133,7 @@
   },
   {
    "file": "icon-demand",
-   "prompt": "a single speech bubble, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single empty speech balloon with a bold red outline, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-turn-order",
@@ -157,15 +157,15 @@
   },
   {
    "file": "icon-ceo-slots",
-   "prompt": "a single three empty chairs, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single three plain wooden chairs in a row seen from the side, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-unit-price",
-   "prompt": "a single price tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single blank paper price tag with a string loop, shaped like a luggage tag, tilted, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-distance",
-   "prompt": "a single footprints, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single dotted path line winding to a red map pin, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "icon-entrance",
@@ -181,11 +181,11 @@
   },
   {
    "file": "phase-icon-restructuring",
-   "prompt": "a single organisation chart, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single pyramid of six blank cards, one on top, two below, three at the bottom, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-order-of-business",
-   "prompt": "a single numbered podium, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single three-step winners podium, plain blocks, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-working-9-to-5",
@@ -201,7 +201,7 @@
   },
   {
    "file": "phase-icon-marketing-campaigns",
-   "prompt": "a single billboard, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single roadside billboard on two wooden posts with a blank face, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "phase-icon-cleanup",
@@ -209,11 +209,11 @@
   },
   {
    "file": "marker-milestone-depletion",
-   "prompt": "a single red cross stamp, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single big red X mark painted with two brush strokes, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-remove-after-turn-2",
-   "prompt": "a single tear-off calendar page, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single tear-off calendar block with blank pages, top page half torn away, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-busy-chip",
@@ -221,7 +221,7 @@
   },
   {
    "file": "marker-banknote",
-   "prompt": "a single banknote with a plain oval in the middle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+   "prompt": "a single blank green paper banknote with an ornate border and an empty oval in the middle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },
   {
    "file": "marker-chain-red",

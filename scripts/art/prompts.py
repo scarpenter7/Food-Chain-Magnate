@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+"""
+Writes the art prompt list for Food Chain Magnate:
+
+- docs/art-prompts.md     every picture the game can use, with its file name and a prompt
+- docs/art-prompts.html   the same list as a page with a Copy button on every prompt (prompts-page.html is its frame)
+- docs/comfy-prompts.json the ComfyUI part as data, for scripts/art/comfy_batch.py to run on Sam's PC
+
+Two tools, as Sam chose (2026-12-09): Midjourney for the illustrations (people, scenes, map pieces, cards, screens)
+and ComfyUI (SDXL, run locally) for the icons and small designs. Everything is painted; nothing is left as a drawn SVG.
+Scope: the base game and every module of The Ketchup Mechanism & Other Ideas.
+
+Art direction: 1950s-60s American magazine advertising illustration. The published game has its own retro ad art:
+we do not copy, trace or reference it. Our characters, chains and scenes are our own.
+
+Rules carried over from Mage Knight that Sam asked for there:
+- a weaker thing looks less capable than a stronger one: a trainee looks green, a top executive looks like a tycoon
+- one style line on every prompt, so the set matches; a style reference (--sref) can be added on the page
+- the tools of the job are in view (a spatula, a clipboard, a crate of bottles), as the weapons were
+- objects are a believable size; no stray lettering
+
+When the engine lands, check_engine() below compares this list with the engine's own employee and milestone ids.
+"""
+import json, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+
+# ------------------------------------------------------------------ the shared look
+
+STYLE = ('1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, '
+         'clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style')
+# Card backs are a repeating pattern, not a picture: a plainer line keeps them from becoming scenes.
+PATTERN = 'mid-century modern printed pattern, flat screen-printed colour, limited palette of tomato red, mustard yellow, teal and cream'
+# Ad art invites headlines, price cards and logos. Nothing in the game's pictures should carry writing:
+# names, prices and numbers are drawn by the game on top.
+NO_TEXT = ['text', 'lettering', 'words', 'numbers', 'logo', 'watermark']
+
+# ComfyUI (SDXL) prompts for the icons. White backdrop so scripts/art/cutout.py can lift each one off.
+COMFY_STYLE = ('flat mid-century advertising icon, bold simple silhouette, thick clean outline, screen-printed flat colour, '
+               'limited palette of tomato red, mustard yellow, teal and cream, centred, isolated on a plain white background')
+COMFY_NEGATIVE = ('text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, '
+                  'drop shadow, frame, border, multiple objects, cluttered, busy background')
+COMFY_SETTINGS = {'checkpoint': 'sd_xl_base_1.0.safetensors', 'width': 1024, 'height': 1024, 'steps': 30, 'cfg': 6.5,
+                  'sampler': 'dpmpp_2m', 'scheduler': 'karras', 'seeds': 4}
+
+# ------------------------------------------------------------------ frames
+
+PORTRAIT = ('portrait of {}, seen from the waist up with both hands in view, head near the top of the frame, facing the viewer, '
+            'plain cream backdrop')
+# Employees are painted by how far up their career path they are, as Mage Knight's enemies were by Fame.
+RUNG = {
+    1: 'young and eager, a little unsure, plain simple work clothes, modest pose',
+    2: 'capable and practised, neat pressed uniform, easy confident smile',
+    3: 'polished and important, crisp tailored clothes, self-assured commanding pose',
+    4: 'a captain of industry, immaculate expensive clothes, gleaming, radiating success',
+}
+MOMENT = '{}, a proud first-time moment, small-town America in the 1950s'
+SCENE = '{}, wide scene, small-town America in the 1950s'
+CUTOUT = '{}, seen from above at a three-quarter angle, a single object alone on a plain white background, soft shadow beneath'
+TOPDOWN = 'top-down view of {}, flat map illustration, seen straight from above, fills the whole frame edge to edge'
+
+# Section: (name, group, aspect ratio, frame, {id: subject}, note, extra Midjourney parameters)
+# An id is what the engine will call the thing: kebab-case of its name in the rules.
+
+# ------------------------------------------------------------------ part 1: people
+
+def staff(entries):
+    """{id: (rung, subject)} -> {id: subject with the rung's look}"""
+    return {k: f'{s}, {RUNG[r]}' for k, (r, s) in entries.items()}
+
+EMPLOYEES = [
+    ('Management', 'employee', '4:5', PORTRAIT, staff({
+        'ceo': (4, 'a beaming company founder in a sharp charcoal suit holding a hamburger aloft like a trophy, one hand on his hip'),
+        'management-trainee': (1, 'a young man in an oversized grey suit and skinny tie clutching a clipboard'),
+        'junior-vice-president': (2, 'a young executive in a navy suit holding a leather briefcase and a memo'),
+        'vice-president': (3, 'a middle-aged executive in a pinstripe suit tapping an organisation chart with a pencil'),
+        'senior-vice-president': (3, 'a silver-templed executive in a double-breasted suit at a desk with three telephones'),
+        'executive-vice-president': (4, 'a distinguished executive in a three-piece suit with a pocket square before a window onto a city skyline'),
+    }), 'The CEO and the managers who widen the company. The higher the title, the grander the person.'),
+    ('Kitchen', 'employee', '4:5', PORTRAIT, staff({
+        'kitchen-trainee': (1, 'a teenage kitchen hand in a paper hat and apron holding a spatula awkwardly'),
+        'burger-cook': (2, 'a short-order cook in a white apron flipping a burger patty with a spatula'),
+        'burger-chef': (3, 'a proud burger chef in a tall white toque holding a tray stacked high with burgers'),
+        'pizza-cook': (2, 'a pizza cook in a white apron tossing a disc of dough into the air'),
+        'pizza-chef': (3, 'a proud moustached pizza chef in a tall white toque holding a large pizza on a wooden peel'),
+    }), 'Cooks make the food. A trainee makes one; a chef makes eight and looks it.'),
+    ('Drinks buyers', 'employee', '4:5', PORTRAIT, staff({
+        'errand-boy': (1, 'a freckled delivery lad in a flat cap carrying a wooden crate of soda bottles'),
+        'cart-operator': (2, 'a street vendor in a striped jacket pushing a drinks cart loaded with bottles'),
+        'truck-driver': (3, 'a delivery driver in a peaked cap leaning on the door of a rounded delivery truck stacked with crates'),
+        'zeppelin-pilot': (4, 'an aviator in goggles and a leather flying jacket at the window of an airship gondola with crates of bottles beside him'),
+    }), 'They fetch drinks from the sources on the map. Each rung reaches further, so each looks more far-travelled.'),
+    ('Marketing', 'employee', '4:5', PORTRAIT, staff({
+        'marketing-trainee': (1, 'a young assistant in a cardigan carrying a rolled-up poster and a paste bucket'),
+        'campaign-manager': (2, 'an ad man in shirtsleeves with a pencil behind his ear holding up a poster sketch'),
+        'brand-manager': (3, 'an advertising executive in a smart suit presenting a storyboard on an easel'),
+        'brand-director': (4, 'a glamorous advertising director in a sharp suit holding a cocktail before a wall of framed advertisements'),
+    }), 'They place billboards, mailers, airplanes and radio campaigns.'),
+    ('Recruiting and training', 'employee', '4:5', PORTRAIT, staff({
+        'recruiting-girl': (1, 'a cheerful young recruiter in a cardigan holding a stack of application forms'),
+        'recruiting-manager': (2, 'a personnel manager in a blouse and blazer shaking hands with a new hire across a desk'),
+        'hr-director': (3, 'an imposing personnel director in a tailored suit beside a wall of filing cabinets'),
+        'trainer': (1, 'a friendly instructor with a wooden pointer at a blackboard chalked with a diagram of a burger'),
+        'coach': (2, 'a brisk coach in a sweater vest with a whistle and a stopwatch'),
+        'guru': (4, 'a serene business guru in an expensive suit sitting cross-legged on a boardroom table, eyes closed, one hand raised'),
+    })),
+    ('Pricing and money', 'employee', '4:5', PORTRAIT, staff({
+        'pricing-manager': (2, 'a clerk in sleeve garters holding up a red price tag and a pencil'),
+        'discount-manager': (2, 'a saleswoman snipping a coupon with big scissors, a red sale tag pinned to her lapel'),
+        'luxuries-manager': (3, 'an elegant head waiter in a tuxedo presenting a silver cloche'),
+        'cfo': (4, 'a sharp financial officer in a pinstripe suit beside an adding machine and neat stacks of banknotes'),
+    })),
+    ('Growth and service', 'employee', '4:5', PORTRAIT, staff({
+        'new-business-developer': (2, 'a builder in a hard hat holding rolled blueprints in front of a newly built suburban house'),
+        'local-manager': (2, 'a store manager in a short-sleeved shirt and tie holding up a shop key in front of a new restaurant'),
+        'regional-manager': (3, 'a regional manager pointing at a wall map pinned with little flags, car keys in his other hand'),
+        'waitress': (1, 'a waitress on roller skates balancing a tray of burgers and sodas'),
+    })),
+    ('Ketchup: new food', 'employee', '4:5', PORTRAIT, staff({
+        'fry-chef': (2, 'a fry cook lifting a wire basket of golden french fries out of a fryer'),
+        'kimchi-master': (3, 'a master cook in a white jacket holding up a large earthenware jar of kimchi'),
+        'sushi-cook': (2, 'a cook in a white headband slicing fish on a wooden board'),
+        'sushi-chef': (3, 'a sushi master in crisp whites presenting a wooden platter of nigiri'),
+        'noodle-cook': (2, 'a cook lifting noodles from a steaming pot with a wire strainer'),
+        'noodle-chef': (3, 'a noodle master stretching long hand-pulled noodles between outstretched arms'),
+        'barista-trainee': (1, 'a young counter hand in an apron holding a glass coffee pot'),
+        'barista': (2, 'a barista pouring coffee from a pot into a thick diner mug'),
+        'lead-barista': (3, 'a smart head barista in a waistcoat behind a gleaming chrome espresso machine'),
+    }), 'Ketchup modules: Fry Chefs, Kimchi, Sushi, Noodles, Coffee.'),
+    ('Ketchup: new staff', 'employee', '4:5', PORTRAIT, staff({
+        'night-shift-manager': (2, 'a manager in a cardigan with a flashlight and a ring of keys at night beneath the glow of a neon diner sign'),
+        'mass-marketeer': (3, 'an announcer with a megaphone standing on a soapbox before a crowd'),
+        'rural-marketeer': (2, 'a salesman in a straw hat leaning on a pickup truck by a farm fence with a rolled-up poster'),
+        'gourmet-food-critic': (3, 'a stern food critic in a bow tie tasting from a fork, a notebook open beside his plate'),
+        'lobbyist': (3, 'a smooth lobbyist in a fedora shaking hands with a city councilman on the steps of city hall, a rolled street plan under his arm'),
+    }), 'Ketchup modules: Night Shift Managers, Mass Marketeers, Rural Marketeers, Gourmet Food Critics, Lobbyists.'),
+    ('Ketchup: movie stars', 'employee', '4:5', PORTRAIT, staff({
+        'd-movie-star': (1, 'a hopeful starlet in a modest dress holding out a signed headshot'),
+        'c-movie-star': (3, 'a rising film star in a sequined dress signing an autograph book'),
+        'b-movie-star': (4, 'a dazzling film star in an evening gown under a spotlight amid popping flashbulbs'),
+    }), 'Trained from Waitresses. The B star is the biggest draw, so the most glamorous.'),
+]
+
+# ------------------------------------------------------------------ part 2: milestones
+
+MILESTONES = [
+    ('Milestones', 'milestone', '4:3', MOMENT, {
+        'first-billboard': 'a sign painter on a ladder finishing a huge roadside billboard of a smiling family and a burger',
+        'first-to-train': 'a beaming trainee having a gold star pinned to her apron by an instructor',
+        'first-to-hire-3': 'three new hires in paper hats lined up shaking hands with a manager',
+        'first-burger-marketed': 'a family gazing hungrily at a giant burger poster in a shop window',
+        'first-pizza-marketed': 'children pressing their noses to a shop window with a poster of a steaming pizza',
+        'first-drink-marketed': 'a couple at a soda fountain sharing a soda with two straws beneath a poster of fizzing bottles',
+        'first-errand-boy': 'a delivery lad on a bicycle with a basket full of bottles waving as he rides past',
+        'first-to-have-20': 'a shopkeeper proudly holding up the first banknote he has earned beside his cash register',
+        'first-to-have-100': 'a delighted tycoon fanning out a thick wad of banknotes beside an open safe',
+        'first-burger-produced': 'the very first burger on a plate under a spotlight while the cook applauds',
+        'first-pizza-produced': 'a pizza sliding out of a brick oven on a wooden peel while two cooks cheer',
+        'first-waitress': 'a waitress tucking a generous tip into her apron pocket as a smiling customer leaves',
+        'first-to-throw-away': 'a gleaming chrome chest freezer opened with frosty air spilling out, packed with burgers and bottles',
+        'first-to-lower-prices': 'a pair of scissors cutting a big red price tag in half above a crowd of delighted shoppers',
+        'first-cart-operator': 'a striped drinks cart rattling down a sunny street while its vendor rings the bell',
+        'first-airplane': 'a propeller plane towing a long blank banner over a crowded beach',
+        'first-radio': 'a family gathered around a big wooden console radio, listening intently',
+        'first-to-pay-20-salaries': 'a line of staff collecting pay envelopes at a cashier window',
+    }, 'Each milestone is the first time something happens. The picture is that moment, celebrated like an advertisement.'),
+    ('Ketchup: new milestones', 'milestone', '4:3', MOMENT, {
+        'first-marketeer-used': 'an ad agency team clinking coffee cups around a layout table',
+        'first-marketing-trainee-used': 'a young assistant pasting a poster onto a wooden fence',
+        'first-campaign-manager-used': 'a campaign manager pinning sketches to a corkboard as colleagues look on',
+        'first-brand-manager-used': 'a brand manager pulling a cloth off a new burger box design',
+        'first-brand-director-used': 'a brand director cutting a ribbon at a product launch party',
+        'first-burger-sold': 'a hand passing a wrapped burger across a counter to a happy customer',
+        'first-pizza-sold': 'a delivery lad handing a pizza box to a family at their front door',
+        'first-new-restaurant': 'a grand opening with bunting and a ribbon cutting in front of a new drive-in restaurant',
+        'first-waitress-used': 'a waitress on roller skates delivering a tray to a convertible at a drive-in',
+        'first-cart-operator-used': 'children crowding around a vendor\'s drinks cart buying sodas',
+        'first-lemonade-sold': 'a tall glass of iced lemonade handed to a hot and grateful mailman',
+        'first-beer-sold': 'a frosty mug of beer sliding along a bar to a cheerful customer',
+        'first-soda-sold': 'a bottle of cola popped open with fizz spraying out',
+        'first-recruiting-girl-used': 'a recruiter handing a pen to an eager applicant across a desk',
+        'first-trainer-used': 'a trainer showing a nervous young cook how to flip a patty',
+        'first-discount-manager-used': 'bargain hunters rushing through the doors of a restaurant',
+        'first-house-built': 'a family carrying moving boxes up the path to a brand new suburban house with a picket fence',
+    }, 'The New Milestones module replaces the base milestones with these (the base Airplane one stays). Verify the list against the engine when it lands.'),
+    ('Ketchup: module milestones', 'milestone', '4:3', MOMENT, {
+        'ketchup': 'a ketchup bottle squeezed with a big red splat across a rival\'s burger',
+        'first-coffee-sold': 'a steaming diner mug of coffee pushed across a counter at dawn',
+        'first-rural-marketeer-used': 'a farmer on a tractor looking up at a huge billboard beside a country highway',
+        'first-lobbyist-used': 'a lobbyist and a city official cutting the ribbon on a freshly paved road',
+    }, 'Kept alongside either milestone set when their modules are in play.'),
+]
+
+# ------------------------------------------------------------------ part 3: the map
+
+MAP = [
+    ('Roads', 'road', '1:1', TOPDOWN, {
+        'straight': 'a single city road square, one straight asphalt road running top to bottom through the middle edge to edge, cream sidewalks on both sides, lawn beyond',
+        'corner': 'a single city road square, an asphalt road entering from the bottom edge and turning to leave by the right edge, cream sidewalks, lawn beyond',
+        'tee': 'a single city road square, asphalt roads meeting in a T junction, entering from the left, right and bottom edges, cream sidewalks, lawn beyond',
+        'cross': 'a single city road square, two asphalt roads crossing at a four-way intersection, cream sidewalks at the corners',
+        'end': 'a single city road square, an asphalt road entering from the bottom edge and ending in a rounded cul-de-sac, cream sidewalks, lawn beyond',
+    }, 'One square of the city grid each. The game turns them to fit, so keep each road centred and meeting the edges squarely. Lobbyists lay these too.'),
+    ('Ground', 'ground', '1:1', TOPDOWN, {
+        'lawn-1': 'neat suburban lawn with a few shrubs', 'lawn-2': 'neat suburban lawn with a flower border',
+        'lot': 'an empty city lot of packed earth and patchy grass',
+        'pavement': 'cream concrete pavement slabs',
+        'park': 'a small city park with lawns, paths, trees and a round fountain',
+        'rural': 'patchwork farm fields with a red barn and a dirt track',
+    }, 'Seamless ground under everything that is not road. Park and Rural are the Ketchup Lobbyists and Rural Marketeers tiles.', '--tile'),
+    ('Houses and gardens', 'house', '1:1', CUTOUT, {
+        '1': 'a small pastel-blue suburban bungalow with a pitched roof',
+        '2': 'a mint-green ranch house with a carport',
+        '3': 'a pale yellow two-storey house with a porch',
+        '4': 'a coral-pink split-level house with a picture window',
+        '5': 'a cream cottage with red shutters and a chimney',
+        '6': 'a teal ranch house with a stone chimney',
+        'garden-1': 'a back garden with a lawn, a swing set and a little picket fence',
+        'garden-2': 'a back garden with a kidney-shaped swimming pool and sun loungers',
+        'apartment-1': 'a jaunty three-storey mid-century apartment block with balconies and a flat roof',
+        'apartment-2': 'a narrow tall apartment block with a round turret, slightly odd and charming',
+    }, 'Cut-outs that stand on the ground (the build lifts them off white). The game mixes houses 1-6 and writes the house number itself. The apartments are the Ketchup New Districts buildings.'),
+    ('Drink sources', 'drinks', '1:1', CUTOUT, {
+        'soda': 'a small cola bottling plant with a tall chimney and stacked crates',
+        'lemonade': 'a lemon grove with a striped lemonade stand',
+        'beer': 'a small red-brick brewery with copper kettles and barrels',
+    }),
+    ('Restaurants', 'restaurant', '1:1', CUTOUT, {
+        'red': 'a gleaming mid-century drive-in restaurant with a swooping roof, tomato-red trim and a tall blank sign',
+        'yellow': 'a boxy roadside burger stand with mustard-yellow walls, a striped awning and a tall blank sign',
+        'blue': 'a round chrome diner with a sky-blue band and a tall blank sign',
+        'green': 'a pizza parlour with green and white awnings and a tall blank sign',
+        'purple': 'a futuristic space-age diner with a purple boomerang roof and a tall blank sign',
+        'orange': 'a hut-shaped tiki snack bar with orange trim and a tall blank sign',
+        'coming-soon': 'a restaurant under construction with timber scaffolding, a cement mixer and a blank sign',
+        'coffee-shop': 'a tiny coffee kiosk with a big cup on its roof',
+    }, 'One per chain (colours are placeholders until the UI picks the player colours; the sixth is for the Ketchup 6-player chain), the Coming Soon state, and the Ketchup coffee shop.'),
+    ('Marketing and map markers', 'marketing', '1:1', CUTOUT, {
+        'billboard': 'a roadside billboard on wooden legs with a blank cream face',
+        'mailbox': 'a suburban mailbox on a post stuffed with colourful flyers',
+        'airplane': 'a propeller plane towing a long blank banner',
+        'radio': 'a radio broadcast tower with a little station hut and rings of signal',
+        'giant-billboard': 'an enormous highway billboard on steel scaffolding with a blank face and floodlights',
+        'gourmet-guide': 'a fat red restaurant guidebook with a silk bookmark',
+        'freeway': 'a curving freeway off-ramp with a green overhead sign that is blank',
+        'roadworks': 'a striped wooden road barrier with an orange warning lamp',
+    }, 'Campaign tiles stand on the map; Giant Billboard, Gourmet Guide and Freeway are Ketchup (Rural Marketeers, Food Critics).'),
+]
+
+# ------------------------------------------------------------------ part 4: cards, phases and screens
+
+SLOTS = [
+    ('Card backs', 'back', '5:7', 'a playing card back: {}', {
+        'employee': 'a repeating pattern of tiny chef hats, spatulas and stars',
+        'milestone': 'a repeating pattern of tiny trophies and ribbons',
+        'bank-reserve': 'a repeating guilloche banknote pattern with a central rosette',
+    }, 'Upright card backs.'),
+    ('Bank reserve cards', 'bank', '4:3', SCENE, {
+        'reserve-100': 'a small steel cash box on a desk, its lid ajar',
+        'reserve-200': 'a heavy black safe with brass dials',
+        'reserve-300': 'a grand bank vault door swung open onto stacked banknotes',
+        'reserve-prices': 'a banker in a green eyeshade studying a ledger by lamplight',
+    }, 'Each player secretly picks one. Reserve Prices is the Ketchup module card.'),
+    ('Phases', 'phase', '16:9', SCENE, {
+        'restructuring': 'a manager shuffling staff name cards on a big wooden org board',
+        'order-of-business': 'business rivals in suits jostling to be first through a revolving door',
+        'working-9-to-5': 'a busy fast-food kitchen at full tilt, cooks, cashiers and delivery lads all working',
+        'dinnertime': 'families streaming out of their houses at dusk toward glowing drive-in restaurants',
+        'payday': 'a long queue of staff at a pay window, envelopes in hand',
+        'marketing-campaigns': 'billboards, a banner plane and a radio tower over a suburb, people looking up hungrily',
+        'cleanup': 'a janitor sweeping a closed diner at night, chairs stacked on tables',
+    }, 'Shown at the head of each phase and in the phase bar.'),
+    ('Screens', 'screen', '16:9', SCENE, {
+        'title': 'a sweeping view of a booming 1950s suburb seen from a hill, drive-ins, billboards and highways under a bright sky',
+        'table': 'an executive\'s polished walnut desk seen from above with a blotter, a coffee cup and a telephone, room in the middle',
+        'bank-break': 'a bank clerk staring at an empty vault as banknotes flutter out of the door',
+        'victory': 'a triumphant tycoon on a skyscraper terrace above the city at sunset, champagne in hand',
+    }, 'Wide backdrops: the first screen, the table the game sits on, the bank breaking and the end of the game.'),
+]
+
+# ------------------------------------------------------------------ part 5: ComfyUI icons
+
+ICON = 'a single {}'
+ICONS = [
+    ('Food and drink', 'food', '1:1', ICON, {
+        'burger': 'cheeseburger', 'pizza': 'whole pizza', 'soda': 'curvy glass cola bottle', 'lemonade': 'glass of lemonade with a lemon slice',
+        'beer': 'frothy beer mug', 'kimchi': 'small bowl of red kimchi', 'sushi': 'pair of salmon nigiri', 'noodles': 'bowl of noodles with chopsticks',
+        'coffee': 'steaming diner coffee mug',
+    }, 'Goods in stock, on houses as demand and on campaigns. Each must read at the size of a letter.'),
+    ('Job families', 'family', '1:1', ICON, {
+        'management': 'necktie', 'kitchen': 'chef hat', 'drinks': 'crate of bottles', 'marketing': 'megaphone', 'recruiting': 'handshake',
+        'training': 'graduation cap', 'pricing': 'price tag', 'growth': 'little house with a plus sign', 'service': 'serving tray',
+        'ceo': 'top hat', 'coffee': 'espresso cup', 'lobbying': 'fedora hat', 'star': 'movie camera',
+    }, 'The emblem on each employee card\'s frame, by the family it belongs to.'),
+    ('Game symbols', 'icon', '1:1', ICON, {
+        'cash': 'stack of green banknotes', 'salary': 'pay envelope', 'hire': 'open door', 'train': 'stack of books with an arrow up',
+        'range-road': 'road signpost', 'range-air': 'small airship', 'house': 'small suburban house', 'garden': 'potted flower',
+        'demand': 'speech bubble', 'turn-order': 'ladder', 'busy': 'hourglass', 'freezer': 'chest freezer', 'bank': 'bank building with columns',
+        'milestone': 'trophy', 'ceo-slots': 'three empty chairs', 'unit-price': 'price tag', 'distance': 'footprints', 'entrance': 'door with an arrow',
+        'eternal': 'infinity ribbon', 'drive-in': 'convertible car',
+    }, 'Small symbols beside numbers and in tips.'),
+    ('Phase symbols', 'phase-icon', '1:1', ICON, {
+        'restructuring': 'organisation chart', 'order-of-business': 'numbered podium', 'working-9-to-5': 'punch clock', 'dinnertime': 'knife and fork',
+        'payday': 'pay envelope with coins', 'marketing-campaigns': 'billboard', 'cleanup': 'broom',
+    }, 'The steps of the phase bar.'),
+    ('Markers and emblems', 'marker', '1:1', ICON, {
+        'milestone-depletion': 'red cross stamp', 'remove-after-turn-2': 'tear-off calendar page', 'busy-chip': 'round poker chip, plain face',
+        'banknote': 'banknote with a plain oval in the middle', 'chain-red': 'round red diner emblem with a star', 'chain-yellow': 'round yellow emblem with a burger',
+        'chain-blue': 'round blue emblem with a rocket', 'chain-green': 'round green emblem with a slice of pizza', 'chain-purple': 'round purple emblem with a crescent moon',
+        'chain-orange': 'round orange emblem with a palm tree',
+    }, 'Ketchup Hard Choices and New Milestones markers, the busy chip and the banknote (the game writes the numbers), and an emblem for each chain.'),
+]
+
+PARTS = [
+    ('Part 1: staff', EMPLOYEES, 'mj',
+     'Every employee card, base game and Ketchup. Portraits, upright. Weaker roles look greener; top roles look like tycoons.'),
+    ('Part 2: milestones', MILESTONES, 'mj',
+     'Every milestone, base game and Ketchup. Each one is the first time something happens, celebrated like an advertisement.'),
+    ('Part 3: the map', MAP, 'mj',
+     'Road squares and seamless ground (Midjourney --tile), and the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns.'),
+    ('Part 4: cards, phases and screens', SLOTS, 'mj',
+     'Card backs, bank reserve cards, a scene for each phase and the big backdrops.'),
+    ('Part 5: icons (ComfyUI)', ICONS, 'comfy',
+     'The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, '
+     'or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. '
+     f'Negative prompt for all of them: {COMFY_NEGATIVE}.'),
+]
+
+# Prompts on Midjourney's style reference: card backs are patterns and stay off it.
+NO_REFERENCE = {'Card backs'}
+OWN_STYLE = {'Card backs': PATTERN}
+# Cut-outs and top-down ground: a scene's lighting and mood make them muddy.
+MOODLESS = {'Roads', 'Ground'}
+
+# ------------------------------------------------------------------ the document
+
+
+def sections_of(part):
+    for s in part[1]:
+        yield s[0], s[1], s[2], s[3], s[4], (s[5] if len(s) > 5 else ''), (s[6] if len(s) > 6 else '')
+
+
+def mj_full(name, frame, subject, ar, extra):
+    style = OWN_STYLE.get(name, STYLE)
+    if name in MOODLESS: style = style.replace('cheerful optimistic mood, ', '')
+    flags = f' {extra}' if extra else ''
+    return f'{frame.format(subject)}, {style} --ar {ar}{flags} --no {", ".join(NO_TEXT)}'
+
+
+def comfy_full(frame, subject):
+    return f'{frame.format(subject)}, {COMFY_STYLE}'
+
+
+total = lambda part: sum(len(s[4]) for s in part[1])
+out = ['# Art prompts', '',
+       'Every picture the game uses, with the file name to save it under and a prompt to make it.',
+       'Save each into a folder under `art/` (`art/midjourney/` to begin with; its name is what the Visuals menu will show),',
+       'then run `python3 scripts/art/build_art.py`. A picture not made yet is drawn by the game as a placeholder, so go a few at a time.', '',
+       '**Two tools.** Parts 1 to 4 are Midjourney prompts. Part 5 is ComfyUI (SDXL on your PC): `python scripts/art/comfy_batch.py`',
+       'runs every prompt in it and saves four tries of each under `art/comfy-raw/`; keep the best as `art/midjourney/<name>.png`.', '',
+       '**Keeping one style.** Every Midjourney prompt ends with the same style line. Make one picture you love first and pass it as a',
+       'style reference on the others (`--sref` and its link); the page has a box that adds it to every prompt.', '',
+       '**Fewer pastes.** Each Midjourney section starts with batch prompts in curly braces: one paste starts a job for every option,',
+       'in the order of the single prompts under it (permutation prompts, Standard plan or higher, Fast mode; ten options a paste).', '',
+       '**No writing.** Ad art loves headlines. Every prompt ends with `--no text, lettering, words, numbers, logo, watermark`:',
+       'the game writes names, prices and numbers itself. If writing still turns up, run it again.', '',
+       '**Original art only.** Nothing here should copy or echo the published game\'s illustrations or any real brand.', '',
+       f'Style line: `{STYLE}`', '',
+       '## What is in this list', '',
+       '| Part | Section | Pictures | Shape | File names | Tool |', '| --- | --- | --- | --- | --- | --- |']
+for part in PARTS:
+    for name, group, ar, *_ in sections_of(part):
+        n = len(dict(part[1][[s[0] for s in part[1]].index(name)][4]))
+        out.append(f'| {part[0].split(":")[0]} | {name} | {n} | {ar} | `{group}-NAME` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
+out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all.', '']
+
+page, comfy = [], []
+for part in PARTS:
+    title, _, tool, intro = part
+    out += [f'## {title}', '', intro, '']
+    page.append({'title': title, 'status': 'comfy' if tool == 'comfy' else 'ready', 'intro': intro.replace('`', ''), 'sections': []})
+    for name, group, ar, frame, items, note, extra in sections_of(part):
+        out += [f'### {name}', '', f'Aspect ratio {ar}. Save as `{group}-NAME.png` (JPG and WebP also work).', '']
+        if note: out += [note, '']
+        names = list(items)
+        batches = []
+        if tool == 'mj':
+            for i in range(0, len(names), 10):
+                chunk = names[i:i + 10]
+                subj = '{' + ', '.join(items[n].replace(',', '') for n in chunk) + '}'
+                batches.append({'files': [f'{group}-{n}' for n in chunk], 'prompt': mj_full(name, frame, subj, ar, extra)})
+            out += [f'Batch prompt{"s" if len(batches) > 1 else ""}:', '']
+            for b in batches: out += ['```', b['prompt'], '```', '']
+            full = lambda n: mj_full(name, frame, items[n], ar, extra)
+        else:
+            full = lambda n: comfy_full(frame, items[n])
+            comfy += [{'file': f'{group}-{n}', 'prompt': full(n)} for n in names]
+        out += ['Single prompts:', '']
+        for n in names: out += [f'`{group}-{n}.png`', '', '```', full(n), '```', '']
+        page[-1]['sections'].append({'name': name, 'group': group, 'ar': ar, 'note': note.replace('`', ''), 'batches': batches,
+                                     'suffix': tool == 'mj' and name not in NO_REFERENCE,
+                                     'items': [[f'{group}-{n}', full(n)] for n in names]})
+
+here = os.path.dirname(os.path.abspath(__file__))
+template = open(os.path.join(here, 'prompts-page.html')).read()
+os.makedirs(os.path.join(ROOT, 'docs'), exist_ok=True)
+open(os.path.join(ROOT, 'docs', 'art-prompts.html'), 'w').write(template.replace('/*DATA*/', json.dumps({'parts': page}).replace('</', '<\\/')))
+open(os.path.join(ROOT, 'docs', 'art-prompts.md'), 'w').write('\n'.join(out))
+json.dump({'settings': COMFY_SETTINGS, 'negative': COMFY_NEGATIVE, 'items': comfy},
+          open(os.path.join(ROOT, 'docs', 'comfy-prompts.json'), 'w'), indent=1)
+names = {f'{g}-{n}': {'group': g, 'tool': p[2]} for p in PARTS for _, g, _, _, items, *_ in sections_of(p) for n in items}
+json.dump(names, open(os.path.join(ROOT, 'docs', 'art-names.json'), 'w'), indent=1)
+print(sum(total(p) for p in PARTS), 'prompts written:', ', '.join(f'{total(p)} {p[0].split(": ")[1]}' for p in PARTS))
+
+# ------------------------------------------------------------------ nothing left out: compare with the engine's own lists
+
+
+def check_engine():
+    """Once the engine exists, list every employee and milestone id it has that has no prompt here.
+    It looks for ids in the engine's source in either of two shapes: `id: 'burger-cook'` or a quoted kebab-case
+    key in a file whose name says employees or milestones. Adjust the patterns to the engine when it lands."""
+    engine = os.path.join(ROOT, 'src')
+    if not os.path.isdir(engine):
+        print('No engine source yet (src/): the cross-check runs once it lands.')
+        return
+    have = {g: set() for g in ('employee', 'milestone')}
+    for part in PARTS:
+        for _, group, _, _, items, *_ in sections_of(part):
+            if group in have: have[group] |= set(items)
+    found = {g: set() for g in have}
+    for dirpath, _, files in os.walk(engine):
+        for f in files:
+            if not f.endswith(('.ts', '.tsx', '.js', '.py', '.json')): continue
+            text = open(os.path.join(dirpath, f), encoding='utf-8', errors='ignore').read()
+            for g in found:
+                if g in f.lower():
+                    found[g] |= {re.sub(r'[^a-z0-9]+', '-', i.lower()).strip('-') for i in re.findall(r"""id:\s*['"]([\w -]+)['"]""", text)}
+    missing = {g: sorted(found[g] - have[g]) for g in found if found[g] - have[g]}
+    if missing:
+        print('NO PROMPT YET FOR:')
+        for g, names in missing.items(): print(f'  {g}: {", ".join(names)}')
+        sys.exit(1)
+    print('Every employee and milestone the engine names has a prompt.' if any(found.values())
+          else 'Engine found, but no employee or milestone ids matched: update check_engine() to its format.')
+
+
+check_engine()

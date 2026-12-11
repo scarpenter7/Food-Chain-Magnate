@@ -90,6 +90,8 @@ section.sec { background: var(--surface); border: 1px solid var(--line); border-
 .left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .role { font-size: 13px; line-height: 1.4; color: var(--ink); background: var(--well); border-radius: 6px; padding: 5px 8px; }
 .role b { font-weight: 600; }
+.made { font-size: 12.5px; line-height: 1.35; font-weight: 600; color: var(--done); background: var(--done-bg); border-radius: 6px; padding: 4px 8px; overflow-wrap: anywhere; }
+.made::before { content: '✓ '; }
 .role:empty { display: none; }
 .prompt { margin: 0; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; }
 .prompt .tail { color: var(--muted); }
@@ -128,7 +130,8 @@ section.sec { background: var(--surface); border: 1px solid var(--line); border-
       <input id="find" type="search" placeholder="burger-chef, milestone, road…" autocomplete="off">
     </div>
     <label class="check" for="hide"><input id="hide" type="checkbox"> Hide copied</label>
-    <div class="progress"><span><b id="count">0</b> of <span id="total">0</span> copied</span><button class="link" id="clear" type="button">Clear marks</button></div>
+    <label class="check" for="hidemade"><input id="hidemade" type="checkbox"> Hide made</label>
+    <div class="progress"><span><b id="made">0</b> made</span><span><b id="count">0</b> of <span id="total">0</span> copied</span><button class="link" id="clear" type="button">Clear marks</button></div>
   </div>
   <nav class="jump" id="jump" aria-label="Sections"></nav>
 </div></div>
@@ -187,10 +190,10 @@ function mark(files) {
 function tally() { $('count').textContent = [...rows.keys()].filter(has).length; }
 function paintTails() { document.querySelectorAll('.tail').forEach((t) => { t.textContent = suffix.value.trim() ? ` ${suffix.value.trim()}` : ''; }); }
 
-const PILL = { ready: 'Midjourney', comfy: 'ComfyUI', now: 'Shows in the game now' };
+const PILL = { ready: 'Midjourney', comfy: 'ComfyUI · made, see each row', now: 'Shows in the game now' };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const main = $('main'), jump = $('jump');
-let total = 0;
+let total = 0, madeCount = 0;
 
 DATA.parts.forEach((part, pi) => {
   const pid = `part-${pi + 1}`;
@@ -207,7 +210,8 @@ DATA.parts.forEach((part, pi) => {
     const sh = el('div', 'shead');
     const [w, h] = sec.ar.split(':').map(Number);
     const shape = el('span', 'shape'); shape.style.width = `${Math.round(16 * Math.min(1, w / h))}px`; shape.style.height = `${Math.round(16 * Math.min(1, h / w))}px`;
-    const meta = el('span', 'meta'); meta.append(shape, el('span', '', `${sec.ar} · ${sec.items.length} pictures · save as`), el('code', '', `${sec.group}-NAME.png`));
+    const meta = el('span', 'meta'); const nm = sec.items.filter((i) => i[3]).length;
+    meta.append(shape, el('span', '', `${sec.ar} · ${sec.items.length} pictures${nm ? ` · ${nm} made` : ''} · save as`), el('code', '', sec.group ? `${sec.group}-NAME.png` : 'the name shown'));
     sh.append(el('h3', '', sec.name), meta);
     s.append(sh);
     if (sec.note) s.append(el('p', 'snote', sec.note));
@@ -223,7 +227,7 @@ DATA.parts.forEach((part, pi) => {
       });
       s.append(b);
     }
-    sec.items.forEach(([file, prompt, role]) => {
+    sec.items.forEach(([file, prompt, role, made]) => {
       total++;
       const row = el('div', `row${has(file) ? ' copied' : ''}`); row.dataset.text = `${file} ${role || ''} ${prompt}`.toLowerCase();
       const fb = el('button', 'file', `${file}.png`); fb.type = 'button'; fb.title = 'Copy the file name';
@@ -232,6 +236,7 @@ DATA.parts.forEach((part, pi) => {
       fb.append(hint);
       fb.addEventListener('click', async () => { const ok = await copyText(file); hint.textContent = ok ? 'name copied' : 'file name'; setTimeout(() => { hint.textContent = 'file name'; }, 1400); });
       const left = el('div', 'left'); left.append(fb, what);
+      if (made) { left.append(el('span', 'made', `Made in ${made.replace(': ', ', keep ')}`)); madeCount++; row.dataset.made = '1'; }
       const p = el('p', 'prompt'); p.append(document.createTextNode(prompt)); if (sec.suffix) p.append(el('span', 'tail'));   // a section with its own style takes no addition
       const btn = el('button', 'copy', label(file)); btn.type = 'button';
       btn.addEventListener('click', async () => { const ok = await copyText(sec.suffix ? withSuffix(prompt) : prompt, p); if (ok) mark([file]); flash(btn, ok, () => label(file)); });
@@ -243,18 +248,19 @@ DATA.parts.forEach((part, pi) => {
   });
   box.append(list); main.append(box);
 });
-$('total').textContent = total;
+$('total').textContent = total; $('made').textContent = madeCount;
 
 function filter() {
-  const q = $('find').value.trim().toLowerCase(), hide = $('hide').checked;
+  const q = $('find').value.trim().toLowerCase(), hide = $('hide').checked, hideMade = $('hidemade').checked;
   let any = false;
-  rows.forEach(({ row }, file) => { const show = (!q || row.dataset.text.includes(q)) && !(hide && has(file)); row.hidden = !show; any = any || show; });
+  rows.forEach(({ row }, file) => { const show = (!q || row.dataset.text.includes(q)) && !(hide && has(file)) && !(hideMade && row.dataset.made); row.hidden = !show; any = any || show; });
   document.querySelectorAll('section.sec').forEach((s) => { s.hidden = !s.querySelector('.row:not([hidden])'); });
   document.querySelectorAll('.part').forEach((p) => { p.hidden = !p.querySelector('section.sec:not([hidden])'); });
   $('none').hidden = any;
 }
 $('find').addEventListener('input', filter);
 $('hide').addEventListener('change', filter);
+$('hidemade').addEventListener('change', filter);
 $('clear').addEventListener('click', () => {
   done.clear(); saveDone();
   rows.forEach(({ row, btn }) => { row.classList.remove('copied'); btn.textContent = 'Copy'; });

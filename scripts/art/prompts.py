@@ -304,26 +304,40 @@ ICONS = [
     }, 'Goods in stock, on houses as demand and on campaigns. Each must read at the size of a letter.'),
     ('Job families', 'family', '1:1', ICON, {
         'management': 'necktie', 'kitchen': 'chef hat', 'drinks': 'crate of bottles', 'marketing': 'megaphone', 'recruiting': 'handshake',
-        'training': 'graduation cap', 'pricing': 'blank paper price tag with a string loop, shaped like a luggage tag', 'growth': 'small house with a big red plus sign beside it', 'service': 'empty round silver serving tray balanced on one raised hand',
+        'training': 'graduation cap', 'pricing': 'blank paper price tag with a string loop, shaped like a luggage tag', 'service': 'empty round silver serving tray balanced on one raised hand',
         'ceo': 'top hat', 'coffee': 'espresso cup', 'lobbying': 'fedora hat', 'star': 'movie camera',
     }, 'The emblem on each employee card\'s frame, by the family it belongs to.'),
     ('Game symbols', 'icon', '1:1', ICON, {
         'cash': 'stack of green banknotes', 'salary': 'pay envelope', 'hire': 'open door', 'train': 'stack of books with an arrow up',
-        'range-road': 'wooden signpost with two blank arrow signs', 'range-air': 'small airship', 'house': 'small suburban house, front view', 'garden': 'potted flower',
-        'demand': 'empty speech balloon with a bold red outline', 'turn-order': 'ladder', 'busy': 'hourglass', 'freezer': 'chest freezer', 'bank': 'bank building with columns',
+        'range-road': 'wooden signpost with two blank arrow signs', 'range-air': 'small airship', 'garden': 'potted flower',
+        'turn-order': 'ladder', 'busy': 'hourglass', 'freezer': 'chest freezer', 'bank': 'bank building with columns',
         'milestone': 'trophy', 'ceo-slots': 'three plain wooden chairs in a row seen from the side', 'unit-price': 'blank paper price tag with a string loop, shaped like a luggage tag, tilted', 'distance': 'dotted path line winding to a red map pin', 'entrance': 'door with an arrow',
         'eternal': 'infinity ribbon', 'drive-in': 'convertible car',
     }, 'Small symbols beside numbers and in tips.'),
     ('Phase symbols', 'phase-icon', '1:1', ICON, {
-        'restructuring': 'pyramid of six blank cards, one on top, two below, three at the bottom', 'order-of-business': 'three-step winners podium, plain blocks', 'working-9-to-5': 'punch clock', 'dinnertime': 'knife and fork',
+        'restructuring': 'pyramid of six blank cards, one on top, two below, three at the bottom', 'working-9-to-5': 'punch clock', 'dinnertime': 'knife and fork',
         'payday': 'pay envelope with coins', 'marketing-campaigns': 'roadside billboard on two wooden posts with a blank face', 'cleanup': 'broom',
     }, 'The steps of the phase bar.'),
     ('Markers and emblems', 'marker', '1:1', ICON, {
-        'milestone-depletion': 'big red X mark painted with two brush strokes', 'remove-after-turn-2': 'tear-off calendar block with blank pages, top page half torn away', 'busy-chip': 'round poker chip, plain face',
-        'banknote': 'blank green paper banknote with an ornate border and an empty oval in the middle', 'chain-red': 'round red diner emblem with a star', 'chain-yellow': 'round yellow emblem with a burger',
+        'milestone-depletion': 'big red X mark painted with two brush strokes', 'busy-chip': 'round poker chip, plain face',
+        'chain-red': 'round red diner emblem with a star', 'chain-yellow': 'round yellow emblem with a burger',
         'chain-blue': 'round blue emblem with a rocket', 'chain-green': 'round green emblem with a slice of pizza', 'chain-purple': 'round purple emblem with a crescent moon',
         'chain-orange': 'round orange emblem with a palm tree',
     }, 'Ketchup Hard Choices and New Milestones markers, the busy chip and the banknote (the game writes the numbers), and an emblem for each chain.'),
+]
+
+# Sam (2026-12-10): SDXL in ComfyUI could not make these six simple symbols read after three runs, so they go to Midjourney.
+SYMBOL = ('a single flat icon of {}, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background')
+SYMBOLS = [
+    ('Symbols', '', '1:1', SYMBOL, {
+        'icon-demand': 'an empty speech balloon with a bold red outline and a small pointed tail',
+        'family-growth': 'a small suburban house with a large red plus sign floating beside it',
+        'icon-house': 'a small suburban house seen from the front',
+        'phase-icon-order-of-business': 'a three-step winners podium, the middle step tallest, plain blank blocks',
+        'marker-remove-after-turn-2': 'a tear-off desk calendar with blank pages, the top page half torn away',
+        'marker-banknote': 'a blank green paper banknote, a long rectangle with an ornate border and an empty oval in the middle',
+    }, 'Icons that ComfyUI could not get right after three runs. Same file names as the icons they replace; the build cuts them out of the white.',
+       '--no scenery, landscape, frame, border, ' + ', '.join(NO_TEXT)),
 ]
 
 PARTS = [
@@ -337,7 +351,9 @@ PARTS = [
      'scripts/art/city_map.py draws a preview patch from whatever is in the folder.'),
     ('Part 4: cards, phases and screens', SLOTS, 'mj',
      'Card backs, bank reserve cards, a scene for each phase and the big backdrops.'),
-    ('Part 5: icons (ComfyUI)', ICONS, 'comfy',
+    ('Part 5: symbols (Midjourney)', SYMBOLS, 'mj',
+     'Six small symbols moved over from ComfyUI, which could not make them read.'),
+    ('Part 6: icons (ComfyUI)', ICONS, 'comfy',
      'The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, '
      'or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. '
      f'Negative prompt for all of them: {COMFY_NEGATIVE}.'),
@@ -401,7 +417,25 @@ ROLE_ITEM = {
 }
 ROLE_ITEM.update({f'marker-chain-{c}': 'Emblem: this chain\'s badge in the player panel, turn order and score.'
                   for c in ('red', 'yellow', 'blue', 'green', 'purple', 'orange')})
-role = lambda file, group: ROLE_ITEM.get(file, ROLE[group])
+GROUPS = sorted(ROLE, key=len, reverse=True)
+group_of = lambda file: next(g for g in GROUPS if file.startswith(g + '-'))
+fname = lambda group, n: f'{group}-{n}' if group else n
+role = lambda file, group: ROLE_ITEM.get(file, ROLE[group or group_of(file)])
+
+# What has been made already, and the pick to keep (in ComfyUI's output folder, fcm/). Picks reviewed 2026-12-09/10.
+MADE = {f: f'ComfyUI: {f}_{n:05d}_.png' for f, n in {
+    'food-burger': 3, 'food-pizza': 4, 'food-soda': 3, 'food-lemonade': 3, 'food-beer': 4, 'food-kimchi': 3, 'food-sushi': 3,
+    'food-noodles': 4, 'food-coffee': 3,
+    'family-management': 2, 'family-kitchen': 1, 'family-drinks': 2, 'family-marketing': 2, 'family-recruiting': 2, 'family-training': 1,
+    'family-pricing': 4, 'family-service': 4, 'family-ceo': 2, 'family-coffee': 2, 'family-lobbying': 2, 'family-star': 1,
+    'icon-cash': 1, 'icon-salary': 2, 'icon-hire': 2, 'icon-train': 2, 'icon-range-road': 3, 'icon-range-air': 1, 'icon-garden': 2,
+    'icon-turn-order': 1, 'icon-busy': 2, 'icon-freezer': 1, 'icon-bank': 2, 'icon-milestone': 2, 'icon-ceo-slots': 3, 'icon-unit-price': 3,
+    'icon-distance': 3, 'icon-entrance': 2, 'icon-eternal': 2, 'icon-drive-in': 1,
+    'phase-icon-restructuring': 4, 'phase-icon-working-9-to-5': 1, 'phase-icon-dinnertime': 2, 'phase-icon-payday': 1,
+    'phase-icon-marketing-campaigns': 4, 'phase-icon-cleanup': 1,
+    'marker-milestone-depletion': 4, 'marker-busy-chip': 2, 'marker-chain-red': 1, 'marker-chain-yellow': 1, 'marker-chain-blue': 2,
+    'marker-chain-green': 2, 'marker-chain-purple': 2, 'marker-chain-orange': 1,
+}.items()}
 
 # ------------------------------------------------------------------ the document
 
@@ -414,8 +448,11 @@ def sections_of(part):
 def mj_full(name, frame, subject, ar, extra, avoid=()):
     style = OWN_STYLE.get(name, STYLE)
     if name in MOODLESS: style = style.replace('cheerful optimistic mood, ', '')
+    more = []
+    if extra.startswith('--no '):   # a section's own exclusions join the shared ones in a single --no
+        more, extra = [w for w in extra[5:].split(', ') if w not in NO_TEXT], ''
     flags = f' {extra}' if extra else ''
-    return f'{frame.format(subject)}, {style} --ar {ar}{flags} --no {", ".join(NO_TEXT + list(avoid))}'
+    return f'{frame.format(subject)}, {style} --ar {ar}{flags} --no {", ".join(NO_TEXT + more + list(avoid))}'
 
 
 def comfy_full(frame, subject):
@@ -438,13 +475,15 @@ out = ['# Art prompts', '',
        '**Original art only.** Nothing here should copy or echo the published game\'s illustrations or any real brand.', '',
        f'Style line: `{STYLE}`', '',
        '## What is in this list', '',
-       '| Part | Section | What they are | Pictures | Shape | File names | Tool |', '| --- | --- | --- | --- | --- | --- | --- |']
+       '| Part | Section | What they are | Pictures | Made | Shape | File names | Tool |', '| --- | --- | --- | --- | --- | --- | --- | --- |']
 for part in PARTS:
     for name, group, ar, *_ in sections_of(part):
-        n = len(dict(part[1][[s[0] for s in part[1]].index(name)][4]))
-        kind = ROLE[group].split(':')[0].rstrip('.')
-        out.append(f'| {part[0].split(":")[0]} | {name} | {kind} | {n} | {ar} | `{group}-NAME` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
-out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all.', '']
+        its = dict(part[1][[s[0] for s in part[1]].index(name)][4])
+        kind = ROLE[group or group_of(next(iter(its)))].split(':')[0].rstrip('.')
+        made = sum(fname(group, i) in MADE for i in its)
+        out.append(f'| {part[0].split(":")[0]} | {name} | {kind} | {len(its)} | {made or "none"} | {ar} | `{group + "-NAME" if group else "various"}` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
+out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all, {len(MADE)} made so far (all in ComfyUI: the icons). '
+        'Nothing in Parts 1 to 5 is made yet, the map\'s ground materials included.', '']
 
 page, comfy = [], []
 for part in PARTS:
@@ -452,7 +491,9 @@ for part in PARTS:
     out += [f'## {title}', '', intro, '']
     page.append({'title': title, 'status': 'comfy' if tool == 'comfy' else 'ready', 'intro': intro.replace('`', ''), 'sections': []})
     for name, group, ar, frame, items, note, extra in sections_of(part):
-        out += [f'### {name}', '', f'Aspect ratio {ar}. Save as `{group}-NAME.png` (JPG and WebP also work).', '']
+        made = sum(fname(group, n) in MADE for n in items)
+        out += [f'### {name}', '', f'Aspect ratio {ar}. Save as `{group + "-NAME" if group else "the file name shown"}.png` (JPG and WebP also work).'
+                + (f' **{made} of {len(items)} made.**' if made else ''), '']
         if note: out += [note, '']
         names = list(items)
         batches = []
@@ -464,18 +505,20 @@ for part in PARTS:
                 for i in range(0, len(same), 10):
                     chunk = same[i:i + 10]
                     subj = '{' + ', '.join(items[n].replace(',', '') for n in chunk) + '}'
-                    batches.append({'files': [f'{group}-{n}' for n in chunk], 'prompt': mj_full(name, frame, subj, ar, extra, key)})
+                    batches.append({'files': [fname(group, n) for n in chunk], 'prompt': mj_full(name, frame, subj, ar, extra, key)})
             out += [f'Batch prompt{"s" if len(batches) > 1 else ""}:', '']
             for b in batches: out += ['```', b['prompt'], '```', '']
             full = lambda n: mj_full(name, frame, items[n], ar, extra, avoid(n))
         else:
             full = lambda n: comfy_full(frame, items[n])
-            comfy += [{'file': f'{group}-{n}', 'prompt': full(n)} for n in names]
+            comfy += [{'file': fname(group, n), 'prompt': full(n)} for n in names]
         out += ['Single prompts:', '']
-        for n in names: out += [f'`{group}-{n}.png`: {role(f"{group}-{n}", group)}', '', '```', full(n), '```', '']
+        for n in names:
+            f = fname(group, n)
+            out += [f'`{f}.png`: {role(f, group)}' + (f' **Made** ({MADE[f]}).' if f in MADE else ''), '', '```', full(n), '```', '']
         page[-1]['sections'].append({'name': name, 'group': group, 'ar': ar, 'note': note.replace('`', ''), 'batches': batches,
                                      'suffix': tool == 'mj' and name not in NO_REFERENCE,
-                                     'items': [[f'{group}-{n}', full(n), role(f'{group}-{n}', group)] for n in names]})
+                                     'items': [[fname(group, n), full(n), role(fname(group, n), group), MADE.get(fname(group, n), '')] for n in names]})
 
 here = os.path.dirname(os.path.abspath(__file__))
 template = open(os.path.join(here, 'prompts-page.html')).read()
@@ -484,7 +527,8 @@ open(os.path.join(ROOT, 'docs', 'art-prompts.html'), 'w').write(template.replace
 open(os.path.join(ROOT, 'docs', 'art-prompts.md'), 'w').write('\n'.join(out))
 json.dump({'settings': COMFY_SETTINGS, 'negative': COMFY_NEGATIVE, 'items': comfy},
           open(os.path.join(ROOT, 'docs', 'comfy-prompts.json'), 'w'), indent=1)
-names = {f'{g}-{n}': {'group': g, 'tool': p[2]} for p in PARTS for _, g, _, _, items, *_ in sections_of(p) for n in items}
+names = {fname(g, n): {'group': g or group_of(n), 'tool': p[2], 'made': MADE.get(fname(g, n), '')}
+         for p in PARTS for _, g, _, _, items, *_ in sections_of(p) for n in items}
 json.dump(names, open(os.path.join(ROOT, 'docs', 'art-names.json'), 'w'), indent=1)
 print(sum(total(p) for p in PARTS), 'prompts written:', ', '.join(f'{total(p)} {p[0].split(": ")[1]}' for p in PARTS))
 

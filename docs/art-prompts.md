@@ -22,37 +22,38 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 
 ## What is in this list
 
-| Part | Section | What they are | Pictures | Shape | File names | Tool |
-| --- | --- | --- | --- | --- | --- | --- |
-| Part 1 | Management | Card art | 6 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Kitchen | Card art | 5 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Drinks buyers | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Marketing | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Recruiting and training | Card art | 6 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Pricing and money | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Growth and service | Card art | 4 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Ketchup: new food | Card art | 9 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Ketchup: new staff | Card art | 5 | 4:5 | `employee-NAME` | Midjourney |
-| Part 1 | Ketchup: movie stars | Card art | 3 | 4:5 | `employee-NAME` | Midjourney |
-| Part 2 | Milestones | Card art | 18 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 2 | Ketchup: new milestones | Card art | 17 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 2 | Ketchup: module milestones | Card art | 4 | 4:3 | `milestone-NAME` | Midjourney |
-| Part 3 | Ground materials | Map terrain | 7 | 1:1 | `ground-NAME` | Midjourney |
-| Part 3 | Houses and gardens | Map piece | 10 | 1:1 | `house-NAME` | Midjourney |
-| Part 3 | Drink sources | Map piece | 3 | 1:1 | `drinks-NAME` | Midjourney |
-| Part 3 | Restaurants | Map piece | 8 | 1:1 | `restaurant-NAME` | Midjourney |
-| Part 3 | Marketing and map markers | Map piece | 8 | 1:1 | `marketing-NAME` | Midjourney |
-| Part 4 | Card backs | Card back | 3 | 5:7 | `back-NAME` | Midjourney |
-| Part 4 | Bank reserve cards | Card art | 4 | 4:3 | `bank-NAME` | Midjourney |
-| Part 4 | Phases | Phase banner | 7 | 16:9 | `phase-NAME` | Midjourney |
-| Part 4 | Screens | Screen backdrop | 4 | 16:9 | `screen-NAME` | Midjourney |
-| Part 5 | Food and drink | Icon | 9 | 1:1 | `food-NAME` | ComfyUI |
-| Part 5 | Job families | Icon | 13 | 1:1 | `family-NAME` | ComfyUI |
-| Part 5 | Game symbols | Icon | 20 | 1:1 | `icon-NAME` | ComfyUI |
-| Part 5 | Phase symbols | Icon | 7 | 1:1 | `phase-icon-NAME` | ComfyUI |
-| Part 5 | Markers and emblems | Token | 10 | 1:1 | `marker-NAME` | ComfyUI |
+| Part | Section | What they are | Pictures | Made | Shape | File names | Tool |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Part 1 | Management | Card art | 6 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Kitchen | Card art | 5 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Drinks buyers | Card art | 4 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Marketing | Card art | 4 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Recruiting and training | Card art | 6 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Pricing and money | Card art | 4 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Growth and service | Card art | 4 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Ketchup: new food | Card art | 9 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Ketchup: new staff | Card art | 5 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 1 | Ketchup: movie stars | Card art | 3 | none | 4:5 | `employee-NAME` | Midjourney |
+| Part 2 | Milestones | Card art | 18 | none | 4:3 | `milestone-NAME` | Midjourney |
+| Part 2 | Ketchup: new milestones | Card art | 17 | none | 4:3 | `milestone-NAME` | Midjourney |
+| Part 2 | Ketchup: module milestones | Card art | 4 | none | 4:3 | `milestone-NAME` | Midjourney |
+| Part 3 | Ground materials | Map terrain | 7 | none | 1:1 | `ground-NAME` | Midjourney |
+| Part 3 | Houses and gardens | Map piece | 10 | none | 1:1 | `house-NAME` | Midjourney |
+| Part 3 | Drink sources | Map piece | 3 | none | 1:1 | `drinks-NAME` | Midjourney |
+| Part 3 | Restaurants | Map piece | 8 | none | 1:1 | `restaurant-NAME` | Midjourney |
+| Part 3 | Marketing and map markers | Map piece | 8 | none | 1:1 | `marketing-NAME` | Midjourney |
+| Part 4 | Card backs | Card back | 3 | none | 5:7 | `back-NAME` | Midjourney |
+| Part 4 | Bank reserve cards | Card art | 4 | none | 4:3 | `bank-NAME` | Midjourney |
+| Part 4 | Phases | Phase banner | 7 | none | 16:9 | `phase-NAME` | Midjourney |
+| Part 4 | Screens | Screen backdrop | 4 | none | 16:9 | `screen-NAME` | Midjourney |
+| Part 5 | Symbols | Icon | 6 | none | 1:1 | `various` | Midjourney |
+| Part 6 | Food and drink | Icon | 9 | 9 | 1:1 | `food-NAME` | ComfyUI |
+| Part 6 | Job families | Icon | 12 | 12 | 1:1 | `family-NAME` | ComfyUI |
+| Part 6 | Game symbols | Icon | 18 | 18 | 1:1 | `icon-NAME` | ComfyUI |
+| Part 6 | Phase symbols | Icon | 6 | 6 | 1:1 | `phase-icon-NAME` | ComfyUI |
+| Part 6 | Markers and emblems | Token | 8 | 8 | 1:1 | `marker-NAME` | ComfyUI |
 
-50 in part 1, 39 in part 2, 36 in part 3, 18 in part 4, 59 in part 5: 202 pictures in all.
+50 in part 1, 39 in part 2, 36 in part 3, 18 in part 4, 6 in part 5, 53 in part 6: 202 pictures in all, 53 made so far (all in ComfyUI: the icons). Nothing in Parts 1 to 5 is made yet, the map's ground materials included.
 
 ## Part 1: staff
 
@@ -1320,67 +1321,121 @@ a bank clerk staring at an empty vault as banknotes flutter out of the door, wid
 a triumphant tycoon on a skyscraper terrace above the city at sunset, champagne in hand, wide scene, small-town America in the 1950s, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 16:9 --no text, lettering, words, numbers, logo, watermark
 ```
 
-## Part 5: icons (ComfyUI)
+## Part 5: symbols (Midjourney)
+
+Six small symbols moved over from ComfyUI, which could not make them read.
+
+### Symbols
+
+Aspect ratio 1:1. Save as `the file name shown.png` (JPG and WebP also work).
+
+Icons that ComfyUI could not get right after three runs. Same file names as the icons they replace; the build cuts them out of the white.
+
+Batch prompt:
+
+```
+a single flat icon of {an empty speech balloon with a bold red outline and a small pointed tail, a small suburban house with a large red plus sign floating beside it, a small suburban house seen from the front, a three-step winners podium the middle step tallest plain blank blocks, a tear-off desk calendar with blank pages the top page half torn away, a blank green paper banknote a long rectangle with an ornate border and an empty oval in the middle}, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+Single prompts:
+
+`icon-demand.png`: Icon: a small symbol beside numbers and in rules tips.
+
+```
+a single flat icon of an empty speech balloon with a bold red outline and a small pointed tail, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+`family-growth.png`: Icon: the emblem on the frame of every employee card in this job family.
+
+```
+a single flat icon of a small suburban house with a large red plus sign floating beside it, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+`icon-house.png`: Icon: a small symbol beside numbers and in rules tips.
+
+```
+a single flat icon of a small suburban house seen from the front, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+`phase-icon-order-of-business.png`: Icon: this phase's step in the phase bar.
+
+```
+a single flat icon of a three-step winners podium, the middle step tallest, plain blank blocks, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+`marker-remove-after-turn-2.png`: Token: on milestones that leave the game after turn 2 (Ketchup New Milestones).
+
+```
+a single flat icon of a tear-off desk calendar with blank pages, the top page half torn away, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+`marker-banknote.png`: Money: the face of a banknote; the game writes the amount.
+
+```
+a single flat icon of a blank green paper banknote, a long rectangle with an ornate border and an empty oval in the middle, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
+```
+
+## Part 6: icons (ComfyUI)
 
 The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. Negative prompt for all of them: text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background, landscape, scenery, sky, street, room interior.
 
 ### Food and drink
 
-Aspect ratio 1:1. Save as `food-NAME.png` (JPG and WebP also work).
+Aspect ratio 1:1. Save as `food-NAME.png` (JPG and WebP also work). **9 of 9 made.**
 
 Goods in stock, on houses as demand and on campaigns. Each must read at the size of a letter.
 
 Single prompts:
 
-`food-burger.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-burger.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-burger_00003_.png).
 
 ```
 a single cheeseburger seen from the side, bun, patty, cheese and lettuce, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-pizza.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-pizza.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-pizza_00004_.png).
 
 ```
 a single whole round pepperoni pizza seen from above, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-soda.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-soda.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-soda_00003_.png).
 
 ```
 a single curvy glass cola bottle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-lemonade.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-lemonade.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-lemonade_00003_.png).
 
 ```
 a single glass of lemonade with a lemon slice, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-beer.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-beer.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-beer_00004_.png).
 
 ```
 a single glass beer mug with a foamy head, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-kimchi.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-kimchi.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-kimchi_00003_.png).
 
 ```
 a single small bowl heaped with red spicy fermented cabbage leaves, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-sushi.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-sushi.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-sushi_00003_.png).
 
 ```
 a single pair of sushi pieces, small white rice blocks each topped with a slice of orange salmon, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-noodles.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-noodles.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-noodles_00004_.png).
 
 ```
 a single bowl of noodles with chopsticks, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`food-coffee.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles.
+`food-coffee.png`: Icon: this good in a restaurant's stock, as demand on houses and on campaign tiles. **Made** (ComfyUI: food-coffee_00003_.png).
 
 ```
 a single plain white coffee mug with steam rising, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
@@ -1388,85 +1443,79 @@ a single plain white coffee mug with steam rising, flat mid-century advertising 
 
 ### Job families
 
-Aspect ratio 1:1. Save as `family-NAME.png` (JPG and WebP also work).
+Aspect ratio 1:1. Save as `family-NAME.png` (JPG and WebP also work). **12 of 12 made.**
 
 The emblem on each employee card's frame, by the family it belongs to.
 
 Single prompts:
 
-`family-management.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-management.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-management_00002_.png).
 
 ```
 a single necktie, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-kitchen.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-kitchen.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-kitchen_00001_.png).
 
 ```
 a single chef hat, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-drinks.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-drinks.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-drinks_00002_.png).
 
 ```
 a single crate of bottles, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-marketing.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-marketing.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-marketing_00002_.png).
 
 ```
 a single megaphone, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-recruiting.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-recruiting.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-recruiting_00002_.png).
 
 ```
 a single handshake, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-training.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-training.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-training_00001_.png).
 
 ```
 a single graduation cap, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-pricing.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-pricing.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-pricing_00004_.png).
 
 ```
 a single blank paper price tag with a string loop, shaped like a luggage tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-growth.png`: Icon: the emblem on the frame of every employee card in this job family.
-
-```
-a single small house with a big red plus sign beside it, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
-```
-
-`family-service.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-service.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-service_00004_.png).
 
 ```
 a single empty round silver serving tray balanced on one raised hand, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-ceo.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-ceo.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-ceo_00002_.png).
 
 ```
 a single top hat, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-coffee.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-coffee.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-coffee_00002_.png).
 
 ```
 a single espresso cup, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-lobbying.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-lobbying.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-lobbying_00002_.png).
 
 ```
 a single fedora hat, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`family-star.png`: Icon: the emblem on the frame of every employee card in this job family.
+`family-star.png`: Icon: the emblem on the frame of every employee card in this job family. **Made** (ComfyUI: family-star_00001_.png).
 
 ```
 a single movie camera, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
@@ -1474,127 +1523,115 @@ a single movie camera, flat mid-century advertising spot illustration icon, one 
 
 ### Game symbols
 
-Aspect ratio 1:1. Save as `icon-NAME.png` (JPG and WebP also work).
+Aspect ratio 1:1. Save as `icon-NAME.png` (JPG and WebP also work). **18 of 18 made.**
 
 Small symbols beside numbers and in tips.
 
 Single prompts:
 
-`icon-cash.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-cash.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-cash_00001_.png).
 
 ```
 a single stack of green banknotes, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-salary.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-salary.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-salary_00002_.png).
 
 ```
 a single pay envelope, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-hire.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-hire.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-hire_00002_.png).
 
 ```
 a single open door, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-train.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-train.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-train_00002_.png).
 
 ```
 a single stack of books with an arrow up, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-range-road.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-range-road.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-range-road_00003_.png).
 
 ```
 a single wooden signpost with two blank arrow signs, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-range-air.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-range-air.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-range-air_00001_.png).
 
 ```
 a single small airship, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-house.png`: Icon: a small symbol beside numbers and in rules tips.
-
-```
-a single small suburban house, front view, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
-```
-
-`icon-garden.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-garden.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-garden_00002_.png).
 
 ```
 a single potted flower, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-demand.png`: Icon: a small symbol beside numbers and in rules tips.
-
-```
-a single empty speech balloon with a bold red outline, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
-```
-
-`icon-turn-order.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-turn-order.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-turn-order_00001_.png).
 
 ```
 a single ladder, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-busy.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-busy.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-busy_00002_.png).
 
 ```
 a single hourglass, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-freezer.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-freezer.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-freezer_00001_.png).
 
 ```
 a single chest freezer, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-bank.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-bank.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-bank_00002_.png).
 
 ```
 a single bank building with columns, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-milestone.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-milestone.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-milestone_00002_.png).
 
 ```
 a single trophy, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-ceo-slots.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-ceo-slots.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-ceo-slots_00003_.png).
 
 ```
 a single three plain wooden chairs in a row seen from the side, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-unit-price.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-unit-price.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-unit-price_00003_.png).
 
 ```
 a single blank paper price tag with a string loop, shaped like a luggage tag, tilted, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-distance.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-distance.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-distance_00003_.png).
 
 ```
 a single dotted path line winding to a red map pin, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-entrance.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-entrance.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-entrance_00002_.png).
 
 ```
 a single door with an arrow, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-eternal.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-eternal.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-eternal_00002_.png).
 
 ```
 a single infinity ribbon, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`icon-drive-in.png`: Icon: a small symbol beside numbers and in rules tips.
+`icon-drive-in.png`: Icon: a small symbol beside numbers and in rules tips. **Made** (ComfyUI: icon-drive-in_00001_.png).
 
 ```
 a single convertible car, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
@@ -1602,49 +1639,43 @@ a single convertible car, flat mid-century advertising spot illustration icon, o
 
 ### Phase symbols
 
-Aspect ratio 1:1. Save as `phase-icon-NAME.png` (JPG and WebP also work).
+Aspect ratio 1:1. Save as `phase-icon-NAME.png` (JPG and WebP also work). **6 of 6 made.**
 
 The steps of the phase bar.
 
 Single prompts:
 
-`phase-icon-restructuring.png`: Icon: this phase's step in the phase bar.
+`phase-icon-restructuring.png`: Icon: this phase's step in the phase bar. **Made** (ComfyUI: phase-icon-restructuring_00004_.png).
 
 ```
 a single pyramid of six blank cards, one on top, two below, three at the bottom, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`phase-icon-order-of-business.png`: Icon: this phase's step in the phase bar.
-
-```
-a single three-step winners podium, plain blocks, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
-```
-
-`phase-icon-working-9-to-5.png`: Icon: this phase's step in the phase bar.
+`phase-icon-working-9-to-5.png`: Icon: this phase's step in the phase bar. **Made** (ComfyUI: phase-icon-working-9-to-5_00001_.png).
 
 ```
 a single punch clock, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`phase-icon-dinnertime.png`: Icon: this phase's step in the phase bar.
+`phase-icon-dinnertime.png`: Icon: this phase's step in the phase bar. **Made** (ComfyUI: phase-icon-dinnertime_00002_.png).
 
 ```
 a single knife and fork, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`phase-icon-payday.png`: Icon: this phase's step in the phase bar.
+`phase-icon-payday.png`: Icon: this phase's step in the phase bar. **Made** (ComfyUI: phase-icon-payday_00001_.png).
 
 ```
 a single pay envelope with coins, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`phase-icon-marketing-campaigns.png`: Icon: this phase's step in the phase bar.
+`phase-icon-marketing-campaigns.png`: Icon: this phase's step in the phase bar. **Made** (ComfyUI: phase-icon-marketing-campaigns_00004_.png).
 
 ```
 a single roadside billboard on two wooden posts with a blank face, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`phase-icon-cleanup.png`: Icon: this phase's step in the phase bar.
+`phase-icon-cleanup.png`: Icon: this phase's step in the phase bar. **Made** (ComfyUI: phase-icon-cleanup_00001_.png).
 
 ```
 a single broom, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
@@ -1652,67 +1683,55 @@ a single broom, flat mid-century advertising spot illustration icon, one bold si
 
 ### Markers and emblems
 
-Aspect ratio 1:1. Save as `marker-NAME.png` (JPG and WebP also work).
+Aspect ratio 1:1. Save as `marker-NAME.png` (JPG and WebP also work). **8 of 8 made.**
 
 Ketchup Hard Choices and New Milestones markers, the busy chip and the banknote (the game writes the numbers), and an emblem for each chain.
 
 Single prompts:
 
-`marker-milestone-depletion.png`: Token: marks a milestone type as gone (Ketchup Hard Choices).
+`marker-milestone-depletion.png`: Token: marks a milestone type as gone (Ketchup Hard Choices). **Made** (ComfyUI: marker-milestone-depletion_00004_.png).
 
 ```
 a single big red X mark painted with two brush strokes, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-remove-after-turn-2.png`: Token: on milestones that leave the game after turn 2 (Ketchup New Milestones).
-
-```
-a single tear-off calendar block with blank pages, top page half torn away, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
-```
-
-`marker-busy-chip.png`: Token: on a busy marketeer and their campaign; the game writes the number.
+`marker-busy-chip.png`: Token: on a busy marketeer and their campaign; the game writes the number. **Made** (ComfyUI: marker-busy-chip_00002_.png).
 
 ```
 a single round poker chip, plain face, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-banknote.png`: Money: the face of a banknote; the game writes the amount.
-
-```
-a single blank green paper banknote with an ornate border and an empty oval in the middle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
-```
-
-`marker-chain-red.png`: Emblem: this chain's badge in the player panel, turn order and score.
+`marker-chain-red.png`: Emblem: this chain's badge in the player panel, turn order and score. **Made** (ComfyUI: marker-chain-red_00001_.png).
 
 ```
 a single round red diner emblem with a star, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-chain-yellow.png`: Emblem: this chain's badge in the player panel, turn order and score.
+`marker-chain-yellow.png`: Emblem: this chain's badge in the player panel, turn order and score. **Made** (ComfyUI: marker-chain-yellow_00001_.png).
 
 ```
 a single round yellow emblem with a burger, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-chain-blue.png`: Emblem: this chain's badge in the player panel, turn order and score.
+`marker-chain-blue.png`: Emblem: this chain's badge in the player panel, turn order and score. **Made** (ComfyUI: marker-chain-blue_00002_.png).
 
 ```
 a single round blue emblem with a rocket, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-chain-green.png`: Emblem: this chain's badge in the player panel, turn order and score.
+`marker-chain-green.png`: Emblem: this chain's badge in the player panel, turn order and score. **Made** (ComfyUI: marker-chain-green_00002_.png).
 
 ```
 a single round green emblem with a slice of pizza, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-chain-purple.png`: Emblem: this chain's badge in the player panel, turn order and score.
+`marker-chain-purple.png`: Emblem: this chain's badge in the player panel, turn order and score. **Made** (ComfyUI: marker-chain-purple_00002_.png).
 
 ```
 a single round purple emblem with a crescent moon, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background
 ```
 
-`marker-chain-orange.png`: Emblem: this chain's badge in the player panel, turn order and score.
+`marker-chain-orange.png`: Emblem: this chain's badge in the player panel, turn order and score. **Made** (ComfyUI: marker-chain-orange_00001_.png).
 
 ```
 a single round orange emblem with a palm tree, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background

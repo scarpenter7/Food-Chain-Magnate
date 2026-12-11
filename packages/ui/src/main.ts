@@ -312,6 +312,7 @@ const root = () => document.getElementById('app')!;
 
 export function render() {
   document.body.classList.toggle('big-text', app.settings.bigText);
+  document.body.classList.toggle('still', !app.settings.anim); // Motion off: nothing bounces
   if (isOnline() && !app.game) {
     root().innerHTML = lobbyHtml();
     return;
@@ -911,19 +912,31 @@ function workingPanel(v: GameState, p: PlayerState): string {
     const hires = sources.get('hire')!;
     groups.push(`<div class="grp">Hire · ${remainingHires(v, p)} left <button class="see" data-do="${app.staff ? 'staff-hide' : 'staff-hire'}">${app.staff ? 'Hide the cards' : 'Show the cards'}</button></div><div class="bar">${opts.map((t) => { const ms = claims(G(), hires.filter((a) => (a as { employee: string }).employee === t)); return `<button data-hire="${t}" data-tip="emp:${t}" class="${ms.length ? 'msbtn' : ''}">${esc(EMPLOYEES[t].name)}${flag(ms)}</button>`; }).join('')}</div>`);
   }
-  const byType = new Map<string, string[]>();
+  // Which step a move belongs to, asked of the engine by trying it: a move from a later step ends the steps before it,
+  // so those moves are listed under their own step with what they would end.
+  const stepOf = (a: Action): number => { const r = tryApplyAction(G(), a); return r.ok && r.state.working ? WORKING_STEPS.indexOf(r.state.working.step) : si; };
+  const byType = new Map<string, { at: number; list: string[] }>();
   for (const [src, acts] of sources) {
     if (src === 'hire') continue;
     const c = [...p.cards, ...p.busy].find((x) => x.id === src);
     if (!c) continue;
     const words = [...new Set(acts.map((a) => ACTION_WORD[a.type] ?? a.type))].join(' / ');
-    const label = acts[0].type === 'train' ? `Train this ${empName(c.type)}` : `${empName(c.type)}: ${words.toLowerCase()}`;
-    const k = acts[0].type === 'train' ? 'Train (people on the beach)' : 'Your staff at work';
-    if (!byType.has(k)) byType.set(k, []);
+    const train = acts[0].type === 'train';
+    const label = train ? `Train this ${empName(c.type)}` : `${empName(c.type)}: ${words.toLowerCase()}`;
+    const at = Math.max(si, stepOf(acts[0]));
+    const ends = WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]);
+    const k = at === si ? (train ? 'Train (people on the beach)' : 'Your staff at work')
+      : `Later: ${STEP_NAMES[WORKING_STEPS[at]]}${train ? ' (people on the beach)' : ''}`;
+    if (!byType.has(k)) byType.set(k, { at, list: [] });
     const ms = claims(G(), acts);
-    byType.get(k)!.push(`<button data-src="${src}" data-tip="emp:${c.type}" class="${ms.length ? 'msbtn' : ''}">${esc(label)}${flag(ms)}</button>`);
+    const tip = ends.length ? ` title="Doing this now ends your ${ends.join(', ')} step${ends.length > 1 ? 's' : ''} for this turn"` : '';
+    byType.get(k)!.list.push(`<button data-src="${src}" data-tip="emp:${c.type}"${tip} class="${ms.length ? 'msbtn' : ''}">${esc(label)}${flag(ms)}</button>`);
   }
-  for (const [k, list] of byType) groups.push(`<div class="grp">${k}</div>${list.join('')}`);
+  for (const [k, g] of [...byType].sort((x, y) => x[1].at - y[1].at)) {
+    const ends = WORKING_STEPS.slice(si, g.at).map((x) => STEP_NAMES[x]);
+    const note = ends.length ? `<div class="grpnote">Doing one of these now ends your ${ends.join(', ').replace(/, ([^,]*)$/, ' and $1')} step${ends.length > 1 ? 's' : ''} for this turn.</div>` : '';
+    groups.push(`<div class="grp">${k}</div>${note}${g.list.join('')}`);
+  }
   const last = si === WORKING_STEPS.length - 1;
   const nextName = last ? 'End your turn' : `Done: on to ${STEP_NAMES[WORKING_STEPS[si + 1]]}`;
   const endMs = claims(G(), [{ type: 'endStep', player: p.id }]);

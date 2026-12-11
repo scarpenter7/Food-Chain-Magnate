@@ -64,6 +64,7 @@ input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); 
 .planline { font-size: 12px; margin: 3px 0 1px; line-height: 1.35; }
 .chip.bot { border-color: #5a7a9a; color: #b9d4ee; }
 .chip.ms { border-color: #8a7a4a; }
+.grpnote { font-size: 12px; color: var(--muted); margin: -2px 0 4px; }
 .msgroup { display: grid; grid-template-columns: 72px 1fr; gap: 6px; align-items: start; margin-top: 6px; }
 .msgroup:first-of-type { margin-top: 0; }
 .msg { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 4px; } .chip.gone { opacity: .45; text-decoration: line-through; }
@@ -120,8 +121,14 @@ table { border-collapse: collapse; width: 100%; } td, th { padding: 2px 5px; bor
 .face.f-training { --frame: #4a7ac0; --frame2: #1c3a66; } .face.f-pricing { --frame: #8a5ab0; --frame2: #3e2456; }
 .face.f-growth { --frame: #8a6a4a; --frame2: #45301c; } .face.f-service { --frame: #c05a8a; --frame2: #5a1c3e; } .face.f-star { --frame: #d8b04a; --frame2: #7a5410; }
 .card { cursor: pointer; } .card.idle { cursor: default; }
-.card.can { box-shadow: 0 0 0 2.5px var(--accent), 0 4px 10px #000c; animation: can 1.6s ease-in-out infinite; }
-@keyframes can { 50% { box-shadow: 0 0 0 2.5px #fff2c0, 0 4px 14px #e3ad4e66; } }
+.card.can { box-shadow: 0 0 0 2.5px var(--accent), 0 4px 10px #000c; animation: can 2s ease-in-out infinite, hop 2s ease-in-out infinite; }
+@keyframes can { 20% { box-shadow: 0 0 0 3px #fff2c0, 0 0 16px 4px #ffd76acc; } 50% { box-shadow: 0 0 0 2.5px #fff2c0, 0 4px 14px #e3ad4e66; } }
+/* a little hop every 2 seconds, so a card that can still act is easy to spot; it holds still under the pointer, once picked,
+   and with Motion off. Moved with top, like the hover lift, so the portrait stays sharp. */
+@keyframes hop { 0%, 50%, 100% { top: 0; } 18% { top: -9px; } 32% { top: 0; } 41% { top: -3px; } }
+.card.can:nth-child(2n) { animation-delay: -.25s; } .card.can:nth-child(3n) { animation-delay: -.5s; }
+.card.can:hover, .card.can.sel, body.still .card.can { animation: can 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .card.can { animation: can 2s ease-in-out infinite; } }
 .card.sel { top: -10px; box-shadow: 0 0 0 3px #fff, 0 8px 16px #000c; }
 .card.used { filter: saturate(.35) brightness(.7); }
 /* lifted with top, not transform: a transformed card is redrawn as a layer and its portrait shrunk with a blurrier filter */

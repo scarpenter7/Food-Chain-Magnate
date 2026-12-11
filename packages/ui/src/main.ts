@@ -15,7 +15,7 @@ import { moduleOn } from '../../engine/src/data/expansion.js';
 import { isManager } from '../../engine/src/data/employees.js';
 import { GOODS, WORKING_STEPS } from '../../engine/src/types.js';
 import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon, hasArt, artUrl, img, PHASE_ART, employeeArtName, milestoneArtName } from './art.js';
-import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
+import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, PHASE_HELP, kwify, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
 import { renderMap, renderOverlay, mapSize, S as SQ, cx as sqx, cy as sqy } from './mapview.js';
 import { distanceBetween, houseSquares as houseSqs, entranceCells as entrances } from '../../engine/src/index.js';
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
@@ -24,6 +24,7 @@ import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.j
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
 import { initPanels, splitters, sideSplitter } from './panels.js';
+import { installTips, setTipContent, refreshTips, hideTips } from './tips.js';
 import { staffBoard } from './staff.js';
 import type { StaffTab, HireNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
@@ -312,6 +313,10 @@ function planLine(id: string): string {
 const root = () => document.getElementById('app')!;
 
 export function render() {
+  renderInner();
+  refreshTips(); // a tip whose thing was redrawn away gives way to what is under the pointer now
+}
+function renderInner() {
   document.body.classList.toggle('big-text', app.settings.bigText);
   document.body.classList.toggle('still', !app.settings.anim); // Motion off: nothing bounces
   if (isOnline() && !app.game) {
@@ -398,8 +403,8 @@ function topbar(v: GameState): string {
   const d = decision();
   const turn = d ? `<span class="dot" style="background:${hexOf(d.player)}"></span>${esc(playerOf(v, d.player).name)}${d.simultaneous && v.waitingFor.length > 1 ? ` <small class="dim">(+${v.waitingFor.length - 1} more)</small>` : ''}` : '';
   return `<span class="round">${v.phase.startsWith('setup') ? 'Setting up' : `Turn ${v.turn}`}</span>
-<span class="chip">${esc(phaseName(v.phase))}</span>
-<span class="chip" data-tip="kw:reserve">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
+<span class="chip" data-tip="phase:${v.phase}">${esc(phaseName(v.phase))}</span>
+<span class="chip" data-tip="kw:bank">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
 <button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
@@ -510,6 +515,12 @@ function measureMarks(v: GameState): string {
 function inspectPanel(v: GameState): string {
   const q = app.inspect;
   if (!q) return '';
+  const { title, rows } = cellInfo(v, q);
+  return `<div class="inspect"><div class="ihead"><b>${esc(title)}</b><button data-do="close-inspect">✕</button></div>${rows.join('')}</div>`;
+}
+
+/** What is on a map square, in words: for the inspect panel (click) and the hover tip. */
+function cellInfo(v: GameState, q: Pos): { title: string; rows: string[]; kind: string } {
   const cell = v.map.cells[q.r][q.c];
   const rows: string[] = [];
   let title = 'Square';
@@ -546,7 +557,7 @@ function inspectPanel(v: GameState): string {
     title = 'Road';
     rows.push('<div class="dim">Distance counts the tile borders a road crosses.</div>');
   } else rows.push('<div class="dim">Empty lot.</div>');
-  return `<div class="inspect"><div class="ihead"><b>${esc(title)}</b><button data-do="close-inspect">✕</button></div>${rows.join('')}</div>`;
+  return { title, rows, kind: cell.kind };
 }
 
 // ---- choice bar
@@ -557,8 +568,11 @@ function choiceBar(v: GameState): string {
   const st = nextStep(v, c);
   if (!('facet' in st)) return '';
   const crumbs = c.picked.map((p) => `<span>${p.label}</span>`).join('<i>›</i>');
-  const many = st.options.length > 40 && st.facet.cells;
-  const buttons = many ? `<span class="dim">${st.options.length} places glow on the map.</span>` : st.options.map((o) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; }).join('');
+  // Choices with a place on the map are picked there (the squares glow); only the rest (an airplane's edge) get buttons.
+  const onMap = new Set(stepCells(st).values());
+  const button = (o: (typeof st.options)[number]) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; };
+  const buttons = (onMap.size ? `<span class="dim">${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.</span>` : '')
+    + st.options.filter((o) => !onMap.has(o.val)).map(button).join('');
   return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
 ${c.picked.length ? '<button data-do="choice-back">‹ Back</button>' : ''}${app.choice ? '<button data-do="choice-cancel">Cancel</button>' : ''}${app.msg ? `<span class="warn">${esc(app.msg)}</span>` : ''}</div>`;
 }
@@ -646,7 +660,7 @@ function tray(v: GameState): string {
 <span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
 <span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>
 <span class="chip">${ICONS.restaurant(hexOf(id), colourOf(id))} ${p.restaurantsLeft} to open</span>
-<span class="goods">${goodsChips(p)}</span>${hireBtn}
+${stockBlock(p)}${hireBtn}
 ${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
 ${hidden ? '<div class="dim">Setting up in secret…</div>' : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
 ${beach.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:beach">On the beach</div><div class="hand">${beach.map((c) => face(c, { cls: sources.has(c.id) ? 'can' : 'idle', mini: true })).join('')}</div></div>` : ''}
@@ -703,8 +717,14 @@ function recapBlock(v: GameState, p: PlayerState): string {
   return `<div class="recap"><span class="lbl">${label}</span>${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
 }
 
+/** The company's food and drinks, big, for the tray header. */
+function stockBlock(p: PlayerState): string {
+  const has = GOODS.filter((g) => p.goods[g]);
+  return `<span class="stock" data-tip="stock:${p.id}"><span class="lbl">Stock</span>${has.length ? has.map((g) => `<span class="sgood">${goodIcon(g, 34)}<b>${p.goods[g]}</b></span>`).join('') : '<span class="none">none</span>'}</span>`;
+}
+
 function goodsChips(p: PlayerState): string {
-  return GOODS.filter((g) => p.goods[g]).map((g) => `<span class="good" title="${g}">${goodIcon(g)}${p.goods[g]}</span>`).join('') || '<span class="dim" style="font-size:12px">no stock</span>';
+  return GOODS.filter((g) => p.goods[g]).map((g) => `<span class="good" data-tip="stock:${p.id}">${goodIcon(g, 20)}${p.goods[g]}</span>`).join('') || '<span class="dim" style="font-size:12px" data-kw="stock">no stock</span>';
 }
 
 // ---- restructuring: building the company in secret
@@ -792,8 +812,8 @@ function record(v: GameState): string {
     return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="${esc(botPlan(p.id) ? `${botPlan(p.id)!.name}: ${botPlan(p.id)!.reason}` : 'Computer player')}">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
-<span class="chip">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
-<span class="chip">${p.cards.length + p.busy.length} staff</span>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
+<span class="chip" data-tip="rest:${p.id}">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
+<button class="chip linkchip" data-tray="${p.id}" data-tip="staff:${p.id}">${p.cards.length + p.busy.length} staff</button>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
 <div class="bar" style="margin-top:3px">${goodsChips(p)} ${sortMilestones(p.milestones).map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
 ${planLine(p.id)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
   }).join('');
@@ -820,7 +840,7 @@ ${planLine(p.id)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
 // ---- side column: what you can do now
 
 function phasePills(v: GameState): string {
-  return `<div class="phases">${PHASES.map((p) => `<span class="phase${p.id === v.phase ? ' on' : ''}">${img('phase-icon-' + PHASE_ART[p.id], 'pi')}${p.short}</span>`).join('<i>›</i>')}</div>`;
+  return `<div class="phases">${PHASES.map((p) => `<span class="phase${p.id === v.phase ? ' on' : ''}" data-tip="phase:${p.id}">${img('phase-icon-' + PHASE_ART[p.id], 'pi')}${p.short}</span>`).join('<i>›</i>')}</div>`;
 }
 
 function nowPanel(v: GameState): string {
@@ -1214,6 +1234,7 @@ document.addEventListener('mouseover', (ev) => {
       if (o) p = previewOf(G(), o.actions[0]);
     }
   }
+  if (!c && cell && !app.measure) { const [r, cc] = cell.dataset.cell!.split(',').map(Number); p = inspectPreview({ r, c: cc }); }
   if (p !== app.hover && (p || app.hover)) {
     app.hover = p;
     drawOverlay();
@@ -1227,9 +1248,7 @@ document.addEventListener('mouseover', (ev) => {
     mw.style.setProperty('--hp', hp ?? '');
     for (const el of mw.querySelectorAll('[data-owner]')) el.classList.toggle('lit', !!hp && el.getAttribute('data-owner') === hp);
   }
-  showTip(t, ev as MouseEvent);
 });
-document.addEventListener('mousemove', (ev) => moveTip(ev));
 
 let drag: { x: number; y: number; vx: number; vy: number } | null = null;
 let dragMoved = false;
@@ -1303,54 +1322,78 @@ document.addEventListener('keydown', (ev) => {
 
 // ---------------------------------------------------------------- tooltips
 
-const tipEl = () => document.getElementById('tip')!;
-let tipFor: Element | null = null;
-
 function tipContent(key: string): string | null {
   const [kind, id] = key.split(':');
   if (kind === 'emp') {
     const t = id as EmployeeType;
-    const terms = [...cardText(t).join(' ').matchAll(/data-kw="(\w+)"/g)].map((m) => m[1]);
-    return `<div class="tipmain">${img(employeeArtName(t), 'tippic')}<div class="ttitle">${esc(EMPLOYEES[t].name)}</div><div class="tsub">${EMPLOYEES[t].entryLevel ? 'Entry level' : 'Trained'}${app.game ? ` · ${app.game.supply[t] ?? 0} left in the supply` : ''}</div>${cardText(t).map((l) => `<div class="tline">${l}</div>`).join('')}</div>${termsBox(terms)}`;
+    return `<div class="tipmain">${img(employeeArtName(t), 'tippic')}<div class="ttitle">${esc(EMPLOYEES[t].name)}</div><div class="tsub">${t === 'ceo' ? 'Every chain has one' : `${EMPLOYEES[t].entryLevel ? 'Entry level' : 'Trained'}${app.game ? ` · ${app.game.supply[t] ?? 0} left in the supply` : ''}`}</div>${cardText(t).map((l) => `<div class="tline">${l}</div>`).join('')}</div>`;
   }
   if (kind === 'kw') {
     const k = KEYWORDS[id];
-    return k ? `<div class="tipmain"><div class="ttitle">${esc(k[0])}</div><div class="tline">${esc(k[1])}</div></div>` : null;
+    return k ? `<div class="tipbox term"><b>${esc(k[0])}</b>${kwify(k[1], id)}</div>` : null;
   }
   if (kind === 'ms') {
     const m = MILESTONES[id as MilestoneId];
     const gone = app.game?.milestonesGone.includes(id as MilestoneId);
-    return `<div class="tipmain">${img(milestoneArtName(id as MilestoneId), 'tippic wide')}<div class="ttitle">${esc(m.name)}</div><div class="tsub">${gone ? 'Gone: someone reached it in an earlier turn' : 'Still available'}</div><div class="tline"><b>When:</b> ${esc(m.trigger)}</div><div class="tline"><b>Reward:</b> ${esc(m.effect)}</div></div>${termsBox(['milestone'])}`;
+    return `<div class="tipmain">${img(milestoneArtName(id as MilestoneId), 'tippic wide')}<div class="ttitle">${esc(m.name)}</div><div class="tsub"><span class="kw" data-kw="milestone">Milestone</span> · ${gone ? 'gone: someone reached it in an earlier turn' : 'still available'}</div><div class="tline"><b>When:</b> ${esc(m.trigger)}</div><div class="tline"><b>Reward:</b> ${esc(m.effect)}</div></div>`;
+  }
+  if (!app.game) return null;
+  const v = view();
+  if (kind === 'staff') return staffTip(v, playerOf(v, id));
+  if (kind === 'rest') {
+    const p = playerOf(v, id);
+    const mine = v.restaurants.filter((r) => r.owner === id);
+    const soon = mine.filter((r) => r.status === 'coming_soon').length;
+    return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} restaurants</div><div class="tline">${mine.length - soon} open on the map${soon ? `, ${soon} <span class="kw" data-kw="comingsoon">coming soon</span>` : ''}; ${p.restaurantsLeft} more can still be opened.</div><div class="tline dim">Hover the chain's row to light its restaurants on the map.</div></div>`;
+  }
+  if (kind === 'stock') {
+    const p = playerOf(v, id);
+    const has = GOODS.filter((g) => p.goods[g]);
+    return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} <span class="kw" data-kw="stock">stock</span></div><div class="tline">${has.length ? has.map((g) => `${goodIcon(g)} ${p.goods[g]} ${goodWord(g, p.goods[g])}`).join('<br>') : 'Nothing in stock.'}</div></div>`;
+  }
+  if (kind === 'phase') {
+    const ph = PHASES.find((x) => x.id === id);
+    return ph ? `<div class="tipmain">${img('phase-' + PHASE_ART[ph.id], 'tippic wide')}<div class="ttitle">${esc(ph.name)}</div><div class="tline">${PHASE_HELP[ph.id] ?? ''}</div>${ph.id === v.phase ? '<div class="tsub">Happening now.</div>' : ''}</div>` : null;
   }
   return null;
 }
-function termsBox(terms: string[]): string {
-  const uniq = [...new Set(terms)].filter((k) => KEYWORDS[k]);
-  return uniq.length ? `<div class="tipterms">${uniq.map((k) => `<div class="tipbox"><b>${esc(KEYWORDS[k][0])}</b>${esc(KEYWORDS[k][1])}</div>`).join('')}</div>` : '';
+
+/** A chain's company at a glance, for its staff chip: who reports to whom, who waits on the beach, who is busy. Public. */
+function staffTip(v: GameState, p: PlayerState): string {
+  const hidden = p.pendingStructure !== null && p.id !== viewer();
+  const name = (c: Card | undefined) => (c ? `<span class="orgname f-${familyOf(c.type)}" data-tip="emp:${c.type}">${esc(empName(c.type))}</span>` : '');
+  const card = (cid: string) => p.cards.find((c) => c.id === cid) ?? p.busy.find((c) => c.id === cid);
+  const under = (parent: string) => p.structure.filter((sl) => sl.parent === parent).map((sl) => card(sl.cardId)).filter(Boolean) as Card[];
+  const ceo = p.cards.find((c) => c.type === 'ceo');
+  const branch = (c: Card): string => {
+    const kids = isManager(c.type) ? under(c.id) : [];
+    return `<li>${name(c)}${kids.length ? `<ul>${kids.map((k) => `<li>${name(k)}</li>`).join('')}</ul>` : ''}</li>`;
+  };
+  const beach = p.beach.map(card).filter(Boolean) as Card[];
+  const org = hidden ? `<div class="tline dim">Choosing this turn's line-up in secret; it is shown once everyone has locked in.</div>`
+    : `<ul class="orgtree"><li>${name(ceo)}${under('ceo').length ? `<ul>${under('ceo').map(branch).join('')}</ul>` : ''}</li></ul>`;
+  return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} company</div><div class="tsub">${p.cards.length + p.busy.length} staff · click to open it in the tray</div>${org}
+${beach.length ? `<div class="tline"><span class="kw" data-kw="beach">On the beach</span>: ${beach.map(name).join(', ')}</div>` : ''}
+${p.busy.length ? `<div class="tline"><span class="kw" data-kw="busy">On campaigns</span>: ${p.busy.map(name).join(', ')}</div>` : ''}</div>`;
 }
 
-function showTip(t: HTMLElement, ev: MouseEvent) {
-  const el = t.closest('[data-tip],[data-kw]');
-  if (el === tipFor) return;
-  tipFor = el;
-  const box = tipEl();
-  if (!el) { box.style.display = 'none'; return; }
-  const key = el.getAttribute('data-tip') ?? `kw:${el.getAttribute('data-kw')}`;
-  const html = tipContent(key);
-  if (!html) { box.style.display = 'none'; return; }
-  box.innerHTML = html;
-  box.style.display = 'flex';
-  moveTip(ev);
-}
-function moveTip(ev: MouseEvent) {
-  const box = tipEl();
-  if (box.style.display !== 'flex') return;
-  const r = box.getBoundingClientRect();
-  let x = ev.clientX + 16, y = ev.clientY + 14;
-  if (x + r.width > innerWidth - 6) x = ev.clientX - r.width - 16;
-  if (y + r.height > innerHeight - 6) y = innerHeight - r.height - 6;
-  box.style.left = `${Math.max(4, x)}px`;
-  box.style.top = `${Math.max(4, y)}px`;
+/** What a hover tip shows for an element (tips.ts does the showing): a term, a prepared panel, or a map square. */
+function tipFor(el: Element): string | null {
+  const kw = el.getAttribute('data-kw');
+  if (kw) return KEYWORDS[kw] ? `<div class="tipbox term"><b>${esc(KEYWORDS[kw][0])}</b>${kwify(KEYWORDS[kw][1], kw)}</div>` : null;
+  const key = el.getAttribute('data-tip');
+  if (key) return tipContent(key);
+  const cell = el.getAttribute('data-cell');
+  if (cell && app.game && app.screen === 'game') {
+    const [r, c] = cell.split(',').map(Number);
+    const v = view();
+    if (!v.map.cells[r]?.[c]) return null;
+    const { title, rows, kind } = cellInfo(v, { r, c });
+    if (kind === 'road' || kind === 'empty' || kind === 'lot') return null;
+    if (rows.some((x) => x.includes('Empty lot'))) return null;
+    return `<div class="tipmain"><div class="ttitle">${esc(title)}</div>${rows.map((x) => `<div class="tline">${x}</div>`).join('')}</div>`;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- start
@@ -1402,6 +1445,8 @@ export function leaveToSetup() {
 render();
 startOnline();
 initPanels();
+installTips();
+setTipContent(tipFor);
 loadArt().then((ok) => {
   if (!ok) return;
   if (hasArt('screen-table')) document.body.style.setProperty('--table', `url("${artUrl('screen-table')}")`);

@@ -1,0 +1,296 @@
+// Hover help, the way the Mage Knight game does it (magic-wonder src/ui/tooltip.ts), in layers.
+//
+// Anything on the page can carry a tip: data-tip="kind:id" (a prepared panel), data-kw="key" (one game term), or a
+// map square (data-cell) with something on it. A tip shows only what was pointed at. The game's terms inside it are
+// highlighted; pointing at one (or clicking it) opens its definition in a tip of its own beside the first, and so on,
+// one layer per term followed.
+//
+// Tips stay up until a click lands somewhere else (or Esc). Once the pointer has rested on a tip it stays put whatever
+// the pointer passes over, so its words can be read and followed. Before that, pointing at something else shows that
+// instead, except while the pointer is heading for the tip, when it waits a moment in case it is only passing over.
+//
+// While the map is on screen, tips are shown in a corner of the map panel: the bottom right one, unless the thing
+// explained lies under it. A definition followed from a tip stacks on that tip. Without the map in view (the setup
+// screen, the staff cards board) a tip sits beside its thing. By touch: a tap shows a tip, a tap on a term in it opens
+// the next, a tap elsewhere puts them away.
+
+const ANCHOR = '[data-kw], [data-tip], [data-cell]';
+/** While the pointer heads for a tip, how long it must rest on something else before that is shown instead. */
+const DWELL_MS = 220;
+/** How long the pointer must rest on a tip for it to stay put. */
+const HOLD_MS = 250;
+
+let provider: (anchor: Element) => string | null = () => null;
+/** What to show for an element (the page decides; null for nothing). */
+export function setTipContent(fn: (anchor: Element) => string | null): void { provider = fn; }
+
+let last: { x: number; y: number; touch: boolean } | null = null;
+let lastTarget: Element | null = null;
+
+interface Layer { anchor: Element; box: HTMLElement; held: boolean; dist: number; holdTimer: ReturnType<typeof setTimeout> | null; docked: Corner | null }
+type Corner = 'br' | 'bl' | 'tr' | 'tl';
+type Box = { left: number; top: number; right: number; bottom: number };
+const stack: Layer[] = [];
+let pending: { level: number; anchor: Element; timer: ReturnType<typeof setTimeout> } | null = null;
+
+function contentFor(anchor: Element): string | null {
+  try { return provider(anchor); } catch { return null; }
+}
+
+function boxFor(level: number): HTMLElement {
+  const id = level === 0 ? 'tip' : `tip${level}`;
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = id;
+    document.body.appendChild(el);
+  }
+  el.className = 'tiplayer';
+  el.style.zIndex = String(60 + level);
+  return el;
+}
+
+function closeFrom(level: number): void {
+  while (stack.length > level) {
+    const l = stack.pop()!;
+    if (l.holdTimer) clearTimeout(l.holdTimer);
+    l.anchor.classList.remove('tip-src');
+    l.box.style.display = 'none';
+    l.box.classList.remove('held');
+  }
+  if (pending && pending.level >= level) cancelPending();
+}
+
+function cancelPending(): void {
+  if (pending) clearTimeout(pending.timer);
+  pending = null;
+}
+
+function open(level: number, anchor: Element, x: number, y: number): void {
+  const html = contentFor(anchor);
+  closeFrom(level);
+  if (!html) return;
+  const box = boxFor(level);
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+  box.classList.remove('held');
+  box.style.display = 'flex';
+  const layer: Layer = { anchor, box, held: false, dist: Infinity, holdTimer: null, docked: null };
+  stack.push(layer);
+  if (level > 0 || anchor.hasAttribute('data-kw')) anchor.classList.add('tip-src');
+  layer.docked = dock(level);
+  if (!layer.docked) place(box, level, anchor, x, y);
+  layer.dist = distance(box, x, y);
+}
+
+function distance(el: Element, x: number, y: number): number {
+  const r = el.getBoundingClientRect();
+  return Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+}
+
+const clamp = (v: number, size: number, max: number) => Math.max(6, Math.min(max - size - 6, v));
+const overlaps = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** The part of the map panel tips may stand in (clear of its zoom buttons and caption); null when there is no map to use. */
+function region(): Box | null {
+  if (document.querySelector('.staffboard')) return null;
+  const map = document.querySelector('.mapwrap');
+  const r = map?.getBoundingClientRect();
+  if (!r || r.width < 260 || r.height < 160) return null;
+  let top = r.top;
+  let bottom = r.bottom;
+  const ctl = map!.querySelector('.mapctl')?.getBoundingClientRect();
+  if (ctl && ctl.height) top = Math.max(top, ctl.bottom);
+  const cap = map!.querySelector('.caption')?.getBoundingClientRect();
+  if (cap && cap.height && cap.top > r.top + r.height / 2) bottom = Math.min(bottom, cap.top);
+  return { left: Math.max(0, r.left), top: Math.max(0, top), right: Math.min(innerWidth, r.right), bottom: Math.min(innerHeight, bottom) };
+}
+
+/** Put a tip in a corner of the map panel (see the top of this file). Tips already up never move. */
+function dock(level: number): Corner | null {
+  const { box, anchor } = stack[level];
+  const w = box.offsetWidth;
+  const h = box.offsetHeight;
+  const R = region();
+  if (!R || !w || !h) return null;
+  const pad = 8, gap = 8;
+  const put = (left: number, top: number, corner: Corner): Corner => { box.style.left = `${left}px`; box.style.top = `${top}px`; return corner; };
+  const prev = level > 0 ? stack[level - 1] : null;
+  if (!prev) {
+    if (w > R.right - R.left - 2 * pad) return null;
+    const avoid: Box[] = [anchor.getBoundingClientRect()];
+    const panel = document.querySelector('.inspect');
+    if (panel) avoid.push(panel.getBoundingClientRect());
+    const at = (corner: Corner): [number, number] => [
+      corner[1] === 'r' ? R.right - pad - w : R.left + pad,
+      corner[0] === 'b' ? Math.max(4, R.bottom - pad - h) : Math.min(R.top + pad, Math.max(4, innerHeight - 4 - h)),
+    ];
+    for (const corner of ['br', 'bl', 'tr', 'tl'] as Corner[]) {
+      const [left, top] = at(corner);
+      if (!avoid.some((a) => a.right > a.left && overlaps(a, { left, top, right: left + w, bottom: top + h }))) return put(left, top, corner);
+    }
+    return put(...at('br'), 'br');
+  }
+  const corner = prev.docked;
+  if (!corner) return null;
+  const p = prev.box.getBoundingClientRect();
+  const right = corner[1] === 'r';
+  const bottom = corner[0] === 'b';
+  const left = right ? p.right - w : p.left;
+  const top = bottom ? p.top - gap - h : p.bottom + gap;
+  if (left >= 4 && left + w <= innerWidth - 4 && (bottom ? top >= Math.max(4, R.top + pad) : top + h <= Math.min(innerHeight - 4, R.bottom - pad))) return put(left, top, corner);
+  // No room left in the column: a new one beside every tip that is up.
+  const boxes = stack.slice(0, level).map((l) => l.box.getBoundingClientRect());
+  const colLeft = right ? Math.min(...boxes.map((b) => b.left)) - gap - w : Math.max(...boxes.map((b) => b.right)) + gap;
+  const colTop = bottom ? Math.max(4, R.bottom - pad - h) : Math.min(R.top + pad, Math.max(4, innerHeight - 4 - h));
+  if (colLeft >= 4 && colLeft + w <= innerWidth - 4) return put(colLeft, colTop, corner);
+  return null;
+}
+
+/** Put a tip beside what it belongs to: the first beside the thing on the page, each later one beside the tip before. */
+function place(el: HTMLElement, level: number, anchor: Element, x: number, y: number): void {
+  const w = el.offsetWidth, h = el.offsetHeight, vw = innerWidth, vh = innerHeight;
+  const host = anchor.getBoundingClientRect();
+  const gap = 10;
+  let left = 0, top = 0;
+  if (level > 0) {
+    const parent = stack[level - 1].box.getBoundingClientRect();
+    if (parent.right + gap + w <= vw - 6) { left = parent.right + gap; top = clamp(host.top - 10, h, vh); }
+    else if (parent.left - gap - w >= 6) { left = parent.left - gap - w; top = clamp(host.top - 10, h, vh); }
+    else { left = clamp(host.left, w, vw); top = host.bottom + gap + h <= vh - 6 ? host.bottom + gap : clamp(host.top - gap - h, h, vh); }
+  } else {
+    const above = () => { left = clamp(host.left + host.width / 2 - w / 2, w, vw); top = host.top - gap - h >= 6 ? host.top - gap - h : clamp(host.bottom + gap, h, vh); };
+    if (anchor.closest('.choices, .topbar')) above();
+    else if (host.width > vw * 0.5 || host.height > vh * 0.5) { left = clamp(x + 18, w, vw); top = clamp(y + 18, h, vh); }
+    else if (host.right + gap + w <= vw - 6) { left = host.right + gap; top = clamp(host.top, h, vh); }
+    else if (host.left - gap - w >= 6) { left = host.left - gap - w; top = clamp(host.top, h, vh); }
+    else above();
+  }
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+}
+
+/** The tip-bearing element under the pointer, counting only those of the page or of the tip the pointer is on. */
+function anchorAt(target: Element | null): { k: number; anchor: Element | null } {
+  let k = -1;
+  for (let i = stack.length - 1; i >= 0; i--) if (target && stack[i].box.contains(target)) { k = i; break; }
+  const within = k >= 0 ? stack[k].box : null;
+  let anchor = target?.closest(ANCHOR) ?? null;
+  if (anchor && (within ? !within.contains(anchor) : anchor.closest('.tiplayer'))) anchor = null;
+  if (anchor && !contentFor(anchor)) anchor = null;
+  return { k, anchor };
+}
+
+function hold(l: Layer): void {
+  if (l.holdTimer) clearTimeout(l.holdTimer);
+  l.holdTimer = null;
+  l.held = true;
+  l.box.classList.add('held');
+}
+
+const inside = (el: Element, x: number, y: number): boolean => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+};
+
+/** The pointer has moved: show what it points at, without ever taking away a tip it has rested on. */
+function update(target: Element | null, x: number, y: number): void {
+  const { k, anchor } = anchorAt(target);
+  for (let i = 0; i <= k; i++) if (!stack[i].held) hold(stack[i]);
+  for (let i = stack.length - 1; i > k; i--) {
+    const l = stack[i];
+    if (l.held) continue;
+    if (inside(l.box, x, y)) {
+      l.holdTimer ??= setTimeout(() => {
+        l.holdTimer = null;
+        if (!last || !inside(l.box, last.x, last.y) || !stack.includes(l)) return;
+        hold(l);
+        update(pointAt(last.x, last.y), last.x, last.y);
+      }, HOLD_MS);
+      cancelPending();
+      l.dist = 0;
+      return;
+    }
+    if (l.holdTimer) { clearTimeout(l.holdTimer); l.holdTimer = null; }
+  }
+  const next = stack[k + 1];
+  if (!anchor || (next && anchor === next.anchor)) {
+    if (next) next.dist = distance(next.box, x, y);
+    if (pending && (!anchor || pending.anchor !== anchor)) cancelPending();
+    // nothing under the pointer and the tip was never rested on: a tip for nothing goes away (map squares come and go fast)
+    if (!anchor && next && !next.held && k < 0 && !pending) {
+      const d = distance(next.box, x, y);
+      if (d >= next.dist + 2 || d > 240) closeFrom(k + 1); else next.dist = d;
+    }
+    return;
+  }
+  if (!next) return open(k + 1, anchor, x, y);
+  if (next.held) return;
+  const d = distance(next.box, x, y);
+  const heading = d < next.dist;
+  next.dist = d;
+  if (!heading) { cancelPending(); return open(k + 1, anchor, x, y); }
+  if (pending?.anchor === anchor) return;
+  cancelPending();
+  pending = {
+    level: k + 1, anchor,
+    timer: setTimeout(() => {
+      pending = null;
+      const p = last;
+      const here = p ? anchorAt(pointAt(p.x, p.y)) : null;
+      if (here && here.anchor === anchor && stack[k + 1] && !stack[k + 1].held) open(k + 1, anchor, p!.x, p!.y);
+    }, DWELL_MS),
+  };
+}
+
+/** A click or tap: on a term in a tip, open it; anywhere outside the tips, put them away (and, by touch, show what was tapped). */
+function press(target: Element | null, x: number, y: number, touch: boolean): void {
+  const { k, anchor } = anchorAt(target);
+  if (k >= 0) {
+    if (anchor && stack[k + 1]?.anchor !== anchor) open(k + 1, anchor, x, y);
+    else if (!anchor) closeFrom(k + 1);
+    return;
+  }
+  if (anchor && stack[0]?.anchor === anchor && !touch) return;
+  hideTips();
+  if (touch && anchor) open(0, anchor, x, y);
+}
+
+const pointAt = (x: number, y: number): Element | null => (typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : lastTarget);
+
+/** Put every tip away. */
+export function hideTips(): void {
+  cancelPending();
+  closeFrom(0);
+}
+
+/** After the page is redrawn: a tip whose thing was redrawn away gives way to whatever now lies under the pointer. */
+export function refreshTips(): void {
+  if (!last || last.touch) return;
+  if (stack[0] && !stack[0].held && !stack[0].anchor.isConnected) closeFrom(0);
+  // a held tip keeps standing, but stops lighting a word that no longer exists
+  update(pointAt(last.x, last.y), last.x, last.y);
+}
+
+let installed = false;
+export function installTips(): void {
+  if (installed) return;
+  installed = true;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    last = { x: e.clientX, y: e.clientY, touch: false };
+    lastTarget = e.target as Element;
+    update(e.target as Element, e.clientX, e.clientY);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const touch = e.pointerType === 'touch';
+    last = { x: e.clientX, y: e.clientY, touch };
+    const target = e.target as Element;
+    // A finger gets tips for things, not for the buttons it is about to press, nor for a map square (a tap there opens
+    // the panel that lists what is on it).
+    const pressed = touch && !target.closest('.tiplayer') && (!!target.closest('button') || !!target.closest('[data-cell]'));
+    press(pressed ? null : target, e.clientX, e.clientY, touch);
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTips(); });
+  // a page resize or scroll leaves docked tips in the wrong place
+  addEventListener('resize', () => hideTips());
+}

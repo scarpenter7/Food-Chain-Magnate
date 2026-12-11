@@ -83,6 +83,10 @@ export const KEYWORDS: Record<string, [string, string]> = {
   milestone: ['Milestone', 'A one-off reward for being first to do something. Everyone who does it in the same turn gets it; after that it is gone.'],
   eternal: ['Eternal', 'A campaign that never runs out.'],
   reserve: ['Bank reserve', 'Each chain secretly picks $100, $200 or $300. When the bank runs out, the cards are revealed: the money refills the bank and the most popular card sets CEO slots.'],
+  cash: ['Cash', 'Your money. It comes from the bank at dinnertime and goes back at payday. The richest chain when the bank breaks for the second time wins.'],
+  bank: ['The bank', 'Pays for every sale. When it runs out the first time, the reserve cards everyone chose are revealed and refill it; the second time, the game ends after that dinner.'],
+  stock: ['Stock', 'Food and drinks your chain has made or fetched and not yet sold. Whatever is left is thrown away at cleanup, unless you have a freezer.'],
+  comingsoon: ['Coming soon', 'A restaurant just opened by a local manager. It starts trading next turn: houses do not buy from it and distances are not measured from it until then.'],
   score: ['Price + distance', 'A house buys from the chain with the lowest unit price plus distance. Ties go to more waitresses, then turn order.'],
 };
 
@@ -156,4 +160,31 @@ export function logLine(e: GameEvent, who: (id: string) => string, state: GameSt
   }
 }
 
+/** What happens in each phase of a turn, for the phase tips. */
+export const PHASE_HELP: Record<string, string> = {
+  restructuring: 'Everyone chooses, in secret, who works this turn and who reports to whom. The rest wait on the <span class="kw" data-kw="beach">beach</span>.',
+  order_of_business: 'The chain with the most open <span class="kw" data-kw="slots">slots</span> picks its place in the turn order first.',
+  working: 'In turn order, each chain uses its staff, step by step: hire, train, start campaigns, make food and fetch drinks, build houses and gardens, open restaurants.',
+  dinnertime: 'Each house with <span class="kw" data-kw="demand">demand</span> buys from the chain with the lowest <span class="kw" data-kw="score">price plus distance</span> that has everything it wants. The bank pays.',
+  payday: 'Every chain pays a <span class="kw" data-kw="salary">salary</span> for each paid employee, or fires people it cannot pay.',
+  marketing: 'Every campaign places demand on the houses it reaches; then its time runs down.',
+  cleanup: 'Unsold <span class="kw" data-kw="stock">stock</span> is thrown away (except what a freezer keeps) and everyone takes their staff back.',
+};
 
+/** A term's definition with the other game terms in it highlighted, so they can be followed (one layer each). */
+export function kwify(text: string, self = ''): string {
+  // pieces: plain text (even) and terms already highlighted (odd), so a term is never found inside another
+  let parts = [esc(text)];
+  for (const [key, [name]] of Object.entries(KEYWORDS)) {
+    if (key === self) continue;
+    const word = name.replace(/^The /, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`\\b(${word})\\b`, 'i');
+    for (let i = 0; i < parts.length; i += 2) {
+      const m = re.exec(parts[i]);
+      if (!m) continue;
+      parts = [...parts.slice(0, i), parts[i].slice(0, m.index), `<span class="kw" data-kw="${key}">${m[1]}</span>`, parts[i].slice(m.index + m[1].length), ...parts.slice(i + 1)];
+      break;
+    }
+  }
+  return parts.join('');
+}

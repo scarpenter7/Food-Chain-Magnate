@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, createGame, EXPANSION_MODULES, getLegalActions, getPendingDecisions, getPlayerView, structureError } from '../src/index.js';
+import { applyAction, canUndo, createGame, EXPANSION_MODULES, newUndoLog, recordMove, undoMove, getLegalActions, getPendingDecisions, getPlayerView, structureError } from '../src/index.js';
 import type { Action, GameState } from '../src/index.js';
 import { EMPLOYEES } from '../src/data/employees.js';
 import { totalGoods } from '../src/state.js';
@@ -92,6 +92,36 @@ describe('random full games', () => {
       const { state } = play(900 + players, players, 'standard', 40, modules);
       expect(state.turn).toBeGreaterThan(1);
     }
+  }, 120_000);
+
+  it('undo always restores the exact state before the move, in random games', () => {
+    let state = createGame({ players: ['a', 'b', 'c'].map((id) => ({ id, name: id })), seed: 77 });
+    let log = newUndoLog(state);
+    const history: { state: GameState; player: string }[] = [];
+    const rand = agentRng(77);
+    let undos = 0;
+    for (let step = 0; step < 1500 && state.phase !== 'game_over' && state.turn <= 12; step++) {
+      const d = getPendingDecisions(state)[Math.floor(rand() * getPendingDecisions(state).length)];
+      if (history.length && rand() < 0.15) {
+        const last = history[history.length - 1];
+        if (canUndo(log, last.player)) {
+          const r = undoMove(log, last.player)!;
+          expect(JSON.stringify(r.state)).toBe(JSON.stringify(last.state));
+          state = r.state;
+          log = r.log;
+          history.pop();
+          undos++;
+          continue;
+        }
+      }
+      const a = pickAction(state, getLegalActions(state, d.player), rand);
+      const r = applyAction(state, a);
+      log = recordMove(log, state, a, r);
+      history.push({ state, player: a.player });
+      if (log.moves.length === 0) history.length = 0;
+      state = r.state;
+    }
+    expect(undos).toBeGreaterThan(5);
   }, 120_000);
 
   it('replays identically from the same seed and actions', () => {

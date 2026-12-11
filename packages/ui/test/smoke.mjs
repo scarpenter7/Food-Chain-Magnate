@@ -34,13 +34,13 @@ for (let g = 0; g < games; g++) {
     const info = await page.evaluate(() => {
       const { app, decision } = window.__fcm;
       const d = decision();
-      return { phase: app.game?.phase, turn: app.game?.turn, kind: d?.kind, step: d?.step, player: d?.player, msg: app.msg, hist: app.history.length, choice: !!app.choice, bot: window.__fcm.isBot(d?.player), log: app.game?.log.length };
+      return { phase: app.game?.phase, turn: app.game?.turn, kind: d?.kind, step: d?.step, player: d?.player, msg: app.msg, hist: app.undo?.moves.length ?? 0, choice: !!app.choice, bot: window.__fcm.isBot(d?.player), log: app.game?.log.length };
     });
     if (info.phase === 'game_over') break;
     if (info.msg) { refusals++; log.push(`refused: ${info.msg}`); await page.evaluate(() => { window.__fcm.app.msg = ''; }); }
     // a computer player is thinking: wait for it (its moves change the log)
     if (info.bot) { await page.waitForTimeout(60); const key = `bot|${info.log}`; stuck = key === lastKey ? stuck + 1 : 0; lastKey = key; if (stuck > 200) { errors.push(`computer player stuck at turn ${info.turn} ${info.phase}`); break; } continue; }
-    const key = `${info.turn}|${info.phase}|${info.kind}|${info.player}|${info.hist}`;
+    const key = `${info.turn}|${info.phase}|${info.kind}|${info.player}|${info.log}`;
     stuck = key === lastKey ? stuck + 1 : 0;
     lastKey = key;
     if (stuck > 60) { errors.push(`stuck at ${key} step ${info.step}`); break; }

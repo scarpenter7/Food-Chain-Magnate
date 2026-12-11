@@ -5,7 +5,9 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, salaryDue, unitPrice, atWork,
   rankChainsForHouse, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove,
 } from '../../engine/src/index.js';
+import type { UndoLog } from '../../engine/src/index.js';
 import type { Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
 import { paydayError, canFreeze } from '../../engine/src/phases.js';
 import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/components.js';
@@ -33,7 +35,8 @@ export interface Settings { cover: boolean; anim: boolean; bigText: boolean }
 
 export const app = {
   game: null as GameState | null,
-  history: [] as GameState[],
+  /** Moves that can still be taken back (the engine decides: only moves that revealed nothing new). */
+  undo: null as UndoLog | null,
   colours: {} as Record<string, string>,
   settings: { cover: true, anim: true, bigText: false } as Settings,
   /** The player who has passed the hand-off cover and is looking at the screen. */
@@ -76,10 +79,10 @@ const SAVE = 'fcm-save-v1';
 function save() {
   if (!app.game || tutorial.on) return;
   try {
-    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, history: app.history.slice(-40), colours: app.colours, settings: app.settings, seenLog: app.seenLog, bots: app.bots }));
+    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, undo: app.undo, colours: app.colours, settings: app.settings, seenLog: app.seenLog, bots: app.bots }));
   } catch { /* storage full or blocked: play on */ }
 }
-function loadSave(): { game: GameState; history: GameState[]; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number>; bots?: Record<string, BotSeat> } | null {
+function loadSave(): { game: GameState; undo?: UndoLog | null; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number>; bots?: Record<string, BotSeat> } | null {
   try {
     const raw = localStorage.getItem(SAVE);
     return raw ? JSON.parse(raw) : null;
@@ -144,8 +147,7 @@ export function act(a: Action) {
     render();
     return;
   }
-  app.history.push(before);
-  if (app.history.length > 60) app.history.shift();
+  app.undo = recordMove(app.undo ?? newUndoLog(before), before, a, r);
   app.game = r.state;
   if (!isBot(a.player)) app.seenLog[a.player] = r.state.log.length;
   // keep a half-built choice (e.g. a structure draft) when it was a computer player who moved
@@ -157,17 +159,29 @@ export function act(a: Action) {
   tutorialHook('action', a);
 }
 
+const botIds = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => isBot(id));
+
+/** The person whose last move the Undo button would take back (computer players' later moves go with it). */
+function undoer(): string | null {
+  const moves = app.undo?.moves ?? [];
+  for (let i = moves.length - 1; i >= 0; i--) if (!isBot(moves[i].player)) return moves[i].player;
+  return null;
+}
+
 function canUndo(): boolean {
-  const prev = app.history[app.history.length - 1];
-  if (!prev || !app.game) return false;
-  const pd = getPendingDecisions(prev)[0];
-  const cur = decision();
-  return !!pd && !!cur && pd.player === cur.player && prev.phase === G().phase && prev.turn === G().turn && !pd.simultaneous;
+  const who = undoer();
+  if (!who || !app.game || !app.undo) return false;
+  // Pass-and-play: only the person still at the screen may take their move back (not after the next player looked).
+  if (!tutorial.on && humans().length > 1 && app.seenBy !== who) return false;
+  return engineCanUndo(app.undo, who, { rollBack: botIds() });
 }
 
 function undo() {
   if (!canUndo()) return;
-  app.game = app.history.pop()!;
+  const r = undoMove(app.undo!, undoer()!, { rollBack: botIds() });
+  if (!r) return;
+  app.game = r.state;
+  app.undo = r.log;
   resetTransient();
   fxClear();
   save();
@@ -369,7 +383,7 @@ function topbar(v: GameState): string {
 <span class="chip">${esc(phaseName(v.phase))}</span>
 <span class="chip" data-tip="kw:reserve">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
-<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn">↶ Undo</button>
+<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move (only moves that revealed nothing new can be taken back)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
@@ -977,7 +991,7 @@ function startGame() {
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
   app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { difficulty: s.bot.difficulty }]] : [])));
   app.botsPaused = false;
-  app.history = [];
+  app.undo = newUndoLog(app.game!);
   app.seenBy = null;
   app.seenLog = {};
   app.focus = null;
@@ -994,7 +1008,7 @@ export function startCustomGame(g: GameState, colours: Record<string, string>) {
   app.bots = {};
   app.botsPaused = false;
   app.colours = colours;
-  app.history = [];
+  app.undo = newUndoLog(g);
   app.seenBy = null;
   app.seenLog = {};
   app.focus = null;
@@ -1060,7 +1074,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'continue': {
       const s = loadSave();
       if (!s) return;
-      app.game = s.game; app.history = s.history ?? []; app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
+      app.game = s.game; app.undo = s.undo ?? newUndoLog(s.game); app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
       app.bots = s.bots ?? {}; app.botsPaused = false;
       resetTransient();
       return render();

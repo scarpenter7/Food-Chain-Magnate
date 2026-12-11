@@ -46,3 +46,7 @@ export {
 export { marketingTile, SALARY, FREEZER_CAPACITY, BASE_UNIT_PRICE, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT } from './data/components.js';
 export { isManager, trainsInto } from './data/employees.js';
 export { trainingActions, greedyFreezer } from './legal.js';
+
+// Undo of moves that reveal no new information.
+export { newUndoLog, recordMove, canUndo, undoMove, revealsInformation, isSecretAction } from './undo.js';
+export type { UndoLog, UndoMove, UndoOptions, UndoResult } from './undo.js';

@@ -67,6 +67,16 @@ Every item marked **UNVERIFIED** lives in one data table, so a correction is a o
 - Overflowing structure: allowed (it is a legal if foolish play); everyone but the CEO goes to the beach.
 - Marketing campaigns keep their own cells; a campaign whose marketeer was fired keeps running.
 
+## Undo
+
+A move can be taken back by the player who made it while it revealed no new information. Barriers:
+the restructuring reveal, the reserve cards turning up (first bank break), *First to have $20*
+(its owner may look at the reserves), game over, and any later visible move by another player.
+Dinnertime, payday and marketing are fully determined by public information, so a move that only
+triggers them (e.g. the last player ending their working turn) can be taken back until someone acts
+on the result, unless it breaks the bank. Other players' secret choices made after yours do not block
+taking yours back. Implemented in `src/undo.ts`.
+
 ## Expansion: The Ketchup Mechanism & Other Ideas
 
 Choose content with `content: { expansion: true, modules: [...] }` or `presetContent(id)`.

@@ -37,6 +37,31 @@ AI players also use the exported board helpers (`roadDistances`, `costInto`, `ho
 `campaignCells`, `checkRoute`, `milestoneBonus`, `paydayError`…) so they measure things exactly as
 the rules do.
 
+## Undo
+
+Players may take back their own moves as long as no new information came out since. The engine
+decides; a UI or server only keeps the log:
+
+```ts
+let log = newUndoLog(state);
+const r = applyAction(state, action);
+log = recordMove(log, state, action, r);     // a move that reveals information starts a fresh log
+state = r.state;
+
+if (canUndo(log, 'sam', { rollBack: botIds })) {
+  ({ state, log } = undoMove(log, 'sam', { rollBack: botIds })!);
+}
+```
+
+Cannot be taken back: the restructuring reveal, the bank's first break (reserve cards turned up),
+gaining *First to have $20* (a look at the reserves), the end of the game, and any move after which
+another player made a visible move (they acted on it). `rollBack` names computer players whose later
+moves are taken back too, since they simply decide again. Secret choices (structures, reserve cards)
+can be changed until the last player locks in, even if others chose after you.
+
+The log holds a full state with every secret in it: keep it where the full state lives (host/server),
+never in one player's view.
+
 ## Turn flow
 
 Setup: starting restaurants (last to first, may pass once) → reserve cards (standard only).

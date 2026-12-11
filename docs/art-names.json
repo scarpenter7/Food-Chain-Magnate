@@ -1,0 +1,1012 @@
+{
+ "employee-ceo": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-management-trainee": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-junior-vice-president": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-vice-president": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-senior-vice-president": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-executive-vice-president": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-kitchen-trainee": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-burger-cook": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-burger-chef": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-pizza-cook": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-pizza-chef": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-errand-boy": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-cart-operator": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-truck-driver": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-zeppelin-pilot": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-marketing-trainee": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-campaign-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-brand-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-brand-director": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-recruiting-girl": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-recruiting-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-hr-director": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-trainer": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-coach": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-guru": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-pricing-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-discount-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-luxuries-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-cfo": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-new-business-developer": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-local-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-regional-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-waitress": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-fry-chef": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-kimchi-master": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-sushi-cook": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-sushi-chef": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-noodle-cook": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-noodle-chef": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-barista-trainee": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-barista": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-lead-barista": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-night-shift-manager": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-mass-marketeer": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-rural-marketeer": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-gourmet-food-critic": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-lobbyist": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-d-movie-star": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-c-movie-star": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "employee-b-movie-star": {
+  "group": "employee",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-billboard": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-train": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-hire-3": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-burger-marketed": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-pizza-marketed": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-drink-marketed": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-errand-boy": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-have-20": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-have-100": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-burger-produced": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-pizza-produced": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-waitress": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-throw-away": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-lower-prices": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-cart-operator": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-airplane": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-radio": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-to-pay-20-salaries": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-marketeer-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-marketing-trainee-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-campaign-manager-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-brand-manager-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-brand-director-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-burger-sold": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-pizza-sold": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-new-restaurant": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-waitress-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-cart-operator-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-lemonade-sold": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-beer-sold": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-soda-sold": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-recruiting-girl-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-trainer-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-discount-manager-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-house-built": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-ketchup": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-coffee-sold": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-rural-marketeer-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "milestone-first-lobbyist-used": {
+  "group": "milestone",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-1": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-2": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-3": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-4": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-5": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-6": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-garden-1": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-garden-2": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-apartment-1": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "house-apartment-2": {
+  "group": "house",
+  "tool": "mj",
+  "made": ""
+ },
+ "drinks-soda": {
+  "group": "drinks",
+  "tool": "mj",
+  "made": ""
+ },
+ "drinks-lemonade": {
+  "group": "drinks",
+  "tool": "mj",
+  "made": ""
+ },
+ "drinks-beer": {
+  "group": "drinks",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-red": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-yellow": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-blue": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-green": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-purple": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-orange": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-coming-soon": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "restaurant-coffee-shop": {
+  "group": "restaurant",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-billboard": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-mailbox": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-airplane": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-radio": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-giant-billboard": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-gourmet-guide": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-freeway": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "marketing-roadworks": {
+  "group": "marketing",
+  "tool": "mj",
+  "made": ""
+ },
+ "back-employee": {
+  "group": "back",
+  "tool": "mj",
+  "made": ""
+ },
+ "back-milestone": {
+  "group": "back",
+  "tool": "mj",
+  "made": ""
+ },
+ "back-bank-reserve": {
+  "group": "back",
+  "tool": "mj",
+  "made": ""
+ },
+ "bank-reserve-100": {
+  "group": "bank",
+  "tool": "mj",
+  "made": ""
+ },
+ "bank-reserve-200": {
+  "group": "bank",
+  "tool": "mj",
+  "made": ""
+ },
+ "bank-reserve-300": {
+  "group": "bank",
+  "tool": "mj",
+  "made": ""
+ },
+ "bank-reserve-prices": {
+  "group": "bank",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-restructuring": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-order-of-business": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-working-9-to-5": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-dinnertime": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-payday": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-marketing-campaigns": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-cleanup": {
+  "group": "phase",
+  "tool": "mj",
+  "made": ""
+ },
+ "screen-title": {
+  "group": "screen",
+  "tool": "mj",
+  "made": ""
+ },
+ "screen-table": {
+  "group": "screen",
+  "tool": "mj",
+  "made": ""
+ },
+ "screen-bank-break": {
+  "group": "screen",
+  "tool": "mj",
+  "made": ""
+ },
+ "screen-victory": {
+  "group": "screen",
+  "tool": "mj",
+  "made": ""
+ },
+ "icon-demand": {
+  "group": "icon",
+  "tool": "mj",
+  "made": ""
+ },
+ "family-growth": {
+  "group": "family",
+  "tool": "mj",
+  "made": ""
+ },
+ "icon-house": {
+  "group": "icon",
+  "tool": "mj",
+  "made": ""
+ },
+ "phase-icon-order-of-business": {
+  "group": "phase-icon",
+  "tool": "mj",
+  "made": ""
+ },
+ "marker-remove-after-turn-2": {
+  "group": "marker",
+  "tool": "mj",
+  "made": ""
+ },
+ "marker-banknote": {
+  "group": "marker",
+  "tool": "mj",
+  "made": ""
+ },
+ "ground-asphalt": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-asphalt_00003_.png, greyed (SDXL painted it too blue)"
+ },
+ "ground-pavement": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-pavement_00001_.png"
+ },
+ "ground-lawn-1": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-lawn-1_00001_.png"
+ },
+ "ground-lawn-2": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-lawn-2_00002_.png"
+ },
+ "ground-lot": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-lot_00003_.png"
+ },
+ "ground-park": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-park_00003_.png"
+ },
+ "ground-rural": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-rural_00003_.png"
+ },
+ "food-burger": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-burger_00003_.png"
+ },
+ "food-pizza": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-pizza_00004_.png"
+ },
+ "food-soda": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-soda_00003_.png"
+ },
+ "food-lemonade": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-lemonade_00003_.png"
+ },
+ "food-beer": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-beer_00004_.png"
+ },
+ "food-kimchi": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-kimchi_00003_.png"
+ },
+ "food-sushi": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-sushi_00003_.png"
+ },
+ "food-noodles": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-noodles_00004_.png"
+ },
+ "food-coffee": {
+  "group": "food",
+  "tool": "comfy",
+  "made": "ComfyUI: food-coffee_00003_.png"
+ },
+ "family-management": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-management_00002_.png"
+ },
+ "family-kitchen": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-kitchen_00001_.png"
+ },
+ "family-drinks": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-drinks_00002_.png"
+ },
+ "family-marketing": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-marketing_00002_.png"
+ },
+ "family-recruiting": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-recruiting_00002_.png"
+ },
+ "family-training": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-training_00001_.png"
+ },
+ "family-pricing": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-pricing_00004_.png"
+ },
+ "family-service": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-service_00004_.png"
+ },
+ "family-ceo": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-ceo_00002_.png"
+ },
+ "family-coffee": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-coffee_00002_.png"
+ },
+ "family-lobbying": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-lobbying_00002_.png"
+ },
+ "family-star": {
+  "group": "family",
+  "tool": "comfy",
+  "made": "ComfyUI: family-star_00001_.png"
+ },
+ "icon-cash": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-cash_00001_.png"
+ },
+ "icon-salary": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-salary_00002_.png"
+ },
+ "icon-hire": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-hire_00002_.png"
+ },
+ "icon-train": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-train_00002_.png"
+ },
+ "icon-range-road": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-range-road_00003_.png"
+ },
+ "icon-range-air": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-range-air_00001_.png"
+ },
+ "icon-garden": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-garden_00002_.png"
+ },
+ "icon-turn-order": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-turn-order_00001_.png"
+ },
+ "icon-busy": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-busy_00002_.png"
+ },
+ "icon-freezer": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-freezer_00001_.png"
+ },
+ "icon-bank": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-bank_00002_.png"
+ },
+ "icon-milestone": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-milestone_00002_.png"
+ },
+ "icon-ceo-slots": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-ceo-slots_00003_.png"
+ },
+ "icon-unit-price": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-unit-price_00003_.png"
+ },
+ "icon-distance": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-distance_00003_.png"
+ },
+ "icon-entrance": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-entrance_00002_.png"
+ },
+ "icon-eternal": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-eternal_00002_.png"
+ },
+ "icon-drive-in": {
+  "group": "icon",
+  "tool": "comfy",
+  "made": "ComfyUI: icon-drive-in_00001_.png"
+ },
+ "phase-icon-restructuring": {
+  "group": "phase-icon",
+  "tool": "comfy",
+  "made": "ComfyUI: phase-icon-restructuring_00004_.png"
+ },
+ "phase-icon-working-9-to-5": {
+  "group": "phase-icon",
+  "tool": "comfy",
+  "made": "ComfyUI: phase-icon-working-9-to-5_00001_.png"
+ },
+ "phase-icon-dinnertime": {
+  "group": "phase-icon",
+  "tool": "comfy",
+  "made": "ComfyUI: phase-icon-dinnertime_00002_.png"
+ },
+ "phase-icon-payday": {
+  "group": "phase-icon",
+  "tool": "comfy",
+  "made": "ComfyUI: phase-icon-payday_00001_.png"
+ },
+ "phase-icon-marketing-campaigns": {
+  "group": "phase-icon",
+  "tool": "comfy",
+  "made": "ComfyUI: phase-icon-marketing-campaigns_00004_.png"
+ },
+ "phase-icon-cleanup": {
+  "group": "phase-icon",
+  "tool": "comfy",
+  "made": "ComfyUI: phase-icon-cleanup_00001_.png"
+ },
+ "marker-milestone-depletion": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-milestone-depletion_00004_.png"
+ },
+ "marker-busy-chip": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-busy-chip_00002_.png"
+ },
+ "marker-chain-red": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-chain-red_00001_.png"
+ },
+ "marker-chain-yellow": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-chain-yellow_00001_.png"
+ },
+ "marker-chain-blue": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-chain-blue_00002_.png"
+ },
+ "marker-chain-green": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-chain-green_00002_.png"
+ },
+ "marker-chain-purple": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-chain-purple_00002_.png"
+ },
+ "marker-chain-orange": {
+  "group": "marker",
+  "tool": "comfy",
+  "made": "ComfyUI: marker-chain-orange_00001_.png"
+ }
+}

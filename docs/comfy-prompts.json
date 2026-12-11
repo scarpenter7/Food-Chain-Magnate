@@ -1,0 +1,269 @@
+{
+ "settings": {
+  "checkpoint": "sd_xl_base_1.0.safetensors",
+  "width": 1024,
+  "height": 1024,
+  "steps": 30,
+  "cfg": 6.5,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "seeds": 4
+ },
+ "negative": "text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background, landscape, scenery, sky, street, room interior",
+ "items": [
+  {
+   "file": "ground-asphalt",
+   "prompt": "dark blue-grey asphalt surface with faint soft lighter patches, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-pavement",
+   "prompt": "pale cream concrete paving slabs in a neat square grid with thin joints, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-lawn-1",
+   "prompt": "soft green suburban lawn with gentle darker and lighter patches, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-lawn-2",
+   "prompt": "soft green suburban lawn dotted with tiny round shrubs and small flower specks, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-lot",
+   "prompt": "bare sandy earth with sparse soft tufts of grass, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-park",
+   "prompt": "city park of lawns with clusters of round tree crowns and curving gravel paths, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-rural",
+   "prompt": "patchwork of farm fields, golden wheat, green crop rows and pasture, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "food-burger",
+   "prompt": "a single cheeseburger seen from the side, bun, patty, cheese and lettuce, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-pizza",
+   "prompt": "a single whole round pepperoni pizza seen from above, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-soda",
+   "prompt": "a single curvy glass cola bottle, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-lemonade",
+   "prompt": "a single glass of lemonade with a lemon slice, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-beer",
+   "prompt": "a single glass beer mug with a foamy head, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-kimchi",
+   "prompt": "a single small bowl heaped with red spicy fermented cabbage leaves, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-sushi",
+   "prompt": "a single pair of sushi pieces, small white rice blocks each topped with a slice of orange salmon, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-noodles",
+   "prompt": "a single bowl of noodles with chopsticks, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "food-coffee",
+   "prompt": "a single plain white coffee mug with steam rising, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-management",
+   "prompt": "a single necktie, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-kitchen",
+   "prompt": "a single chef hat, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-drinks",
+   "prompt": "a single crate of bottles, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-marketing",
+   "prompt": "a single megaphone, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-recruiting",
+   "prompt": "a single handshake, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-training",
+   "prompt": "a single graduation cap, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-pricing",
+   "prompt": "a single blank paper price tag with a string loop, shaped like a luggage tag, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-service",
+   "prompt": "a single empty round silver serving tray balanced on one raised hand, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-ceo",
+   "prompt": "a single top hat, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-coffee",
+   "prompt": "a single espresso cup, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-lobbying",
+   "prompt": "a single fedora hat, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "family-star",
+   "prompt": "a single movie camera, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-cash",
+   "prompt": "a single stack of green banknotes, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-salary",
+   "prompt": "a single pay envelope, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-hire",
+   "prompt": "a single open door, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-train",
+   "prompt": "a single stack of books with an arrow up, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-range-road",
+   "prompt": "a single wooden signpost with two blank arrow signs, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-range-air",
+   "prompt": "a single small airship, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-garden",
+   "prompt": "a single potted flower, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-turn-order",
+   "prompt": "a single ladder, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-busy",
+   "prompt": "a single hourglass, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-freezer",
+   "prompt": "a single chest freezer, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-bank",
+   "prompt": "a single bank building with columns, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-milestone",
+   "prompt": "a single trophy, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-ceo-slots",
+   "prompt": "a single three plain wooden chairs in a row seen from the side, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-unit-price",
+   "prompt": "a single blank paper price tag with a string loop, shaped like a luggage tag, tilted, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-distance",
+   "prompt": "a single dotted path line winding to a red map pin, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-entrance",
+   "prompt": "a single door with an arrow, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-eternal",
+   "prompt": "a single infinity ribbon, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "icon-drive-in",
+   "prompt": "a single convertible car, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "phase-icon-restructuring",
+   "prompt": "a single pyramid of six blank cards, one on top, two below, three at the bottom, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "phase-icon-working-9-to-5",
+   "prompt": "a single punch clock, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "phase-icon-dinnertime",
+   "prompt": "a single knife and fork, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "phase-icon-payday",
+   "prompt": "a single pay envelope with coins, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "phase-icon-marketing-campaigns",
+   "prompt": "a single roadside billboard on two wooden posts with a blank face, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "phase-icon-cleanup",
+   "prompt": "a single broom, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-milestone-depletion",
+   "prompt": "a single big red X mark painted with two brush strokes, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-busy-chip",
+   "prompt": "a single round poker chip, plain face, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-chain-red",
+   "prompt": "a single round red diner emblem with a star, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-chain-yellow",
+   "prompt": "a single round yellow emblem with a burger, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-chain-blue",
+   "prompt": "a single round blue emblem with a rocket, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-chain-green",
+   "prompt": "a single round green emblem with a slice of pizza, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-chain-purple",
+   "prompt": "a single round purple emblem with a crescent moon, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  },
+  {
+   "file": "marker-chain-orange",
+   "prompt": "a single round orange emblem with a palm tree, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
+  }
+ ]
+}

@@ -37,7 +37,6 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 | Part 2 | Milestones | Card art | 18 | none | 4:3 | `milestone-NAME` | Midjourney |
 | Part 2 | Ketchup: new milestones | Card art | 17 | none | 4:3 | `milestone-NAME` | Midjourney |
 | Part 2 | Ketchup: module milestones | Card art | 4 | none | 4:3 | `milestone-NAME` | Midjourney |
-| Part 3 | Ground materials | Map terrain | 7 | none | 1:1 | `ground-NAME` | Midjourney |
 | Part 3 | Houses and gardens | Map piece | 10 | none | 1:1 | `house-NAME` | Midjourney |
 | Part 3 | Drink sources | Map piece | 3 | none | 1:1 | `drinks-NAME` | Midjourney |
 | Part 3 | Restaurants | Map piece | 8 | none | 1:1 | `restaurant-NAME` | Midjourney |
@@ -47,13 +46,14 @@ Style line: `1950s American magazine advertising illustration, gouache and ink, 
 | Part 4 | Phases | Phase banner | 7 | none | 16:9 | `phase-NAME` | Midjourney |
 | Part 4 | Screens | Screen backdrop | 4 | none | 16:9 | `screen-NAME` | Midjourney |
 | Part 5 | Symbols | Icon | 6 | none | 1:1 | `various` | Midjourney |
-| Part 6 | Food and drink | Icon | 9 | 9 | 1:1 | `food-NAME` | ComfyUI |
-| Part 6 | Job families | Icon | 12 | 12 | 1:1 | `family-NAME` | ComfyUI |
-| Part 6 | Game symbols | Icon | 18 | 18 | 1:1 | `icon-NAME` | ComfyUI |
-| Part 6 | Phase symbols | Icon | 6 | 6 | 1:1 | `phase-icon-NAME` | ComfyUI |
-| Part 6 | Markers and emblems | Token | 8 | 8 | 1:1 | `marker-NAME` | ComfyUI |
+| Part 6 | Ground materials | Map terrain | 7 | 7 | 1:1 | `ground-NAME` | ComfyUI |
+| Part 7 | Food and drink | Icon | 9 | 9 | 1:1 | `food-NAME` | ComfyUI |
+| Part 7 | Job families | Icon | 12 | 12 | 1:1 | `family-NAME` | ComfyUI |
+| Part 7 | Game symbols | Icon | 18 | 18 | 1:1 | `icon-NAME` | ComfyUI |
+| Part 7 | Phase symbols | Icon | 6 | 6 | 1:1 | `phase-icon-NAME` | ComfyUI |
+| Part 7 | Markers and emblems | Token | 8 | 8 | 1:1 | `marker-NAME` | ComfyUI |
 
-50 in part 1, 39 in part 2, 36 in part 3, 18 in part 4, 6 in part 5, 53 in part 6: 202 pictures in all, 53 made so far (all in ComfyUI: the icons). Nothing in Parts 1 to 5 is made yet, the map's ground materials included.
+50 in part 1, 39 in part 2, 29 in part 3, 18 in part 4, 6 in part 5, 7 in part 6, 53 in part 7: 202 pictures in all, 60 made so far (all in ComfyUI: the ground and the icons). Nothing in Parts 1 to 5 is made yet.
 
 ## Part 1: staff
 
@@ -867,63 +867,7 @@ a lobbyist and a city official cutting the ribbon on a freshly paved road, a pro
 
 ## Part 3: the map
 
-Seamless materials (Midjourney --tile) that the game lays across the whole map and cuts the roads out of, so every road and every tile edge joins up; then the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns. scripts/art/city_map.py draws a preview patch from whatever is in the folder.
-
-### Ground materials
-
-Aspect ratio 1:1. Save as `ground-NAME.png` (JPG and WebP also work).
-
-Materials, not pictures of places: the game cuts the roads, kerbs and pavements out of them, paints the centre lines and crossings, and lays the ground between. Several lawns are mixed. Park and Rural are the Ketchup Lobbyists and Rural Marketeers squares.
-
-Batch prompt:
-
-```
-seamless texture of {smooth dark blue-grey asphalt road surface with faint patches and wear, pale cream concrete pavement slabs with fine joints, neat suburban lawn grass with a few soft darker patches, neat suburban lawn grass with scattered tiny shrubs and flower dots, empty lot of packed earth with sparse patchy grass, city park ground of lush grass gravel paths and round tree canopies, patchwork of farm fields wheat corn rows and pasture}, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-Single prompts:
-
-`ground-asphalt.png`: Map terrain: the road surface. The game cuts every road out of it from the grid, so roads always connect.
-
-```
-seamless texture of smooth dark blue-grey asphalt road surface with faint patches and wear, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-`ground-pavement.png`: Map terrain: the pavement the game runs along every road's kerb.
-
-```
-seamless texture of pale cream concrete pavement slabs with fine joints, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-`ground-lawn-1.png`: Map terrain: lawn between the roads, mixed with the other lawn.
-
-```
-seamless texture of neat suburban lawn grass with a few soft darker patches, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-`ground-lawn-2.png`: Map terrain: lawn between the roads, mixed with the other lawn.
-
-```
-seamless texture of neat suburban lawn grass with scattered tiny shrubs and flower dots, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-`ground-lot.png`: Map terrain: an empty lot.
-
-```
-seamless texture of empty lot of packed earth with sparse patchy grass, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-`ground-park.png`: Map terrain: park squares (Ketchup Lobbyists).
-
-```
-seamless texture of city park ground of lush grass, gravel paths and round tree canopies, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
-
-`ground-rural.png`: Map terrain: the rural area beyond the city (Ketchup Rural Marketeers).
-
-```
-seamless texture of patchwork of farm fields, wheat, corn rows and pasture, seen straight down from high above, even all over with no focal point, no horizon, no border, flat map illustration, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --tile --no text, lettering, words, numbers, logo, watermark
-```
+The cut-outs that stand on the map: houses, gardens, drink sources, restaurants and campaigns. The ground under them, roads included, is drawn by the game from painted materials (Part 6), so every road and every tile edge joins up; scripts/art/city_map.py draws a preview patch from whatever is in the folder.
 
 ### Houses and gardens
 
@@ -1375,7 +1319,61 @@ a single flat icon of a tear-off desk calendar with blank pages, the top page ha
 a single flat icon of a blank green paper banknote, a long rectangle with an ornate border and an empty oval in the middle, bold simple shape, thick clean outline, centred with wide empty margins on a plain white background, 1950s American magazine advertising illustration, gouache and ink, flat screen-printed colour, subtle halftone texture, clean confident linework, cheerful optimistic mood, limited palette of tomato red, mustard yellow, teal and cream, cohesive art style --ar 1:1 --no text, lettering, words, numbers, logo, watermark, scenery, landscape, frame, border
 ```
 
-## Part 6: icons (ComfyUI)
+## Part 6: ground (ComfyUI)
+
+The map's ground materials, painted locally in ComfyUI with SDXL base 1.0 at 1024 x 1024, 30 steps, CFG 6, dpmpp_2m karras, as the Mage Knight terrain was. Negative prompt: text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners.
+
+### Ground materials
+
+Aspect ratio 1:1. Save as `ground-NAME.png` (JPG and WebP also work). **7 of 7 made.**
+
+Materials, not pictures of places: the game cuts the roads, kerbs and pavements out of them, paints the centre lines and crossings, and lays the ground between. Its own look and negative prompt (shown in the Part intro), not the icon one. The build makes each repeat without a seam. Park and Rural are the Ketchup Lobbyists and Rural Marketeers squares.
+
+Single prompts:
+
+`ground-asphalt.png`: Map terrain: the road surface. The game cuts every road out of it from the grid, so roads always connect. **Made** (ComfyUI: ground-asphalt_00003_.png, greyed (SDXL painted it too blue)).
+
+```
+dark blue-grey asphalt surface with faint soft lighter patches, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+`ground-pavement.png`: Map terrain: the pavement the game runs along every road's kerb. **Made** (ComfyUI: ground-pavement_00001_.png).
+
+```
+pale cream concrete paving slabs in a neat square grid with thin joints, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+`ground-lawn-1.png`: Map terrain: lawn between the roads, mixed with the other lawn. **Made** (ComfyUI: ground-lawn-1_00001_.png).
+
+```
+soft green suburban lawn with gentle darker and lighter patches, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+`ground-lawn-2.png`: Map terrain: lawn between the roads, mixed with the other lawn. **Made** (ComfyUI: ground-lawn-2_00002_.png).
+
+```
+soft green suburban lawn dotted with tiny round shrubs and small flower specks, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+`ground-lot.png`: Map terrain: an empty lot. **Made** (ComfyUI: ground-lot_00003_.png).
+
+```
+bare sandy earth with sparse soft tufts of grass, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+`ground-park.png`: Map terrain: park squares (Ketchup Lobbyists). **Made** (ComfyUI: ground-park_00003_.png).
+
+```
+city park of lawns with clusters of round tree crowns and curving gravel paths, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+`ground-rural.png`: Map terrain: the rural area beyond the city (Ketchup Rural Marketeers). **Made** (ComfyUI: ground-rural_00003_.png).
+
+```
+patchwork of farm fields, golden wheat, green crop rows and pasture, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette
+```
+
+## Part 7: icons (ComfyUI)
 
 The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. Negative prompt for all of them: text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background, landscape, scenery, sky, street, room interior.
 

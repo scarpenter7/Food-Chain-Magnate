@@ -444,41 +444,6 @@
   "tool": "mj",
   "made": ""
  },
- "ground-asphalt": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
- "ground-pavement": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
- "ground-lawn-1": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
- "ground-lawn-2": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
- "ground-lot": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
- "ground-park": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
- "ground-rural": {
-  "group": "ground",
-  "tool": "mj",
-  "made": ""
- },
  "house-1": {
   "group": "house",
   "tool": "mj",
@@ -743,6 +708,41 @@
   "group": "marker",
   "tool": "mj",
   "made": ""
+ },
+ "ground-asphalt": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-asphalt_00003_.png, greyed (SDXL painted it too blue)"
+ },
+ "ground-pavement": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-pavement_00001_.png"
+ },
+ "ground-lawn-1": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-lawn-1_00001_.png"
+ },
+ "ground-lawn-2": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-lawn-2_00002_.png"
+ },
+ "ground-lot": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-lot_00003_.png"
+ },
+ "ground-park": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-park_00003_.png"
+ },
+ "ground-rural": {
+  "group": "ground",
+  "tool": "comfy",
+  "made": "ComfyUI: ground-rural_00003_.png"
  },
  "food-burger": {
   "group": "food",

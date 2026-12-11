@@ -210,19 +210,6 @@ MILESTONES = [
 # ------------------------------------------------------------------ part 3: the map
 
 MAP = [
-    # Sam (2026-12-09): every tile has to join its neighbours, and above all the roads must connect. So no square is painted
-    # on its own: the game draws the roads from the grid (scripts/art/city_map.py) and fills them, and the ground between,
-    # with these materials. Each repeats without a seam (--tile) and is laid across the whole map from one origin.
-    ('Ground materials', 'ground', '1:1', GROUND, {
-        'asphalt': 'smooth dark blue-grey asphalt road surface with faint patches and wear',
-        'pavement': 'pale cream concrete pavement slabs with fine joints',
-        'lawn-1': 'neat suburban lawn grass with a few soft darker patches',
-        'lawn-2': 'neat suburban lawn grass with scattered tiny shrubs and flower dots',
-        'lot': 'empty lot of packed earth with sparse patchy grass',
-        'park': 'city park ground of lush grass, gravel paths and round tree canopies',
-        'rural': 'patchwork of farm fields, wheat, corn rows and pasture',
-    }, 'Materials, not pictures of places: the game cuts the roads, kerbs and pavements out of them, paints the centre lines and crossings, '
-       'and lays the ground between. Several lawns are mixed. Park and Rural are the Ketchup Lobbyists and Rural Marketeers squares.', '--tile'),
     ('Houses and gardens', 'house', '1:1', CUTOUT, {
         '1': 'a small pastel-blue suburban bungalow with a pitched roof',
         '2': 'a mint-green ranch house with a carport',
@@ -296,6 +283,31 @@ SLOTS = [
 # ------------------------------------------------------------------ part 5: ComfyUI icons
 
 ICON = 'a single {}'
+# Sam (2026-12-09): every tile has to join its neighbours, and above all the roads must connect. So no square is painted
+# on its own: the game draws the roads from the grid (scripts/art/city_map.py) and fills them, and the ground between,
+# with these materials, each repeated across the whole map from one origin.
+# Sam (2026-12-10): ComfyUI did the Mage Knight terrain much better, so the ground is painted there, the same way:
+# SDXL base at 1024, soft ground seen from very high above, then made seamless with tileable(). (No 4x enlargement needed:
+# one repeat covers only one to four squares here.) These prompts made the picks below on the first run.
+GROUND_STYLE = ('seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, '
+                'flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, '
+                'mid-century illustration, muted palette')
+GROUND_NEG = ('text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, '
+              'border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners')
+GROUND_COMFY = [
+    ('Ground materials', 'ground', '1:1', '{}', {
+        'asphalt': 'dark blue-grey asphalt surface with faint soft lighter patches',
+        'pavement': 'pale cream concrete paving slabs in a neat square grid with thin joints',
+        'lawn-1': 'soft green suburban lawn with gentle darker and lighter patches',
+        'lawn-2': 'soft green suburban lawn dotted with tiny round shrubs and small flower specks',
+        'lot': 'bare sandy earth with sparse soft tufts of grass',
+        'park': 'city park of lawns with clusters of round tree crowns and curving gravel paths',
+        'rural': 'patchwork of farm fields, golden wheat, green crop rows and pasture',
+    }, 'Materials, not pictures of places: the game cuts the roads, kerbs and pavements out of them, paints the centre lines and crossings, '
+       'and lays the ground between. Its own look and negative prompt (shown in the Part intro), not the icon one. '
+       'The build makes each repeat without a seam. Park and Rural are the Ketchup Lobbyists and Rural Marketeers squares.'),
+]
+
 ICONS = [
     ('Food and drink', 'food', '1:1', ICON, {
         'burger': 'cheeseburger seen from the side, bun, patty, cheese and lettuce', 'pizza': 'whole round pepperoni pizza seen from above', 'soda': 'curvy glass cola bottle', 'lemonade': 'glass of lemonade with a lemon slice',
@@ -346,14 +358,17 @@ PARTS = [
     ('Part 2: milestones', MILESTONES, 'mj',
      'Every milestone, base game and Ketchup. Each one is the first time something happens, celebrated like an advertisement.'),
     ('Part 3: the map', MAP, 'mj',
-     'Seamless materials (Midjourney --tile) that the game lays across the whole map and cuts the roads out of, so every road and every tile '
-     'edge joins up; then the cut-outs that stand on them: houses, gardens, drink sources, restaurants and campaigns. '
+     'The cut-outs that stand on the map: houses, gardens, drink sources, restaurants and campaigns. The ground under them, roads '
+     'included, is drawn by the game from painted materials (Part 6), so every road and every tile edge joins up; '
      'scripts/art/city_map.py draws a preview patch from whatever is in the folder.'),
     ('Part 4: cards, phases and screens', SLOTS, 'mj',
      'Card backs, bank reserve cards, a scene for each phase and the big backdrops.'),
     ('Part 5: symbols (Midjourney)', SYMBOLS, 'mj',
      'Six small symbols moved over from ComfyUI, which could not make them read.'),
-    ('Part 6: icons (ComfyUI)', ICONS, 'comfy',
+    ('Part 6: ground (ComfyUI)', GROUND_COMFY, 'comfy',
+     'The map\'s ground materials, painted locally in ComfyUI with SDXL base 1.0 at 1024 x 1024, 30 steps, CFG 6, dpmpp_2m karras, '
+     f'as the Mage Knight terrain was. Negative prompt: {GROUND_NEG}.'),
+    ('Part 7: icons (ComfyUI)', ICONS, 'comfy',
      'The small things, made locally in ComfyUI with SDXL. Run them all with scripts/art/comfy_batch.py on the PC with ComfyUI, '
      'or copy one prompt at a time. Settings: SDXL base 1.0, 1024 x 1024, 30 steps, CFG 6.5, dpmpp_2m karras, four seeds each; pick the best. '
      f'Negative prompt for all of them: {COMFY_NEGATIVE}.'),
@@ -435,7 +450,10 @@ MADE = {f: f'ComfyUI: {f}_{n:05d}_.png' for f, n in {
     'phase-icon-marketing-campaigns': 4, 'phase-icon-cleanup': 1,
     'marker-milestone-depletion': 4, 'marker-busy-chip': 2, 'marker-chain-red': 1, 'marker-chain-yellow': 1, 'marker-chain-blue': 2,
     'marker-chain-green': 2, 'marker-chain-purple': 2, 'marker-chain-orange': 1,
+    'ground-asphalt': 3, 'ground-pavement': 1, 'ground-lawn-1': 1, 'ground-lawn-2': 2, 'ground-lot': 3, 'ground-park': 3, 'ground-rural': 3,
 }.items()}
+MADE['ground-asphalt'] += ', greyed (SDXL painted it too blue)'
+# All of these are now in art/midjourney/ under their game names; the ComfyUI file is where each came from.
 
 # ------------------------------------------------------------------ the document
 
@@ -455,8 +473,8 @@ def mj_full(name, frame, subject, ar, extra, avoid=()):
     return f'{frame.format(subject)}, {style} --ar {ar}{flags} --no {", ".join(NO_TEXT + more + list(avoid))}'
 
 
-def comfy_full(frame, subject):
-    return f'{frame.format(subject)}, {COMFY_STYLE}'
+def comfy_full(frame, subject, name=''):
+    return f'{frame.format(subject)}, {GROUND_STYLE if name == "Ground materials" else COMFY_STYLE}'
 
 
 total = lambda part: sum(len(s[4]) for s in part[1])
@@ -482,8 +500,8 @@ for part in PARTS:
         kind = ROLE[group or group_of(next(iter(its)))].split(':')[0].rstrip('.')
         made = sum(fname(group, i) in MADE for i in its)
         out.append(f'| {part[0].split(":")[0]} | {name} | {kind} | {len(its)} | {made or "none"} | {ar} | `{group + "-NAME" if group else "various"}` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
-out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all, {len(MADE)} made so far (all in ComfyUI: the icons). '
-        'Nothing in Parts 1 to 5 is made yet, the map\'s ground materials included.', '']
+out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all, {len(MADE)} made so far (all in ComfyUI: the ground and the icons). '
+        'Nothing in Parts 1 to 5 is made yet.', '']
 
 page, comfy = [], []
 for part in PARTS:
@@ -510,8 +528,9 @@ for part in PARTS:
             for b in batches: out += ['```', b['prompt'], '```', '']
             full = lambda n: mj_full(name, frame, items[n], ar, extra, avoid(n))
         else:
-            full = lambda n: comfy_full(frame, items[n])
-            comfy += [{'file': fname(group, n), 'prompt': full(n)} for n in names]
+            full = lambda n: comfy_full(frame, items[n], name)
+            comfy += [{'file': fname(group, n), 'prompt': full(n), **({'negative': GROUND_NEG, 'cfg': 6} if name == 'Ground materials' else {})}
+                      for n in names]
         out += ['Single prompts:', '']
         for n in names:
             f = fname(group, n)

@@ -21,14 +21,14 @@ import argparse, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 
 
-def workflow(s, prompt, negative, seed, prefix):
+def workflow(s, prompt, negative, seed, prefix, cfg=None):
     """The plain SDXL text-to-image graph, in ComfyUI's API format."""
     return {
         '4': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': s['checkpoint']}},
         '5': {'class_type': 'EmptyLatentImage', 'inputs': {'width': s['width'], 'height': s['height'], 'batch_size': 1}},
         '6': {'class_type': 'CLIPTextEncode', 'inputs': {'text': prompt, 'clip': ['4', 1]}},
         '7': {'class_type': 'CLIPTextEncode', 'inputs': {'text': negative, 'clip': ['4', 1]}},
-        '3': {'class_type': 'KSampler', 'inputs': {'seed': seed, 'steps': s['steps'], 'cfg': s['cfg'], 'sampler_name': s['sampler'],
+        '3': {'class_type': 'KSampler', 'inputs': {'seed': seed, 'steps': s['steps'], 'cfg': cfg or s['cfg'], 'sampler_name': s['sampler'],
                                                    'scheduler': s['scheduler'], 'denoise': 1.0, 'model': ['4', 0],
                                                    'positive': ['6', 0], 'negative': ['7', 0], 'latent_image': ['5', 0]}},
         '8': {'class_type': 'VAEDecode', 'inputs': {'samples': ['3', 0], 'vae': ['4', 2]}},
@@ -79,7 +79,7 @@ def main():
             seed = (base + k * 7919) % (2 ** 32)
             dest = os.path.join(a.out, f"{item['file']}-s{seed}.png")
             if os.path.exists(dest): continue
-            r = call(server, '/prompt', {'prompt': workflow(s, item['prompt'], spec['negative'], seed, f"fcm/{item['file']}"),
+            r = call(server, '/prompt', {'prompt': workflow(s, item['prompt'], item.get('negative', spec['negative']), seed, f"fcm/{item['file']}", item.get('cfg')),
                                          'client_id': client})
             jobs.append((r['prompt_id'], dest))
     print(f'{len(jobs)} pictures queued on {server} ({len(items)} prompts, {s["seeds"]} seeds each, already-made ones skipped).')

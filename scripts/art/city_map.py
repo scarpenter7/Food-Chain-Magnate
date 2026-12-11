@@ -36,7 +36,7 @@ KERB = 0.018        # the dark line where road meets pavement
 DASH = (0.16, 0.12) # centre line: dash, gap, counted along the map from its origin so dashes run on across edges
 LINE = 0.022        # centre line width
 ZEBRA = (0.06, 0.05, 0.18)  # crossing stripes at a junction: stripe, gap, depth into the road
-TEXTURE_SQUARES = {'asphalt': 2.0, 'pavement': 1.5, 'lawn': 3.0, 'park': 3.0, 'lot': 3.0, 'rural': 4.0}  # one repeat covers this many squares
+TEXTURE_SQUARES = {'asphalt': 2.0, 'pavement': 1.5, 'lawn': 3.0, 'park': 1.5, 'lot': 3.0, 'rural': 4.0}  # one repeat covers this many squares
 
 COLOURS = {'kerb': (58, 64, 66), 'line': (236, 206, 120), 'zebra': (240, 232, 212), 'halftone': (40, 46, 50)}
 

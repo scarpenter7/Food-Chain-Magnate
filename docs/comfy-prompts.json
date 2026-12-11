@@ -12,6 +12,48 @@
  "negative": "text, letters, numbers, words, watermark, signature, photo, photorealistic, 3d render, gradient background, drop shadow, frame, border, multiple objects, cluttered, busy background, pattern, repeating pattern, wallpaper, coloured background, background panel, square backdrop, vignette, texture background, sticker, die-cut border, badge, label, packaging, brand name, photo background, landscape, scenery, sky, street, room interior",
  "items": [
   {
+   "file": "ground-asphalt",
+   "prompt": "dark blue-grey asphalt surface with faint soft lighter patches, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-pavement",
+   "prompt": "pale cream concrete paving slabs in a neat square grid with thin joints, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-lawn-1",
+   "prompt": "soft green suburban lawn with gentle darker and lighter patches, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-lawn-2",
+   "prompt": "soft green suburban lawn dotted with tiny round shrubs and small flower specks, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-lot",
+   "prompt": "bare sandy earth with sparse soft tufts of grass, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-park",
+   "prompt": "city park of lawns with clusters of round tree crowns and curving gravel paths, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
+   "file": "ground-rural",
+   "prompt": "patchwork of farm fields, golden wheat, green crop rows and pasture, seamless texture, seen straight down from very high above, soft painted gouache ground like a board game map tile, flat screen-printed colour, subtle halftone grain, even all over with no focal point, fills the whole frame edge to edge, mid-century illustration, muted palette",
+   "negative": "text, letters, numbers, watermark, horizon, sky, perspective, buildings, houses, cars, people, road markings, frame, border, vignette, photo, photorealistic, 3d render, blade of grass detail, large single object, centred subject, dark corners",
+   "cfg": 6
+  },
+  {
    "file": "food-burger",
    "prompt": "a single cheeseburger seen from the side, bun, patty, cheese and lettuce, flat mid-century advertising spot illustration icon, one bold simple object, thick clean outline, screen-printed flat colour, limited palette of tomato red, mustard yellow, teal and cream, centred with wide empty margins, isolated on a pure white background"
   },

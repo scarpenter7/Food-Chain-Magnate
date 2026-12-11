@@ -8,14 +8,16 @@ is our own: nothing copies or echoes the published game's illustrations or any r
 
 - `docs/art-prompts.html` (also published as the "Food Chain Magnate Art Prompts" page) lists every picture with its file name
   and a prompt, with a Copy button on each. `docs/art-prompts.md` is the same list as text.
-- Parts 1–4 (staff, milestones, map, cards, phases, screens) are **Midjourney** prompts. Save each result in `art/midjourney/`
-  under its file name: `employee-burger-chef.png`, `milestone-first-billboard.png`, `road-corner.png`. PNG, JPG and WebP all work.
-- Part 5 (icons and small designs) is **ComfyUI** (SDXL, local). On the PC with ComfyUI open:
+- Parts 1–5 (staff, milestones, map cut-outs, cards, phases, screens, six symbols) are **Midjourney** prompts. Save each result
+  in `art/midjourney/` under its file name: `employee-burger-chef.png`, `milestone-first-billboard.png`. PNG, JPG and WebP all work.
+- Parts 6–7 (the map's ground materials, and the icons and small designs) are **ComfyUI** (SDXL base 1.0, local). On the PC with
+  ComfyUI open:
 
-      python scripts/art/comfy_batch.py              # all of Part 5, four tries each, into art/comfy-raw/
+      python scripts/art/comfy_batch.py              # all of Parts 6-7, four tries each, into art/comfy-raw/
       python scripts/art/comfy_batch.py --only food-  # just one section
 
-  Copy the best try of each into `art/midjourney/<name>.png`. `art/comfy-raw/` is not committed.
+  Copy the best try of each into `art/midjourney/<name>.png`. `art/comfy-raw/` is not committed. The page marks what is
+  already made and which ComfyUI file it came from; those are already in `art/midjourney/`.
 - Cut-outs (houses, drink sources, restaurants, campaign tiles, icons, markers) are painted on plain white; the build removes it.
 - The prompt list is generated: change `scripts/art/prompts.py`, then run `python3 scripts/art/prompts.py`. Once the engine
   lands, the same script checks that every employee and milestone the engine has has a prompt.

@@ -15,7 +15,7 @@ async function assemble(js) {
 <title>Food Chain Magnate</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="icon" type="image/png" href="favicon.png">
-<meta name="claude:search" content="A playable hot-seat board game page for 2 to 5 players sharing one screen, plus a guided tutorial game against a computer rival. Players run fast-food chains on a city map: hire and train staff, advertise, cook and sell to houses. Dark slate panels with gold accents, card-style employees, and a clickable map.">
+<meta name="claude:search" content="A playable board game page for 2 to 5 players: people share one screen, and any seat can be a computer player that picks and changes its own strategy, with a guided tutorial game too. Players run fast-food chains on a city map: hire and train staff, advertise, cook and sell to houses. Dark slate panels with gold accents, card-style employees, and a clickable map.">
 <style>${css}</style>
 </head>
 <body>

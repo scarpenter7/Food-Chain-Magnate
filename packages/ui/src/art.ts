@@ -155,6 +155,8 @@ const FAMILY_GLYPH: Record<Family, string> = {
 /** The picture window of an employee card: the real picture if the art set has it, else a placeholder. */
 export function employeePicture(t: EmployeeType): string {
   const name = employeeArtName(t);
+  // the card's own pre-cropped picture when the set has it (sharper than shrinking the whole portrait), else the portrait
+  if (hasArt(name + '-card')) return `<img class="cardpic" src="${artUrl(name + '-card')}" alt="" draggable="false">${img('family-' + familyOf(t), 'fam')}`;
   if (hasArt(name)) return `<img class="portrait" src="${artUrl(name)}" alt="" draggable="false">${img('family-' + familyOf(t), 'fam')}`;
   const [a, b] = FAMILY_HEX[familyOf(t)];
   const initials = EMPLOYEES[t].name.split(/[\s-]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 3);

@@ -67,6 +67,18 @@ def build(folder, out, names, only=''):
             im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=2))
         im.save(os.path.join(out, name + '.webp'), 'WEBP', quality=88, method=6)
         made[name] = {'w': im.width, 'h': im.height, 'group': g}
+        if g == 'employee':
+            # The card's own picture: exactly the window a card shows (5:4, the top of the portrait, as the card's CSS
+            # crops it), at about twice its size on screen, so the browser hardly resizes it (Sam, 2026-12-10: the tray
+            # cards looked softer than the same portrait in the tooltip).
+            src = Image.open(os.path.join(folder, f)).convert('RGB')
+            w, h = src.size
+            ch = round(w * 4 / 5)
+            top = round((h - ch) * 0.14)
+            card = src.crop((0, top, w, top + ch)).resize((288, 230), Image.LANCZOS)
+            card = card.filter(ImageFilter.UnsharpMask(radius=0.8, percent=60, threshold=2))
+            card.save(os.path.join(out, name + '-card.webp'), 'WEBP', quality=90, method=6)
+            made[name + '-card'] = {'w': 288, 'h': 230, 'group': 'employee-card'}
     label = open(os.path.join(folder, 'name.txt')).read().strip() if os.path.exists(os.path.join(folder, 'name.txt')) else os.path.basename(folder)
     mf = os.path.join(out, 'manifest.json')
     if only and os.path.exists(mf):   # a partial rebuild keeps the rest of the set's manifest
@@ -91,7 +103,7 @@ def main():
         made, unknown = r
         sets.append(d)
         lacking = sorted(set(names) - {n.split('--')[0] for n in made})
-        bases = {n.split('--')[0] for n in made}
+        bases = {n.split('--')[0] for n in made if not n.endswith('-card')}
         print(f'{d}: {len(bases & set(names))}/{len(names)} pictures ({len(made)} files with the alternatives).')
         if unknown: print(f'  not a name from the prompt list, skipped: {", ".join(unknown)}')
         if lacking: print(f'  still drawn as placeholders: {len(lacking)} ({", ".join(lacking[:12])}{", ..." if len(lacking) > 12 else ""})')

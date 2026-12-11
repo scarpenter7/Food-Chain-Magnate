@@ -279,3 +279,21 @@ img.victory { display: block; width: 100%; max-height: 130px; object-fit: cover;
 .actions .grp .see { margin-left: 8px; padding: 1px 9px; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .topbar .tb.on { color: #ffe2a0; border-color: var(--accent); }
 @media (max-width: 900px) { .staffboard { position: fixed; inset: 8px; } }
+
+/* Online play (online.ts): the Play online box, its list of games, invite codes and the in-game panel */
+.onlinebox { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 6px; }
+.onlinebox > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.onlinebox > summary::-webkit-details-marker { display: none; }
+.onlinebox > summary h2 { display: inline; margin: 10px 0 6px; }
+.onlinebox > summary h2::before { content: '▸ '; color: var(--muted); }
+.onlinebox[open] > summary h2::before { content: '▾ '; }
+.gamerow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; margin: 6px 0; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
+.gamerow .bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.gamerow .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 6px; vertical-align: middle; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.06em; }
+.made { background: var(--panel2); border-radius: 8px; padding: 8px 10px; }
+details.players > summary { cursor: pointer; margin: 8px 0; }
+.onlinegame .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+.onlinegame .bar .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.onlinegame select { font-size: 13px; padding: 2px 4px; }
+.onlinegame small { display: block; margin-top: 6px; line-height: 1.35; }

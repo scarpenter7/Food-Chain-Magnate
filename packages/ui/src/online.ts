@@ -184,7 +184,7 @@ export function onlineSetupHtml(): string {
     : !net ? (account ? '<div id="olaccount"></div>' : '<p class="dim">Online play needs the shared page this game is hosted on, or the game\'s own site. Opened on its own like this, the game is for one screen.</p>')
     : `${account ? '<div id="olaccount"></div>' : ''}<p class="dim" id="olhint">${hostHint()}</p>
 <div class="row">Your name <input id="olnick" size="14" maxlength="20" placeholder="shown to the others" value="${esc(nick || account?.me?.name || '')}"></div><div id="ollist"></div>`;
-  return `<details class="onlinebox"${open ? ' open' : ''}><summary><h2>Play online</h2></summary>${body}</details>`;
+  return `<details class="onlinebox"${open ? ' open' : ''}><summary><h2>Play online</h2><span class="dim">with friends elsewhere, each at their own screen</span></summary>${body}</details>`;
 }
 
 /** Fill in the parts of the first screen that change by themselves: the invite code box and the list of games. */

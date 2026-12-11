@@ -17,7 +17,7 @@ import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, phaseName, STEP_NAM
 import { renderMap, renderOverlay, mapSize } from './mapview.js';
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
 import type { Choice, Step, Preview } from './choices.js';
-import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone } from './fx.js';
+import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
@@ -183,7 +183,7 @@ function animate(before: GameState, after: GameState, events: GameEvent[]) {
     if (e.type === 'milestone') {
       const id = e.player as string;
       const m = e.milestone as MilestoneId;
-      steps.push(() => { fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, id).name, hexOf(id)); return 2600; });
+      steps.push(() => { fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, id).name, hexOf(id)); return 2750; });
     }
     if (e.type === 'sale') {
       if (phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain', scene('phase-dinnertime')); }
@@ -236,6 +236,8 @@ function scheduleBots() {
   botTimer = window.setTimeout(() => {
     botTimer = 0;
     if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game') return;
+    // let the last move's animation (sales, a milestone) finish before the next move, so nothing piles up
+    if (fxBusy()) { botTimer = window.setTimeout(() => { botTimer = 0; scheduleBots(); }, 150); return; }
     const now = getPendingDecisions(app.game).find((x) => isBot(x.player));
     if (!now) return;
     let a: Action;

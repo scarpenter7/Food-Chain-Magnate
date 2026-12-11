@@ -1025,7 +1025,9 @@ function startGame() {
   }
   const players = seats.map((s, i) => ({ id: `p${i + 1}`, name: s.name.trim() || `Player ${i + 1}` }));
   const content = { expansion: modules.length > 0, modules: [...modules] };
-  app.game = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), variant, content });
+  // ?seed=123 in the page address replays the same map and turn order (used by the smoke test)
+  const fixedSeed = Number(new URLSearchParams(location.search).get('seed'));
+  app.game = createGame({ players, seed: Number.isFinite(fixedSeed) && fixedSeed > 0 ? fixedSeed : Math.floor(Math.random() * 2 ** 31), variant, content });
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
   app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { difficulty: s.bot.difficulty }]] : [])));
   app.botsPaused = false;

@@ -18,7 +18,9 @@ for (let g = 0; g < games; g++) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack ?? e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/art\/sets\.json|ERR_FILE_NOT_FOUND|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  await page.goto(url);
+  // a fixed game seed per test game, so a failure can be replayed: SEED=<n> node test/smoke.mjs
+  const seed = Number(process.env.SEED ?? 4242) + g;
+  await page.goto(`${url}?seed=${seed}`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   const r = rng(1000 + g);
@@ -88,7 +90,7 @@ for (let g = 0; g < games; g++) {
   if (process.env.VERBOSE) console.log(JSON.stringify(end));
   if (shots) await page.screenshot({ path: `${shots}/game${g}.png` });
   const ok = !errors.length;
-  console.log(`game ${g + 1} (${players} players${g % 2 ? ', introductory' : ''}): ${!ok ? 'FAILED' : end.phase === 'game_over' ? 'finished' : 'no errors (click budget used up before the end)'} on turn ${end.turn}, ${clicks} clicks, ${refusals} refused actions`);
+  console.log(`game ${g + 1} (seed ${seed}, ${players} players${g % 2 ? ', introductory' : ''}): ${!ok ? 'FAILED' : end.phase === 'game_over' ? 'finished' : 'no errors (click budget used up before the end)'} on turn ${end.turn}, ${clicks} clicks, ${refusals} refused actions`);
   if (!ok) { failed = true; console.log(errors.slice(0, 5).join('\n')); console.log(log.slice(-10).join('\n')); }
   await page.close();
 }

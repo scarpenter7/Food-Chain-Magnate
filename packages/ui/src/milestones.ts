@@ -45,10 +45,27 @@ export function claims(s: GameState, actions: Action[]): MilestoneId[] {
     if (!got) { got = claimsOf(s, a); cache.set(k, got); }
     for (const m of got) out.add(m);
   }
-  return [...out];
+  return sortMilestones([...out]);
 }
 
 export const msName = (m: MilestoneId) => MILESTONES[m].name;
+
+/**
+ * How milestones are shown everywhere: grouped by the part of the company they reward, and inside a
+ * group in the order they tend to come up in a game (cheap, early ones first). Display only: the
+ * engine's own order is untouched.
+ */
+export const MILESTONE_GROUPS: { name: string; ids: MilestoneId[] }[] = [
+  { name: 'Staff', ids: ['first_train', 'first_hire_3', 'first_errand_boy', 'first_cart_operator', 'first_waitress', 'first_lower_prices'] },
+  { name: 'Kitchen', ids: ['first_burger_produced', 'first_pizza_produced', 'first_throw_away'] },
+  { name: 'Marketing', ids: ['first_billboard', 'first_radio', 'first_airplane', 'first_burger_marketed', 'first_pizza_marketed', 'first_drink_marketed', 'ketchup'] },
+  { name: 'Money', ids: ['first_cash_20', 'first_salary_20', 'first_cash_100'] },
+];
+
+const RANK = new Map<MilestoneId, number>(MILESTONE_GROUPS.flatMap((g) => g.ids).map((m, i) => [m, i]));
+/** A copy of the list in display order (anything not in a group goes last, as given). */
+export const sortMilestones = (ms: readonly MilestoneId[]): MilestoneId[] =>
+  [...ms].sort((a, b) => (RANK.get(a) ?? 999) - (RANK.get(b) ?? 999));
 
 /** Little gold sticker for a button or card. */
 export function flag(ms: MilestoneId[]): string {

@@ -18,9 +18,9 @@ import { renderMap, renderOverlay, mapSize, S as SQ, cx as sqx, cy as sqy } from
 import { distanceBetween, houseSquares as houseSqs, entranceCells as entrances } from '../../engine/src/index.js';
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
 import type { Choice, Step, Preview } from './choices.js';
-import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone } from './fx.js';
+import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
-import { claims, flag, upForGrabs } from './milestones.js';
+import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
 import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
 import type { Bot, Difficulty } from '../../ai/src/index.js';
@@ -187,7 +187,7 @@ function animate(before: GameState, after: GameState, events: GameEvent[]) {
     if (e.type === 'milestone') {
       const id = e.player as string;
       const m = e.milestone as MilestoneId;
-      steps.push(() => { fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, id).name, hexOf(id)); return 2600; });
+      steps.push(() => { fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, id).name, hexOf(id)); return 2750; });
     }
     if (e.type === 'sale') {
       if (phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain', scene('phase-dinnertime')); }
@@ -255,6 +255,8 @@ function scheduleBots() {
   botTimer = window.setTimeout(() => {
     botTimer = 0;
     if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game') return;
+    // let the last move's animation (sales, a milestone) finish before the next move, so nothing piles up
+    if (fxBusy()) { botTimer = window.setTimeout(() => { botTimer = 0; scheduleBots(); }, 150); return; }
     const now = getPendingDecisions(app.game).find((x) => isBot(x.player));
     if (!now) return;
     let a: Action;
@@ -738,21 +740,25 @@ function record(v: GameState): string {
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
 <span class="chip">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
 <span class="chip">${p.cards.length + p.busy.length} staff</span>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
-<div class="bar" style="margin-top:3px">${goodsChips(p)} ${p.milestones.map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
+<div class="bar" style="margin-top:3px">${goodsChips(p)} ${sortMilestones(p.milestones).map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
 ${planLine(p.id)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
   }).join('');
-  const ms = MILESTONE_IDS.map((m) => {
+  const msChip = (m: MilestoneId) => {
     const gone = v.milestonesGone.includes(m);
     const owners = v.players.filter((p) => p.milestones.includes(m));
     return `<span class="chip ms${gone ? ' gone' : ''}" data-tip="ms:${m}">${milestoneBadge(m, 14)} ${esc(MILESTONES[m].name.replace(/^First (to )?/, ''))}${owners.map((p) => `<span class="dot" style="width:9px;height:9px;background:${hexOf(p.id)}"></span>`).join('')}</span>`;
-  }).join('');
+  };
+  // grouped by what they reward (staff, kitchen, marketing, money); Ketchup only when that module is in play
+  const inPlay = (m: MilestoneId) => (MILESTONE_IDS as readonly MilestoneId[]).includes(m) || (m === 'ketchup' && moduleOn(v.content, 'ketchup'));
+  const ms = MILESTONE_GROUPS.map((g) => ({ ...g, ids: g.ids.filter(inPlay) })).filter((g) => g.ids.length)
+    .map((g) => `<div class="msgroup"><span class="msg">${g.name}</span><div class="bar">${g.ids.map(msChip).join('')}</div></div>`).join('');
   const supply = (Object.keys(v.supply) as EmployeeType[]).filter((t) => EMPLOYEES[t] && (!EMPLOYEES[t].module || moduleOn(v.content, EMPLOYEES[t].module!)) && t !== 'ceo')
     .map((t) => `<tr data-tip="emp:${t}"><td>${esc(EMPLOYEES[t].name)}</td><td class="${v.supply[t] ? '' : 'out'}">${v.supply[t]}</td></tr>`).join('');
   const f = app.focus;
   const log = v.log.slice(-240).filter((e) => !f || !e.player || e.player === f || e.type === 'turnStart').map((e) => logLine(e, who, v)).filter(Boolean).reverse().slice(0, 80).map((l) => `<div>${l}</div>`).join('');
   const logHead = f ? `Game log: ${who(f)} only <button class="see" data-focus="${f}">Show everyone</button>` : 'Game log';
   return `<div class="box"><h2>Chains, in turn order</h2>${players}</div>
-<div class="box"><h2 data-tip="kw:milestone">Milestones</h2><div class="bar">${v.variant === 'introductory' ? '<span class="dim">Not used in the introductory game.</span>' : ms}</div></div>
+<div class="box"><h2 data-tip="kw:milestone">Milestones</h2>${v.variant === 'introductory' ? '<div class="bar"><span class="dim">Not used in the introductory game.</span></div>' : ms}</div>
 <div class="box"><h2>${logHead}</h2><div class="log">${log}</div></div>
 <details class="box"><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
 }

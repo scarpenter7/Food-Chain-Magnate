@@ -13,6 +13,8 @@ function later(fn: () => void, ms: number) { timers.push(window.setTimeout(fn, m
 export function fxClear() {
   for (const t of timers) clearTimeout(t);
   timers = [];
+  pending = [];
+  running = false;
   const l = layer();
   if (l) l.innerHTML = '';
 }
@@ -73,15 +75,22 @@ export function fxFloat(selector: string, text: string, cls = '', colour?: strin
 }
 
 /** Run steps one after another; each returns how long (ms) to wait before the next. */
+/** One queue for the whole page: a move made while another move's animation is still playing waits
+ *  its turn, so (say) two milestones claimed on back-to-back moves never show on top of each other. */
+let pending: (() => number)[] = [];
+let running = false;
+function runNext() {
+  const step = pending.shift();
+  if (!step) { running = false; return; }
+  running = true;
+  later(runNext, Math.max(0, step()));
+}
+/** True while queued animations are still playing. */
+export const fxBusy = () => running;
 export function fxQueue(steps: (() => number)[]) {
   if (!fxEnabled() || !steps.length) return;
-  let i = 0;
-  const next = () => {
-    if (i >= steps.length) return;
-    const wait = steps[i++]();
-    later(next, Math.max(0, wait));
-  };
-  next();
+  pending.push(...steps);
+  if (!running) runNext();
 }
 
 /**

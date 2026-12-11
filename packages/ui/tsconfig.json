@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": false
   },
-  "include": ["src", "../engine/src", "../ai/src"]
+  "include": ["src", "../engine/src", "../ai/src", "../net/src"]
 }

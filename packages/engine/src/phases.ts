@@ -168,9 +168,18 @@ function autoChooseOrder(state: GameState): void {
 }
 
 export function chooseOrder(state: GameState, id: string, position: number): void {
+  recordOrderChoice(state, id, position);
+  finishOrderChoice(state);
+}
+
+/** The player takes a spot; play does not pass on until finishOrderChoice. */
+export function recordOrderChoice(state: GameState, id: string, position: number): void {
   state.orderChoices[position] = id;
-  state.orderQueue.shift();
   log(state, { type: 'chooseTurnOrder', player: id, position });
+}
+
+export function finishOrderChoice(state: GameState): void {
+  state.orderQueue.shift();
   if (state.orderQueue.length === 0) {
     state.turnOrder = state.orderChoices as string[];
     startWorking(state);

@@ -2,7 +2,8 @@ import type { Action } from './actions.js';
 import { RESERVE_CARDS, RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from './data/components.js';
 import { moduleOn } from './data/expansion.js';
 import {
-  chooseOrder,
+  finishOrderChoice,
+  recordOrderChoice,
   canFreeze,
   finishWorkingFor,
   paydayError,
@@ -44,7 +45,9 @@ export interface Decision {
     | 'chooseTurnOrder'
     | 'working'
     | 'payday'
-    | 'freezer';
+    | 'freezer'
+    /** The player has chosen; they confirm with `endTurn` (or undo their choice). */
+    | 'endTurn';
   /** Working phase: the current sub-step. */
   step?: string;
   /** Simultaneous decision (others may act at the same time). */
@@ -53,6 +56,7 @@ export interface Decision {
 
 /** Who must act now, and what kind of decision it is. Empty when the game is over. */
 export function getPendingDecisions(state: GameState): Decision[] {
+  if (state.awaitingEndTurn) return [{ player: state.awaitingEndTurn, kind: 'endTurn', simultaneous: false }];
   switch (state.phase) {
     case 'setup_restaurants':
       return state.setup && state.setup.queue.length ? [{ player: state.setup.queue[0], kind: 'placeInitialRestaurant', simultaneous: false }] : [];
@@ -100,6 +104,22 @@ export function tryApplyAction(state: GameState, action: Action): ({ ok: true } 
   }
 }
 
+function finishInitialRestaurant(state: GameState): void {
+  const s = state.setup!;
+  s.queue.shift();
+  if (!s.queue.length && s.round === 1 && s.passed.length) {
+    s.round = 2;
+    s.queue = state.turnOrder.filter((id) => s.passed.includes(id));
+  }
+  if (!s.queue.length) {
+    state.setup = null;
+    if (state.variant === 'standard') {
+      state.phase = 'setup_reserve';
+      state.waitingFor = state.players.map((x) => x.id);
+    } else startTurn(state);
+  }
+}
+
 const WORKING_ACTIONS: Action['type'][] = [
   'recruit', 'train', 'placeCampaign', 'produce', 'errand', 'drive', 'fly', 'placeHouse', 'addGarden', 'placeRestaurant', 'moveRestaurant', 'endStep',
 ];
@@ -110,6 +130,7 @@ function dispatch(state: GameState, a: Action): void {
   const pending = getPendingDecisions(state);
   check(pending.some((d) => d.player === a.player), `It is not ${p.name}'s turn to act`);
   if (WORKING_ACTIONS.includes(a.type)) check(state.phase === 'working' && state.working?.player === p.id, 'Not your working phase');
+  if (state.awaitingEndTurn) check(a.type === 'endTurn', 'End your turn, or undo your choice, first');
 
   switch (a.type) {
     // ------------------------------------------------ setup
@@ -129,18 +150,21 @@ function dispatch(state: GameState, a: Action): void {
         s.placed.push(p.id);
         log(state, { type: 'placeInitialRestaurant', player: p.id, topLeft: a.topLeft, entrance: a.entrance });
       }
-      s.queue.shift();
-      if (!s.queue.length && s.round === 1 && s.passed.length) {
-        s.round = 2;
-        s.queue = state.turnOrder.filter((id) => s.passed.includes(id));
+      state.awaitingEndTurn = p.id;
+      return;
+    }
+    case 'endTurn': {
+      if (state.awaitingEndTurn === p.id) {
+        state.awaitingEndTurn = null;
+        log(state, { type: 'endTurn', player: p.id });
+        if (state.phase === 'order_of_business') return finishOrderChoice(state);
+        return finishInitialRestaurant(state);
       }
-      if (!s.queue.length) {
-        state.setup = null;
-        if (state.variant === 'standard') {
-          state.phase = 'setup_reserve';
-          state.waitingFor = state.players.map((x) => x.id);
-        } else startTurn(state);
-      }
+      check(state.phase === 'working' && state.working?.player === p.id, 'Nothing to end');
+      const w = state.working;
+      for (let i = WORKING_STEPS.indexOf(w.step); i < WORKING_STEPS.length; i++) leaveStep(state, WORKING_STEPS[i]);
+      log(state, { type: 'workingEnd', player: p.id });
+      finishWorkingFor(state);
       return;
     }
     case 'chooseReserve': {
@@ -171,7 +195,8 @@ function dispatch(state: GameState, a: Action): void {
       check(state.phase === 'order_of_business', 'Not choosing turn order now');
       check(Number.isInteger(a.position) && a.position >= 0 && a.position < state.orderChoices.length, 'No such position');
       check(state.orderChoices[a.position] === null, 'That position is taken');
-      chooseOrder(state, p.id, a.position);
+      recordOrderChoice(state, p.id, a.position);
+      state.awaitingEndTurn = p.id;
       return;
     }
 

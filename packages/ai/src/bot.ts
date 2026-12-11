@@ -93,6 +93,8 @@ export function createBot(options: BotOptions = {}): Bot {
   function decide(state: GameState, playerId: string): Action {
     const decision = getPendingDecisions(state).find((d) => d.player === playerId);
     if (!decision) throw new Error(`${playerId} has nothing to decide`);
+    // The choice is made: confirm it and pass play on.
+    if (decision.kind === 'endTurn') return { type: 'endTurn', player: playerId };
     const { ctx } = context(state, playerId, true);
     const view = ctx.state;
     const me = ctx.me;

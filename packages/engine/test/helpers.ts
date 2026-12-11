@@ -48,7 +48,9 @@ export function twoPlayerGame(opts: Partial<GameOptions> = {}): GameState {
     ...opts,
   });
   s = act(s, { type: 'placeInitialRestaurant', player: 'b', topLeft: { r: 8, c: 5 }, entrance: 'NW' });
+  s = act(s, { type: 'endTurn', player: 'b' });
   s = act(s, { type: 'placeInitialRestaurant', player: 'a', topLeft: { r: 3, c: 0 }, entrance: 'NE' });
+  s = act(s, { type: 'endTurn', player: 'a' });
   if (s.phase === 'setup_reserve') {
     const prices = s.content.modules.includes('reserve_prices');
     s = act(s, { type: 'chooseReserve', player: 'a', value: prices ? 5 : 100 });
@@ -75,6 +77,7 @@ export function chooseOrders(s: GameState): GameState {
   while (s.phase === 'order_of_business') {
     const who = s.orderQueue[0];
     s = act(s, { type: 'chooseTurnOrder', player: who, position: s.orderChoices.indexOf(null) });
+    s = act(s, { type: 'endTurn', player: who });
   }
   return s;
 }

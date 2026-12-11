@@ -42,6 +42,7 @@ for (; i < 5000; i++) {
   if (c === '9 to 5: hire someone' && await click('[data-hire="kitchen_trainee"]')) continue;
   if (c === 'Hire a marketer' && await click('[data-hire="marketing_trainee"]')) continue;
   if (c === 'Finish your turn' && await click('[data-do="end-step"]')) continue;
+  if (info.kind === 'endTurn' && await click('[data-do="end-turn"]', false)) continue; // play passes only on End turn
   if (info.kind === 'payday' && await click('[data-do="pay"]')) continue;
   if (info.kind === 'freezer' && await click('[data-do="freeze"]')) continue;
   if (info.kind === 'working' && r() < 0.1 && await click('[data-do="end-step"]')) continue;

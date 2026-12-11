@@ -5,7 +5,9 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, salaryDue, unitPrice, atWork,
   rankChainsForHouse, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove,
 } from '../../engine/src/index.js';
+import type { UndoLog } from '../../engine/src/index.js';
 import type { Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
 import { paydayError, canFreeze } from '../../engine/src/phases.js';
 import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/components.js';
@@ -26,6 +28,7 @@ import type { StaffTab, HireNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
 import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
 import type { Bot, Difficulty } from '../../ai/src/index.js';
+import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, undoOnline, onlineSetupHtml, drawOnline, lobbyHtml, onlineBox, waitingHtml, leaveOnline, hostOnline, canHostOnline, rejoining, startOnline } from './online.js';
 
 // ---------------------------------------------------------------- app state
 
@@ -33,7 +36,8 @@ export interface Settings { cover: boolean; anim: boolean; bigText: boolean }
 
 export const app = {
   game: null as GameState | null,
-  history: [] as GameState[],
+  /** Moves that can still be taken back (the engine decides: only moves that revealed nothing new). */
+  undo: null as UndoLog | null,
   colours: {} as Record<string, string>,
   settings: { cover: true, anim: true, bigText: false } as Settings,
   /** The player who has passed the hand-off cover and is looking at the screen. */
@@ -74,12 +78,13 @@ export interface BotSeat { difficulty: Difficulty; personality?: string }
 const SAVE = 'fcm-save-v1';
 
 function save() {
-  if (!app.game || tutorial.on) return;
+  // an online game is kept by its record in the shared store, not in this browser
+  if (!app.game || tutorial.on || isOnline()) return;
   try {
-    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, history: app.history.slice(-40), colours: app.colours, settings: app.settings, seenLog: app.seenLog, bots: app.bots }));
+    localStorage.setItem(SAVE, JSON.stringify({ game: app.game, undo: app.undo, colours: app.colours, settings: app.settings, seenLog: app.seenLog, bots: app.bots }));
   } catch { /* storage full or blocked: play on */ }
 }
-function loadSave(): { game: GameState; history: GameState[]; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number>; bots?: Record<string, BotSeat> } | null {
+function loadSave(): { game: GameState; undo?: UndoLog | null; colours: Record<string, string>; settings: Settings; seenLog?: Record<string, number>; bots?: Record<string, BotSeat> } | null {
   try {
     const raw = localStorage.getItem(SAVE);
     return raw ? JSON.parse(raw) : null;
@@ -104,15 +109,21 @@ export function decision(): Decision | null {
   const all = getPendingDecisions(app.game);
   // in the tutorial the screen always belongs to the learner; their decision comes first
   if (tutorial.on) return all.find((x) => x.player === ME) ?? all[0] ?? null;
+  // online: this screen's own choice first, whoever else is choosing at the same time
+  if (isOnline()) return all.find((x) => control(x.player) === 'local') ?? all.find((x) => !isBot(x.player)) ?? all[0] ?? null;
   // people before computer players: bots answer their own secret choices in the background
   return all.find((x) => !isBot(x.player)) ?? all[0] ?? null;
 }
 export const actor = () => decision()?.player ?? null;
+/** The decision, if it is this screen's to make: online, someone elsewhere may be the one deciding. */
+const myDecision = (): Decision | null => { const d = decision(); return d && (!isOnline() || control(d.player) === 'local') ? d : null; };
 export const isBot = (id: string | null | undefined) => !!id && !tutorial.on && !!app.bots[id];
 const humans = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => !isBot(id));
 /** The player whose eyes the screen shows. While a computer player acts, the last person to look keeps the screen. */
 const viewer = () => {
   if (tutorial.on) return ME;
+  // online, a screen only ever shows its own player's eyes (nobody's, when watching)
+  if (isOnline()) return onlineViewer();
   const a = actor();
   if (a && !isBot(a)) return a;
   const h = humans();
@@ -121,6 +132,7 @@ const viewer = () => {
 const view = () => getPlayerView(G(), viewer());
 
 function needCover(): boolean {
+  if (isOnline()) return false;
   const a = actor();
   // only needed when the screen passes between two people
   return !!a && !isBot(a) && app.settings.cover && !tutorial.on && humans().length > 1 && app.seenBy !== a;
@@ -138,14 +150,13 @@ function resetTransient() {
 
 export function act(a: Action) {
   const before = G();
-  const r = tryApplyAction(before, a);
+  const r = isOnline() ? playOnline(a) : tryApplyAction(before, a);
   if (!r.ok) {
     app.msg = r.error;
     render();
     return;
   }
-  app.history.push(before);
-  if (app.history.length > 60) app.history.shift();
+  app.undo = recordMove(app.undo ?? newUndoLog(before), before, a, r);
   app.game = r.state;
   if (!isBot(a.player)) app.seenLog[a.player] = r.state.log.length;
   // keep a half-built choice (e.g. a structure draft) when it was a computer player who moved
@@ -157,17 +168,27 @@ export function act(a: Action) {
   tutorialHook('action', a);
 }
 
+/** Undo works only inside your own turn: once you end your turn, play passes on and it is locked in. */
 function canUndo(): boolean {
-  const prev = app.history[app.history.length - 1];
-  if (!prev || !app.game) return false;
-  const pd = getPendingDecisions(prev)[0];
-  const cur = decision();
-  return !!pd && !!cur && pd.player === cur.player && prev.phase === G().phase && prev.turn === G().turn && !pd.simultaneous;
+  if (isOnline()) return canUndoOnline();
+  const who = actor();
+  if (!who || isBot(who) || !app.game || !app.undo) return false;
+  return engineCanUndo(app.undo, who);
 }
 
 function undo() {
   if (!canUndo()) return;
-  app.game = app.history.pop()!;
+  if (isOnline()) {
+    // online, the move taken back is recorded like any other, and every page takes it back the same way
+    const st = undoOnline();
+    if (!st) return;
+    app.game = st;
+  } else {
+    const r = undoMove(app.undo!, actor()!);
+    if (!r) return;
+    app.game = r.state;
+    app.undo = r.log;
+  }
   resetTransient();
   fxClear();
   save();
@@ -253,6 +274,8 @@ function botPlan(id: string): { name: string; reason: string; blurb: string } | 
 /** Let one computer player act after a short pause, so people can follow along. */
 function scheduleBots() {
   if (botTimer || tutorial.on || app.botsPaused || !app.game || app.screen !== 'game' || app.game.phase === 'game_over') return;
+  // online, the computer players move only on the page keeping the game
+  if (!runsBots()) return;
   const d = getPendingDecisions(app.game).find((x) => isBot(x.player));
   if (!d) return;
   // While a person is choosing (including secret choices made at the same time), the computer players
@@ -260,7 +283,7 @@ function scheduleBots() {
   if (decision() && !isBot(decision()!.player)) return;
   botTimer = window.setTimeout(() => {
     botTimer = 0;
-    if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game') return;
+    if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game' || !runsBots()) return;
     // let the last move's animation (sales, a milestone) finish before the next move, so nothing piles up
     if (fxBusy()) { botTimer = window.setTimeout(() => { botTimer = 0; scheduleBots(); }, 150); return; }
     const now = getPendingDecisions(app.game).find((x) => isBot(x.player));
@@ -289,8 +312,13 @@ const root = () => document.getElementById('app')!;
 
 export function render() {
   document.body.classList.toggle('big-text', app.settings.bigText);
+  if (isOnline() && !app.game) {
+    root().innerHTML = lobbyHtml();
+    return;
+  }
   if (app.screen === 'setup' || !app.game) {
     root().innerHTML = setupScreen();
+    drawOnline(true);
     renderCoach();
     return;
   }
@@ -320,14 +348,14 @@ export function render() {
   }
   const v = view();
   const hire = hireNow(v);
-  if (hire && d && !tutorial.on && app.staffAuto !== `${s.turn}|${d.player}`) { app.staffAuto = `${s.turn}|${d.player}`; app.staff = 'hire'; }
+  if (hire && d && app.staffAuto !== `${s.turn}|${d.player}`) { app.staffAuto = `${s.turn}|${d.player}`; app.staff = 'hire'; }
   if (app.staff === 'hire' && !hire) app.staff = null; // opened for hiring: hiring is over
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
-<div class="side"><div class="sidescroll">${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
-${app.staff && !activeChoice() ? staffBoard(v, app.staff, hire) : ''}</div>`; // the board steps aside while another choice (its buttons, its map squares) is open
+<div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
+${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}</div>`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -371,12 +399,12 @@ function topbar(v: GameState): string {
 <span class="chip">${esc(phaseName(v.phase))}</span>
 <span class="chip" data-tip="kw:reserve">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
-<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn">↶ Undo</button>
+<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
 ${Object.keys(app.bots).length && !tutorial.on ? `<button class="tb" data-do="toggle-bots" title="Pause or resume the computer players">${app.botsPaused ? '▶ Computer players' : '⏸ Computer players'}</button>` : ''}
-<button class="tb" data-do="menu-new">Menu</button>
+<button class="tb" data-do="menu-new"${isOnline() ? ' title="Leave the online game: it goes on, and you can come back to it from Play online"' : ''}>${isOnline() ? 'Leave' : 'Menu'}</button>
 <span class="turn">${turn}</span>`;
 }
 
@@ -391,7 +419,7 @@ function currentStep(): Step | null {
 
 function activeChoice(): Choice | null {
   if (app.choice) return app.choice;
-  const d = decision();
+  const d = myDecision();
   if (d?.kind === 'placeInitialRestaurant') {
     const all = getLegalActions(G(), d.player).filter((a) => a.type === 'placeInitialRestaurant');
     if (all.length) return { title: 'First restaurant', all, picked: [] };
@@ -563,7 +591,7 @@ function face(card: Card | { id: string; type: EmployeeType }, opts: { cls?: str
 
 /** Cards that have something to do now (working phase), by card id -> actions. */
 function workingSources(): Map<string, Action[]> {
-  const d = decision();
+  const d = myDecision();
   const out = new Map<string, Action[]>();
   if (d?.kind !== 'working') return out;
   for (const a of getLegalActions(G(), d.player, { allDurations: true })) {
@@ -629,7 +657,7 @@ function hiresLeft(v: GameState, p: PlayerState): number {
 }
 /** Hiring the person at the screen can do right now (null if none, or a computer player is deciding). */
 function hireNow(v: GameState): HireNow | null {
-  const d = decision();
+  const d = myDecision();
   if (d?.kind !== 'working' || app.bots[d.player]) return null;
   const hires = workingSources().get('hire');
   if (!hires?.length) return null;
@@ -799,6 +827,7 @@ function nowPanel(v: GameState): string {
     if (v.phase === 'game_over') return `<div class="box now"><h3>Game over</h3><p>${who(v.ranking![0])} wins with ${money(playerOf(v, v.ranking![0]).cash)}.</p><button class="primary" data-do="menu-new">New game</button></div>`;
     return `<div class="box now">${phasePills(v)}<p>Working…</p></div>`;
   }
+  if (isOnline() && control(d.player) === 'remote') return `<div class="box now">${phasePills(v)}${waitingHtml(d.player)}</div>`;
   if (tutorial.on && d.player !== ME) return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>Watch the map and the log: their moves appear as they make them.</p></div>`;
   if (isBot(d.player)) {
     const seat = app.bots[d.player];
@@ -835,7 +864,7 @@ ${plan ? `<p><b>Plan: ${esc(plan.name)}</b> — ${esc(plan.reason)}. <span class
       body = head(`${who(p.id)}: restructure`, v.turn === 1 ? 'Turn 1: you only have your CEO. Lock in and hire your first employee in the 9 to 5 phase.' : `Choose who works this turn, in secret. The CEO has ${v.ceoSlots} <span class="kw" data-kw="slots">slots</span>; managers add more for people under them. Everyone else waits on the <span class="kw" data-kw="beach">beach</span>.`)
         + (err ? `<div class="warn">${esc(err)}</div>` : '') + (over ? '<div class="warn">Too many people for the slots: if you lock this in, only your CEO works this turn.</div>' : '')
         + structureGrabs(p, draft, !!err)
-        + `<div class="actions"><button class="primary${lockMs.length ? ' msbtn' : ''}" data-do="lock-structure" ${err ? 'disabled' : ''}>Lock in (${draft.length} at work)${flag(lockMs)}</button>
+        + `<div class="actions"><button class="primary${lockMs.length ? ' msbtn' : ''}" data-do="lock-structure" ${err ? 'disabled' : ''}>Lock in (${draft.length} at work) and end your turn${flag(lockMs)}</button>
 <div class="bar"><button data-do="draft-auto">Fill slots for me</button><button data-do="draft-last">Same as last turn</button><button data-do="draft-clear">Clear</button></div></div>`;
       break;
     }
@@ -844,6 +873,16 @@ ${plan ? `<p><b>Plan: ${esc(plan.name)}</b> — ${esc(plan.reason)}. <span class
       const slots = (ev?.openSlots ?? {}) as Record<string, number>;
       body = head(`${who(p.id)}: pick your turn order`, `Chains with the most open slots pick first. You have ${slots[p.id] ?? openSlots(v, p)} open slots.`)
         + `<div class="actions">${v.orderChoices.map((c, i) => c === null ? `<button data-order="${i}">Go ${ordinal(i + 1)}</button>` : `<button disabled>${ordinal(i + 1)}: ${esc(playerOf(v, c).name)}</button>`).join('')}</div>`;
+      break;
+    }
+    case 'endTurn': {
+      const mine = [...v.log].reverse().find((e) => e.player === p.id && ['placeInitialRestaurant', 'passInitialRestaurant', 'chooseTurnOrder'].includes(e.type));
+      const what = !mine ? 'Your choice is made.'
+        : mine.type === 'placeInitialRestaurant' ? 'Your first restaurant is on the map.'
+        : mine.type === 'passInitialRestaurant' ? 'You chose to open after the others.'
+        : `You chose to go ${ordinal((mine.position as number) + 1)}.`;
+      body = head(`${who(p.id)}: end your turn?`, `${what} Play passes to the next player when you end your turn; until then you can still undo it.`)
+        + `<div class="actions"><button class="primary" data-do="end-turn">End your turn ›</button><button data-do="undo">↶ Undo</button></div>`;
       break;
     }
     case 'working':
@@ -892,7 +931,8 @@ function workingPanel(v: GameState, p: PlayerState): string {
   return `${phasePills(v)}<h3>${who(p.id)}: working 9 to 5</h3>${steps}${upForGrabs([...new Set(grabs)], 'One of your moves right now would claim')}
 <p>Each person at work acts once, step by step. Acting in a later step closes the earlier ones.</p>
 <div class="actions">${groups.join('') || '<span class="dim">Nobody has anything left to do in this or later steps.</span>'}
-<div class="grp">&nbsp;</div><button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">${nextName} ›${flag(endMs)}</button></div>`;
+<div class="grp">&nbsp;</div><button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">${nextName} ›${flag(endMs)}</button>${last ? '' : '<button data-do="end-turn" title="Skip the remaining steps and pass play on">End your turn now</button>'}
+<p class="dim">You can undo any move until you end your turn.</p></div>`;
 }
 
 /** Milestones this line-up claims when revealed, and any a fuller line-up could claim instead. */
@@ -920,7 +960,7 @@ function paydayPanel(v: GameState, p: PlayerState): string {
 <div class="bar"><span class="chip">Salaries $${due.gross}</span>${due.discount ? `<span class="chip gold">Discount −$${due.discount}</span>` : ''}<span class="chip big">You pay $${due.due}</span><span class="chip">Cash ${money(real.cash)}</span></div>
 ${err ? `<div class="warn">${esc(err)}</div>` : ''}
 <div class="actions">${list ? `<div class="grp">Tap to fire</div>${list}` : '<span class="dim">Nobody on a salary.</span>'}
-<button class="primary${payMs.length ? ' msbtn' : ''}" data-do="pay" ${err ? 'disabled' : ''}>Pay $${due.due}${fire.length ? ` and fire ${fire.length}` : ''}${flag(payMs)}</button></div>`;
+<button class="primary${payMs.length ? ' msbtn' : ''}" data-do="pay" ${err ? 'disabled' : ''}>Pay $${due.due}${fire.length ? ` and fire ${fire.length}` : ''}, end your turn${flag(payMs)}</button></div>`;
 }
 
 function greedyKeep(p: PlayerState): Partial<Record<Good, number>> {
@@ -936,7 +976,7 @@ function freezerPanel(v: GameState, p: PlayerState): string {
 <button data-keep="${g}" data-d="-1">−</button><span class="chip">${app.keep[g] ?? 0} / ${p.goods[g]}</span><button data-keep="${g}" data-d="1">+</button></div>`).join('');
   const frMs = total > FREEZER_CAPACITY ? [] : claims(G(), [{ type: 'freezer', player: p.id, keep: { ...app.keep } }]);
   return `${phasePills(v)}<h3>${who(p.id)}: cleanup</h3>${upForGrabs(frMs, 'Throwing this away claims')}<p>Your freezer keeps up to ${FREEZER_CAPACITY} items. Everything else is thrown away.</p>${rows}
-<div class="actions"><button class="primary${frMs.length ? ' msbtn' : ''}" data-do="freeze" ${total > FREEZER_CAPACITY ? 'disabled' : ''}>Keep ${total}, throw the rest away${flag(frMs)}</button></div>`;
+<div class="actions"><button class="primary${frMs.length ? ' msbtn' : ''}" data-do="freeze" ${total > FREEZER_CAPACITY ? 'disabled' : ''}>Keep ${total}, throw the rest away, end your turn${flag(frMs)}</button></div>`;
 }
 
 function finalTable(v: GameState): string {
@@ -946,7 +986,8 @@ function finalTable(v: GameState): string {
 
 // ---------------------------------------------------------------- setup screen
 
-interface SeatSetup { name: string; bot?: BotSeat }
+/** A seat on the first screen: a person here, a computer player, or (online) someone elsewhere. */
+interface SeatSetup { name: string; bot?: BotSeat; remote?: boolean }
 let seats: SeatSetup[] = [{ name: 'Sam' }, { name: 'Computer 1', bot: { difficulty: 'normal' } }];
 /** Next free "Computer N" name. */
 const computerName = () => { let n = 1; while (seats.some((x) => x.name === `Computer ${n}`)) n++; return `Computer ${n}`; };
@@ -958,14 +999,14 @@ function setupScreen(): string {
   const saved = loadSave();
   const seatRows = seats.map((s, i) => `<div class="row seat"><span class="dot" style="background:${COLOUR_HEX[PLAYER_COLOURS[i]]}"></span>
 <input data-seat="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name of player ${i + 1}">
-<select data-seatkind="${i}" aria-label="Who plays seat ${i + 1}"><option value="human" ${s.bot ? '' : 'selected'}>Person</option><option value="bot" ${s.bot ? 'selected' : ''}>Computer</option></select>
+<select data-seatkind="${i}" aria-label="Who plays seat ${i + 1}"><option value="human" ${s.bot || s.remote ? '' : 'selected'}>Person</option><option value="bot" ${s.bot ? 'selected' : ''}>Computer</option>${canHostOnline() || s.remote ? `<option value="remote" ${s.remote ? 'selected' : ''}>Online player</option>` : ''}</select>
 ${s.bot ? `<select data-seatlevel="${i}" aria-label="Computer player difficulty">${DIFFICULTY_IDS.map((id) => `<option value="${id}" ${s.bot!.difficulty === id ? 'selected' : ''}>${cap(id)}</option>`).join('')}</select>` : ''}
 ${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}
 </div>`).join('');
   const mods = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => `<label><input type="checkbox" data-mod="${m.id}" ${modules.includes(m.id) ? 'checked' : ''}><span>${esc(m.name)}<small class="dim">${esc(m.summary)}</small></span></label>`).join('');
   return `<div class="setup">${img('screen-title', 'hero')}<h1>Food Chain Magnate</h1>
 <p class="lead">Run a fast-food chain: hire and train staff, market burgers, pizza and drinks, and sell to the houses of the city. The richest chain when the bank runs out of money for the second time wins.</p>
-${saved?.game ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
+${saved?.game && !rejoining() ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
 <div class="row"><button data-do="tutorial">New to the game? Play the tutorial</button></div>
 <h2>Players (2–5)</h2><p class="dim">People share this screen. Computer players take their own turns and pick their own strategy as the game goes, from the map and what their rivals do.</p>${seatRows}
 ${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person</button><button data-do="seat-add-bot">+ Add a computer player</button></div>' : ''}
@@ -973,17 +1014,22 @@ ${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person
 <label><input type="radio" name="variant" data-variant="introductory" ${variant === 'introductory' ? 'checked' : ''}> Introductory <small class="dim">(no milestones, no salaries, no reserve; ends when the bank first breaks)</small></label></div>
 ${variant === 'standard' ? `<details><summary class="dim">Expansion modules</summary><div class="mods">${mods}</div></details>` : ''}
 <h2>Screen</h2><div class="row"><label><input type="checkbox" data-set="cover" ${app.settings.cover ? 'checked' : ''}> Hand-off screen between players (hides secret choices)</label></div>
-<div class="row" style="margin-top:14px"><button class="primary" data-do="start">${seats.every((x) => x.bot) ? 'Watch the computer players' : 'Start the game'}</button></div></div>`;
+<div class="row" style="margin-top:14px"><button class="primary" data-do="start">${seats.some((x) => x.remote) ? 'Open an online game' : seats.every((x) => x.bot) ? 'Watch the computer players' : 'Start the game'}</button></div>
+${app.msg && app.screen === 'setup' ? `<div class="warn">${esc(app.msg)}</div>` : ''}${onlineSetupHtml()}</div>`;
 }
 
 function startGame() {
+  if (seats.some((x) => x.remote)) {
+    // someone elsewhere plays a seat: the game opens in a lobby, where they take their seats
+    return hostOnline(seats.map((x, i) => ({ name: x.name.trim() || `Player ${i + 1}`, kind: x.remote ? 'remote' : x.bot ? 'ai' : 'local', ...(x.bot ? { bot: { difficulty: x.bot.difficulty } } : {}) })), variant, modules);
+  }
   const players = seats.map((s, i) => ({ id: `p${i + 1}`, name: s.name.trim() || `Player ${i + 1}` }));
   const content = { expansion: modules.length > 0, modules: [...modules] };
   app.game = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), variant, content });
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
   app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { difficulty: s.bot.difficulty }]] : [])));
   app.botsPaused = false;
-  app.history = [];
+  app.undo = newUndoLog(app.game!);
   app.seenBy = null;
   app.seenLog = {};
   app.focus = null;
@@ -1000,7 +1046,7 @@ export function startCustomGame(g: GameState, colours: Record<string, string>) {
   app.bots = {};
   app.botsPaused = false;
   app.colours = colours;
-  app.history = [];
+  app.undo = newUndoLog(g);
   app.seenBy = null;
   app.seenLog = {};
   app.focus = null;
@@ -1066,7 +1112,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'continue': {
       const s = loadSave();
       if (!s) return;
-      app.game = s.game; app.history = s.history ?? []; app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
+      app.game = s.game; app.undo = s.undo ?? newUndoLog(s.game); app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
       app.bots = s.bots ?? {}; app.botsPaused = false;
       resetTransient();
       return render();
@@ -1088,6 +1134,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'seat-remove': seats.splice(Number(el.dataset.i), 1); return render();
     case 'uncover': app.seenBy = actor(); app.trayPlayer = null; app.seenLog[app.seenBy!] = G().log.length; save(); render(); tutorialHook('uncover'); return;
     case 'menu-new':
+      if (isOnline()) return leaveOnline();
       if (app.game && app.game.phase !== 'game_over' && !tutorial.on && !confirmLeave()) return;
       tutorial.on = false;
       app.screen = 'setup';
@@ -1114,6 +1161,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     }
     case 'pass-restaurant': return act({ type: 'passInitialRestaurant', player: d!.player });
     case 'end-step': return act({ type: 'endStep', player: d!.player });
+    case 'end-turn': return act({ type: 'endTurn', player: d!.player });
     case 'lock-structure': return act({ type: 'submitStructure', player: d!.player, structure: app.draft ?? [] });
     case 'draft-clear': app.draft = []; app.selCard = null; return render();
     case 'draft-last': app.draft = lastStructure(G(), playerOf(G(), d!.player)); return render();
@@ -1217,6 +1265,7 @@ document.addEventListener('change', (ev) => {
   if (a) {
     const wasDefault = a.bot ? /^Computer \d$/.test(a.name) : /^Player \d$/.test(a.name);
     a.bot = t.value === 'bot' ? { difficulty: 'normal' } : undefined;
+    a.remote = t.value === 'remote' || undefined;
     if (wasDefault) a.name = a.bot ? computerName() : `Player ${seats.indexOf(a) + 1}`;
     return render();
   }
@@ -1293,8 +1342,49 @@ function moveTip(ev: MouseEvent) {
 export { G, playerOf, viewer, nowPanel };
 void applyAction; void canFreeze; void goodWord; void campaignIcon; void remaining;
 
-(window as unknown as { __fcm: unknown }).__fcm = { app, decision, actor, isBot };
+// ---------------------------------------------------------------- online play (online.ts)
+
+/** A move made elsewhere in an online game, now played here too: shown as a computer player's move is. */
+export function showHeard(before: GameState, after: GameState, events: GameEvent[], player: string | null) {
+  app.game = after;
+  app.msg = '';
+  // a move taken back elsewhere may change what this screen is choosing
+  if (player === null) resetTransient();
+  render();
+  if (events.length) animate(before, after, events);
+}
+
+/** An online game is on screen from here on (or again, after catching up). */
+export function startOnlineScreen(g: GameState, bots: Record<string, BotSeat>) {
+  const first = app.screen !== 'game' || !app.game;
+  app.game = g;
+  app.bots = bots;
+  app.botsPaused = false;
+  app.undo = null;
+  app.seenBy = null;
+  app.screen = 'game';
+  if (first) { app.focus = null; app.view = { s: 1, x: 0, y: 0 }; resetTransient(); }
+  render();
+}
+
+/** Back to the first screen after leaving an online game. */
+export function leaveToSetup() {
+  app.game = null;
+  app.screen = 'setup';
+  app.bots = {};
+  resetTransient();
+  fxClear();
+  render();
+}
+
+(window as unknown as { __fcm: unknown }).__fcm = {
+  app, decision, actor, isBot, act,
+  /** For tests: a move for this player, as an easy computer player would make it. */
+  suggest: (id: string) => createBot({ difficulty: 'easy', seed: 1 }).chooseAction(G(), id),
+  online: { isOnline, control, render },
+};
 render();
+startOnline();
 loadArt().then((ok) => {
   if (!ok) return;
   if (hasArt('screen-table')) document.body.style.setProperty('--table', `url("${artUrl('screen-table')}")`);

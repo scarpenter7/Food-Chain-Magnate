@@ -18,7 +18,7 @@ interface CoachStep {
   id: string;
   title: string;
   text: string;
-  /** Element to light up. */
+  /** Element to light up; "a || b" lights the first of them that is on the page. */
   spot?: string;
   /** Show only once this is true (otherwise wait quietly). */
   when?: (s: GameState) => boolean;
@@ -55,7 +55,7 @@ const STEPS: CoachStep[] = [
     when: (s) => myKind(s) === 'placeInitialRestaurant',
     done: (s) => s.restaurants.some((r) => r.owner === ME),
     text: 'A restaurant sells to houses it can reach by road. Pick a spot near several houses. Its entrance (the small door marker) is where distance is measured from.',
-    todo: 'Click a glowing square for the entrance, then pick which way the building runs.',
+    todo: 'Click a glowing square for the entrance, pick which way the building runs, then end your turn.',
   },
   {
     id: 'company', title: 'Your company', spot: '#tray',
@@ -74,14 +74,14 @@ const STEPS: CoachStep[] = [
     when: (s) => myKind(s) === 'chooseTurnOrder',
     done: (s) => myKind(s) !== 'chooseTurnOrder',
     text: 'The chain with the most open slots picks its place in the turn order first. Going first lets you grab the best moves; ties at dinner also go to the earlier chain.',
-    todo: 'Pick a place in the turn order.',
+    todo: 'Pick a place in the turn order, then end your turn.',
   },
   {
-    id: 'hire', title: '9 to 5: hire someone', spot: '.sidefoot',
+    id: 'hire', title: '9 to 5: hire someone', spot: '.staffboard || .sidefoot',
     when: (s) => myKind(s) === 'working' && s.turn === 1,
     done: (s) => myLog(s, 'recruit', 1),
-    text: 'In the 9 to 5 phase each chain takes its turn, step by step: hire, train, marketing, food and drinks, houses, restaurants. A <b>Kitchen Trainee</b> can cook one burger or one pizza each turn: a good first hire.',
-    todo: 'Click "Kitchen Trainee" in the hire list.',
+    text: 'In the 9 to 5 phase each chain takes its turn, step by step: hire, train, marketing, food and drinks, houses, restaurants. The <b>staff cards</b> show everyone you can hire and what they do. A <b>Kitchen Trainee</b> can cook one burger or one pizza each turn: a good first hire.',
+    todo: 'Click "Hire Kitchen Trainee" on its card. (Hid the cards? "Staff cards" at the top brings them back.)',
   },
   {
     id: 'endturn', title: 'Finish your turn', spot: '.sidefoot',
@@ -103,11 +103,11 @@ const STEPS: CoachStep[] = [
     todo: 'Press "Lock in".',
   },
   {
-    id: 'hire2', title: 'Hire a marketer', spot: '.sidefoot',
+    id: 'hire2', title: 'Hire a marketer', spot: '.staffboard || .sidefoot',
     when: (s) => s.turn === 2 && myKind(s) === 'working',
     done: (s) => myLog(s, 'recruit', 2) || s.turn > 2,
     text: 'Without demand there are no sales. A <b>Marketing Trainee</b> can put up a billboard that makes nearby houses want one kind of food or drink.',
-    todo: 'Hire a Marketing Trainee.',
+    todo: 'Click "Hire Marketing Trainee" on its card.',
   },
   {
     id: 'cook', title: 'Cook', spot: '.sidefoot',
@@ -271,7 +271,7 @@ export function renderCoach() {
     const n = STEPS.indexOf(st) + 1;
     box.innerHTML = `<span class="n">${n} / ${STEPS.length}</span><h3>${esc(st.title)}</h3><p>${st.text}</p>${st.todo ? `<p class="do">${esc(st.todo)}</p>` : ''}
 <div class="cbar"><button data-tut="hide" class="dim">Hide</button><button data-tut="quit" class="dim">Leave tutorial</button>${st.done ? '' : `<button data-tut="next" class="primary">${n === STEPS.length ? 'Play on' : 'Next'}</button>`}</div>`;
-    if (st.spot) document.querySelector(st.spot)?.classList.add('spot');
+    if (st.spot) for (const sel of st.spot.split('||')) { const el = document.querySelector(sel.trim()); if (el) { el.classList.add('spot'); break; } }
     if (st.spot === '.sidescroll') box.classList.add('left');
   } else if (tip) {
     box.innerHTML = `<h3>${esc(tip.title)}</h3><p>${tip.text}</p><div class="cbar"><button data-tut="tip" data-id="${tip.id}" class="primary">Got it</button></div>`;

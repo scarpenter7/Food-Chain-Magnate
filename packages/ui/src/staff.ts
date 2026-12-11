@@ -82,7 +82,7 @@ export function staffBoard(v: GameState, tab: StaffTab, hire: HireNow | null): s
   if (showTab === 'hire') {
     const entry = types.filter((t) => EMPLOYEES[t].entryLevel);
     entry.sort((a, b) => Number(hire!.options.has(b)) - Number(hire!.options.has(a)));
-    body = `<p class="slead">You can hire <b>${hire!.left}</b> more ${hire!.left === 1 ? 'person' : 'people'} this turn. New staff start on the <span class="kw" data-kw="beach">beach</span> and can work from next turn, or be trained first. Only entry-level cards can be hired.</p>
+    body = `<p class="slead">You can hire <b>${hire!.left}</b> more ${hire!.left === 1 ? 'person' : 'people'} this turn. New staff start on the <span class="kw" data-kw="beach">beach</span> and work from next turn.</p>
 <div class="sgrid">${entry.map((t) => staffCard(v, t, hire, { depth: 0 })).join('')}</div>`;
   } else {
     body = LINES.map((line) => {

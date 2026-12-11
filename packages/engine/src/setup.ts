@@ -63,6 +63,7 @@ export function createGame(options: GameOptions): GameState {
     setup: { queue: [...turnOrder].reverse(), round: 1, placed: [], passed: [] },
     working: null,
     waitingFor: [],
+    awaitingEndTurn: null,
     bank: n * (variant === 'introductory' ? BANK_PER_PLAYER_INTRO : BANK_PER_PLAYER),
     bankBreaks: 0,
     basePrice: 10,

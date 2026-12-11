@@ -67,6 +67,7 @@ describe('setup', () => {
     let s = createGame({ players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], seed: 1, turnOrder: ['a', 'b'], map: twoPlayerGame().map.tiles });
     expect(s.setup!.queue[0]).toBe('b');
     s = act(s, { type: 'placeInitialRestaurant', player: 'b', topLeft: { r: 3, c: 0 }, entrance: 'NE' });
+    s = act(s, { type: 'endTurn', player: 'b' });
     // A's entrance on the same tile (0,0) is refused
     const bad = tryApplyAction(s, { type: 'placeInitialRestaurant', player: 'a', topLeft: { r: 0, c: 3 }, entrance: 'SW' });
     expect(bad.ok).toBe(false);
@@ -75,7 +76,11 @@ describe('setup', () => {
   it('lets players pass in round 1 and forces them to place in round 2', () => {
     let s = createGame({ players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], seed: 1, turnOrder: ['a', 'b'], map: twoPlayerGame().map.tiles });
     s = act(s, { type: 'passInitialRestaurant', player: 'b' });
+    s = act(s, { type: 'endTurn', player: 'b' });
     s = act(s, { type: 'placeInitialRestaurant', player: 'a', topLeft: { r: 3, c: 0 }, entrance: 'NE' });
+    // play only passes on when A ends the turn
+    expect(tryApplyAction(s, { type: 'passInitialRestaurant', player: 'b' }).ok).toBe(false);
+    s = act(s, { type: 'endTurn', player: 'a' });
     expect(s.setup!.round).toBe(2);
     expect(tryApplyAction(s, { type: 'passInitialRestaurant', player: 'b' }).ok).toBe(false);
   });

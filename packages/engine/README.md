@@ -37,6 +37,27 @@ AI players also use the exported board helpers (`roadDistances`, `costInto`, `ho
 `campaignCells`, `checkRoute`, `milestoneBonus`, `paydayError`…) so they measure things exactly as
 the rules do.
 
+## Ending turns and undo
+
+Play passes to the next player only when the current player ends their turn: `endTurn` after
+choosing a starting restaurant or a turn-order spot (the decision kind is then `endTurn`), the last
+`endStep` (or `endTurn`) in the working phase, and the submit actions of the simultaneous phases
+(structure, reserve card, payday, freezer).
+
+During your turn you can take back any of your moves; ending your turn locks them in:
+
+```ts
+let log = newUndoLog(state);
+const r = applyAction(state, action);
+log = recordMove(log, state, action, r);   // ending a turn (or revealing information) starts a fresh log
+state = r.state;
+
+if (canUndo(log, 'sam')) ({ state, log } = undoMove(log, 'sam')!);
+```
+
+The log holds a full state with every secret in it: keep it where the full state lives (host/server),
+never in one player's view.
+
 ## Turn flow
 
 Setup: starting restaurants (last to first, may pass once) → reserve cards (standard only).
@@ -44,6 +65,7 @@ Each turn: 1 restructuring (simultaneous, hidden) → 2 order of business → 3 
 at a time through `recruit → train → marketing → production → houses → restaurants` (send `endStep`
 to move on; acting in a later step closes earlier ones) → 4 dinnertime (automatic) → 5 payday
 (simultaneous) → 6 marketing (automatic) → 7 cleanup (freezer choice only if needed).
+Choosing a starting restaurant or a turn-order spot is confirmed with `endTurn`.
 
 `state.log` holds every event (sales, milestones, bank breaks…) for animation and replays.
 

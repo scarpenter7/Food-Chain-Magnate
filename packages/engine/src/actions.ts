@@ -37,6 +37,11 @@ export type Action =
   | { type: 'placeRestaurant'; player: PlayerId; cardId: string; topLeft: Pos; entrance: Corner }
   | { type: 'moveRestaurant'; player: PlayerId; cardId: string; restaurantId: string; topLeft: Pos; entrance: Corner }
   | { type: 'endStep'; player: PlayerId }
+  /**
+   * End your turn and pass play on. Needed after choosing a starting restaurant or a turn-order spot.
+   * In the working phase it ends all remaining steps at once (ending the last step does the same).
+   */
+  | { type: 'endTurn'; player: PlayerId }
   // ---- phase 5
   | { type: 'payday'; player: PlayerId; fire: string[] }
   // ---- phase 7

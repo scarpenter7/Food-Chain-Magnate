@@ -53,6 +53,8 @@ export function getLegalActions(state: GameState, playerId: PlayerId, opts: Lega
       return paydayOptions(state, p).map((fire) => ({ type: 'payday', player: p.id, fire }));
     case 'freezer':
       return [{ type: 'freezer', player: p.id, keep: greedyFreezer(p) }];
+    case 'endTurn':
+      return [{ type: 'endTurn', player: p.id }];
   }
 }
 

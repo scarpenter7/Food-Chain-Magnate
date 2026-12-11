@@ -23,6 +23,7 @@ import type { Choice, Step, Preview } from './choices.js';
 import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
+import { initPanels, splitters, sideSplitter } from './panels.js';
 import { staffBoard } from './staff.js';
 import type { StaffTab, HireNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
@@ -354,9 +355,9 @@ export function render() {
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
-<div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
-<div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
-${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}</div>`; // stands aside while a choice or the distance tool uses the map and tray
+<div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
+<div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
+${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -1400,6 +1401,7 @@ export function leaveToSetup() {
 };
 render();
 startOnline();
+initPanels();
 loadArt().then((ok) => {
   if (!ok) return;
   if (hasArt('screen-table')) document.body.style.setProperty('--table', `url("${artUrl('screen-table')}")`);

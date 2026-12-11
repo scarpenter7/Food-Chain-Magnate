@@ -35,7 +35,7 @@ input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); 
 .cover .who { font: 700 34px var(--serif); } .cover p { max-width: 440px; color: #d9d2c0; margin: 0; }
 
 /* layout: main column (top bar, map, tray) and a side column (record above, actions pinned below) */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 8px; height: 100vh; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w, 420px); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 8px; height: 100vh; }
 .topbar { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; }
 .topbar .round { font: 700 16px var(--serif); color: #f6e7c4; }
 .topbar .turn { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 700 14px var(--serif); color: #f6e7c4; }
@@ -46,10 +46,27 @@ input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); 
 .tray { position: relative; grid-column: 1; grid-row: 3; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
 .side { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .sidescroll { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
-.sidefoot { flex: 0 0 auto; max-height: 64%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.sidefoot { flex: 0 0 var(--foot-h, auto); max-height: 64%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+/* resizable panels (panels.ts): handles sit in the 8px gaps between panels */
+.split { position: relative; z-index: 25; touch-action: none; }
+.split::after { content: ''; position: absolute; border-radius: 3px; background: transparent; transition: background .12s; }
+.split:hover::after, html.resizing .split::after { background: #e3ad4e55; }
+.split.v { grid-column: 2; grid-row: 1 / span 3; justify-self: start; width: 8px; margin-left: -8px; cursor: col-resize; }
+.split.v::after { inset: 20% 2px; }
+.split.h:not(.in) { grid-column: 1; grid-row: 3; align-self: start; height: 8px; margin-top: -8px; cursor: row-resize; }
+.split.h::after { inset: 2px 30%; }
+.split.in { flex: none; height: 8px; margin: -8px 0; cursor: row-resize; }
+html.resizing, html.resizing * { user-select: none; }
+html.resizing-side, html.resizing-side * { cursor: col-resize !important; }
+html.resizing-tray, html.resizing-tray *, html.resizing-foot, html.resizing-foot * { cursor: row-resize !important; }
+/* a tray given a height scrolls inside (the choice bar above it stays outside the scroll) */
+html.tray-sized .tray { height: var(--tray-h); display: flex; flex-direction: column; padding-top: 0; }
+html.tray-sized .trayin { flex: 1; min-height: 0; overflow: auto; padding-top: 12px; }
+html.foot-sized .sidefoot { max-height: none; } html.foot-sized .sidefoot > :last-child { flex: 1 0 auto; }
 @media (max-width: 900px) {
   .layout { display: flex; flex-direction: column; height: auto; } .mapwrap { height: 62vh; }
   .side, .sidescroll, .sidefoot { display: contents; }
+  .split { display: none; } html.tray-sized .tray { height: auto; } html.tray-sized .trayin { overflow: visible; }
   .topbar { order: 0; } .mapwrap { order: 1; } .tray { order: 2; } .sidefoot > * { order: 3; } .sidescroll > * { order: 4; }
 }
 .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }

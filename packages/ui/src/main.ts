@@ -14,7 +14,8 @@ import { isManager } from '../../engine/src/data/employees.js';
 import { GOODS, WORKING_STEPS } from '../../engine/src/types.js';
 import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon, hasArt, artUrl, img, PHASE_ART, employeeArtName, milestoneArtName } from './art.js';
 import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
-import { renderMap, renderOverlay, mapSize } from './mapview.js';
+import { renderMap, renderOverlay, mapSize, S as SQ, cx as sqx, cy as sqy } from './mapview.js';
+import { distanceBetween, houseSquares as houseSqs, entranceCells as entrances } from '../../engine/src/index.js';
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
 import type { Choice, Step, Preview } from './choices.js';
 import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone } from './fx.js';
@@ -45,6 +46,8 @@ export const app = {
   stateKey: '' as string,
   trayPlayer: null as string | null,
   inspect: null as Pos | null,
+  /** The distance tool: on when not null; a and b are the two places picked (a whole house, a restaurant's entrance, or a square). */
+  measure: null as null | { a: Pos | null; b: Pos | null },
   msg: '' as string,
   menu: false,
   /** Chain picked in the player list: the map dims everyone else and the log shows only them. */
@@ -288,7 +291,7 @@ export function render() {
   const v = view();
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
-<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button></div>${inspectPanel(v)}${caption(v)}</div>
+<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
 <div class="side"><div class="sidescroll">${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
 </div>`;
@@ -373,7 +376,7 @@ function drawOverlay() {
   if (!g) return;
   let p = app.hover;
   if (!p && app.inspect) p = inspectPreview(app.inspect);
-  g.innerHTML = renderOverlay(G(), p);
+  g.innerHTML = app.measure ? measureMarks(G()) : renderOverlay(G(), p);
 }
 
 function inspectPreview(q: Pos): Preview | null {
@@ -397,11 +400,47 @@ function applyView() {
 }
 
 function caption(v: GameState): string {
+  if (app.measure) return `<div class="caption measure">${measureText(v)}</div>`;
   const st = currentStep();
   if (st) return `<div class="caption"><b>${esc(app.choice?.title ?? 'Choose')}</b> ${st.facet.ask}</div>`;
   const d = decision();
   if (d?.kind === 'working' && v.working) return `<div class="caption"><b>${esc(STEP_NAMES[v.working.step])}</b> Click a glowing card in your company, or a button on the right.</div>`;
   return '';
+}
+
+// ---- the distance tool: road distance between two places, counted by the engine exactly as at dinnertime
+
+/** What a clicked square stands for: the whole house (garden included), a restaurant's entrance, or the square itself. */
+function measurePlace(v: GameState, q: Pos): { cells: Pos[]; name: string } {
+  const cell = v.map.cells[q.r][q.c];
+  if (cell.kind === 'house' || cell.kind === 'garden') {
+    const h = v.map.houses.find((x) => (cell.houseId ? x.id === cell.houseId : x.garden?.some((g) => g.r === q.r && g.c === q.c)));
+    if (h) return { cells: houseSqs(h), name: `House ${h.number}` };
+  }
+  if (cell.kind === 'restaurant') {
+    const r = v.restaurants.find((x) => x.id === cell.restaurantId);
+    if (r) return { cells: entrances(r, false), name: `${esc(playerOf(v, r.owner).name)}'s restaurant` };
+  }
+  if (cell.kind === 'drink') return { cells: [q], name: `${cap(cell.drink ?? 'drink')} source` };
+  return { cells: [q], name: cell.kind === 'road' ? 'Road' : 'Square' };
+}
+
+function measureText(v: GameState): string {
+  const m = app.measure!;
+  if (!m.a) return '<b>Distance</b> Click the first place: a house, a restaurant, a road or any square. <span class="dim">Esc to stop</span>';
+  const A = measurePlace(v, m.a);
+  if (!m.b) return `<b>Distance</b> From ${A.name}: now click the second place.`;
+  const B = measurePlace(v, m.b);
+  const d = distanceBetween(v.map, A.cells, B.cells);
+  const what = d === Infinity ? 'no road joins them' : `<b class="big">${d}</b> tile border${d === 1 ? '' : 's'} by road`;
+  return `<b>Distance</b> ${A.name} → ${B.name}: ${what}. <span class="dim">Click again to measure another</span>`;
+}
+
+function measureMarks(v: GameState): string {
+  const m = app.measure;
+  if (!m) return '';
+  const box = (cells: Pos[], colour: string) => cells.map((q) => `<rect x="${sqx(q.c) + 1.5}" y="${sqy(q.r) + 1.5}" width="${SQ - 3}" height="${SQ - 3}" rx="4" fill="${colour}33" stroke="${colour}" stroke-width="3" pointer-events="none"/>`).join('');
+  return (m.a ? box(measurePlace(v, m.a).cells, '#ffd76a') : '') + (m.b ? box(measurePlace(v, m.b).cells, '#7fe0ff') : '');
 }
 
 function inspectPanel(v: GameState): string {
@@ -944,6 +983,12 @@ document.addEventListener('click', (ev) => {
   if (ds.drop) return placeInDraft(ds.drop);
   if (ds.pick !== undefined) { app.selCard = app.selCard === ds.card ? null : ds.card!; return render(); }
   if (ds.unplace !== undefined) return unplace(ds.card!);
+  if (ds.cell && app.measure) {
+    const [r, c] = ds.cell.split(',').map(Number);
+    const m = app.measure;
+    if (!m.a || m.b) app.measure = { a: { r, c }, b: null }; else m.b = { r, c };
+    return render();
+  }
   if (ds.cell) {
     const st = currentStep();
     if (st) {
@@ -1003,6 +1048,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'zoom-in': return zoom(1.25);
     case 'zoom-out': return zoom(0.8);
     case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
+    case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
     case 'close-inspect': app.inspect = null; return render();
     case 'clear-msg': app.msg = ''; return render();
     case 'choice-cancel': app.choice = null; app.hover = null; app.msg = ''; return render();
@@ -1136,6 +1182,7 @@ document.addEventListener('change', (ev) => {
   if (t.dataset.set === 'cover') { app.settings.cover = t.checked; save(); }
 });
 document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
   if (ev.key === 'Escape') { if (app.choice) doCommand('choice-cancel', document.body); else if (app.inspect) doCommand('close-inspect', document.body); }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); undo(); }
 });

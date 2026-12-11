@@ -28,7 +28,7 @@ export { renderAscii } from './debug.js';
 // Helpers for AI players and UIs that need to reason about the board the way the rules do.
 export { playerEntrances, milestoneBonus, hasMilestone, hasDriveIn, cfoActive, waitressPay, countAtWork } from './state.js';
 export { paydayError, canFreeze, activePlayers } from './phases.js';
-export { roadDistances, costInto, houseSquares, blockOf } from './map.js';
+export { roadDistances, costInto, houseSquares, blockOf, distanceBetween } from './map.js';
 export {
   campaignCells,
   availableCampaignNumbers,

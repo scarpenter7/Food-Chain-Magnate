@@ -238,3 +238,8 @@ img.victory { display: block; width: 100%; max-height: 130px; object-fit: cover;
 .tippic { display: block; width: 120px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 14%; border-radius: 6px; float: right; margin: 0 0 6px 10px; }
 .tippic.wide { float: none; width: 100%; aspect-ratio: 4 / 3; margin: 0 0 6px; }
 .msart { border-radius: 10px; border: 2px solid #ffd76a; display: block; }
+
+/* the distance tool */
+.mapctl button.on { background: var(--accent); color: #241803; border-color: #f3cf80; font-weight: 700; }
+.caption.measure { pointer-events: none; border-color: #ffd76a; }
+.caption.measure b.big { font: 700 20px var(--serif); color: #ffd76a; margin: 0 2px; }

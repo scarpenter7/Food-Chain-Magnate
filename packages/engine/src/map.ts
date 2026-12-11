@@ -194,7 +194,7 @@ export function roadEntries(map: MapState, from: Pos): { node: RoadNode; cost: n
 }
 
 /** Cheapest cost (tile borders crossed) from a set of start squares to every road node. */
-export function roadDistances(map: MapState, starts: Pos[]): Map<string, { node: RoadNode; cost: number }> {
+export function roadDistances(map: MapState, starts: Pos[], seeds: { node: RoadNode; cost: number }[] = []): Map<string, { node: RoadNode; cost: number }> {
   const best = new Map<string, { node: RoadNode; cost: number }>();
   const deque: { node: RoadNode; cost: number }[] = [];
   const push = (node: RoadNode, cost: number) => {
@@ -205,6 +205,7 @@ export function roadDistances(map: MapState, starts: Pos[]): Map<string, { node:
     deque.push({ node, cost });
   };
   for (const s of starts) for (const e of roadEntries(map, s)) push(e.node, e.cost);
+  for (const s of seeds) push(s.node, s.cost);
   // 0-1 BFS (costs are 0 or 1); a simple priority by re-sorting is enough for these sizes.
   while (deque.length) {
     deque.sort((a, b) => a.cost - b.cost);
@@ -227,6 +228,25 @@ export function costInto(map: MapState, dist: Map<string, { node: RoadNode; cost
       if (!d || !canExit(d.node, exitSide)) continue;
       best = Math.min(best, d.cost + crossing(n.pos, target));
     }
+  }
+  return best;
+}
+
+/**
+ * Road distance between two groups of squares, counted the way dinnertime counts it: tile borders crossed along roads,
+ * from any square of `from` to any square of `to`. A road square in either group is already on the road (a bridge on
+ * both of its axes). 0 when the groups share a square; Infinity when no road joins them.
+ */
+export function distanceBetween(map: MapState, from: Pos[], to: Pos[]): number {
+  if (from.some((a) => to.some((b) => samePos(a, b)))) return 0;
+  const seeds = from.filter((p) => isRoad(map, p)).flatMap((pos): { node: RoadNode; cost: number }[] =>
+    map.cells[pos.r][pos.c].bridge ? (['h', 'v'] as Axis[]).map((axis) => ({ node: { pos, axis }, cost: 0 })) : [{ node: { pos, axis: null }, cost: 0 }]);
+  const dist = roadDistances(map, from.filter((p) => !isRoad(map, p)), seeds);
+  let best = Infinity;
+  for (const t of to) {
+    if (isRoad(map, t)) {
+      for (const axis of ['-', 'h', 'v']) { const d = dist.get(`${t.r},${t.c},${axis}`); if (d) best = Math.min(best, d.cost); }
+    } else best = Math.min(best, costInto(map, dist, t));
   }
   return best;
 }

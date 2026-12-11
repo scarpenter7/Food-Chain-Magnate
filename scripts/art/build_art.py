@@ -14,7 +14,7 @@ for the rest. The build also prints what the set still lacks.
 Needs Pillow, numpy and scipy (cut-outs; rembg too, if installed, for cleaner edges): pip install pillow numpy scipy
 """
 import argparse, json, os, re, sys
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
@@ -22,7 +22,9 @@ sys.path.insert(0, HERE)
 
 # Largest size kept for each kind of picture (width, height); pictures keep their own shape inside it.
 SIZE = {
-    'employee': (720, 900), 'milestone': (960, 720),
+    # Employees are shown on cards about 130 px wide (twice that on sharp screens): kept near that size and sharpened,
+    # because a browser squeezing a big picture 6-7 times over blurs it (Sam, 2026-12-10).
+    'employee': (360, 450), 'milestone': (960, 720),
     'ground': (1024, 1024),
     'house': (640, 640), 'drinks': (768, 768), 'restaurant': (900, 900), 'marketing': (512, 512),
     'back': (500, 700), 'bank': (960, 720), 'phase': (1600, 900), 'screen': (2560, 1440),
@@ -40,8 +42,8 @@ def group_of(name, names):
     return None
 
 
-def build(folder, out, names):
-    files = sorted(f for f in os.listdir(folder) if PICTURE.search(f))
+def build(folder, out, names, only=''):
+    files = sorted(f for f in os.listdir(folder) if PICTURE.search(f) and f.startswith(only))
     if not files: return None
     os.makedirs(out, exist_ok=True)
     made, unknown = {}, []
@@ -61,16 +63,22 @@ def build(folder, out, names):
             from city_map import tileable   # a material must repeat without a seam, whatever came back from the generator
             im = tileable(im).convert('RGBA')
         im.thumbnail(SIZE[g], Image.LANCZOS)
+        if g == 'employee':
+            im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=2))
         im.save(os.path.join(out, name + '.webp'), 'WEBP', quality=88, method=6)
         made[name] = {'w': im.width, 'h': im.height, 'group': g}
     label = open(os.path.join(folder, 'name.txt')).read().strip() if os.path.exists(os.path.join(folder, 'name.txt')) else os.path.basename(folder)
-    json.dump({'set': os.path.basename(folder), 'label': label, 'pictures': made}, open(os.path.join(out, 'manifest.json'), 'w'), indent=1)
+    mf = os.path.join(out, 'manifest.json')
+    if only and os.path.exists(mf):   # a partial rebuild keeps the rest of the set's manifest
+        old = json.load(open(mf))['pictures']; old.update(made); made = old
+    json.dump({'set': os.path.basename(folder), 'label': label, 'pictures': made}, open(mf, 'w'), indent=1)
     return made, unknown
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', default=os.path.join(ROOT, 'public', 'art'))
+    ap.add_argument('--only', default='', help='rebuild only pictures whose name starts with this, e.g. employee-')
     a = ap.parse_args()
     names = json.load(open(os.path.join(ROOT, 'docs', 'art-names.json')))
     art = os.path.join(ROOT, 'art')
@@ -78,7 +86,7 @@ def main():
     for d in sorted(os.listdir(art)):
         folder = os.path.join(art, d)
         if not os.path.isdir(folder) or d == 'comfy-raw': continue
-        r = build(folder, os.path.join(a.out, d), names)
+        r = build(folder, os.path.join(a.out, d), names, a.only)
         if r is None: continue
         made, unknown = r
         sets.append(d)

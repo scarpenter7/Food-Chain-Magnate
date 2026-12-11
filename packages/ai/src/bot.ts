@@ -20,7 +20,8 @@ import {
 } from './decisions.js';
 import { firstHire, openingFor } from './openings.js';
 import { DIFFICULTIES, PERSONALITIES, type Difficulty, type PersonalityId } from './personalities.js';
-import type { Opening } from './personalities.js';
+import type { Opening, Personality } from './personalities.js';
+import { choosePlan, PLANS, planPersonality, type PlanChoice, type PlanId, type PlanMemory } from './strategy.js';
 
 export interface BotOptions {
   personality?: PersonalityId;
@@ -36,6 +37,11 @@ export interface Bot {
   readonly difficulty: Difficulty;
   /** One legal action for `playerId`, who must have a pending decision. */
   chooseAction(state: GameState, playerId: string): Action;
+  /**
+   * The plan a dynamic bot is following now and why (null for fixed personalities, or before it
+   * has a restaurant). Does not change the bot's memory.
+   */
+  currentPlan(state: GameState, playerId: string): { plan: PlanId; name: string; reason: string; blurb: string } | null;
 }
 
 function rng(seed: number): () => number {
@@ -50,20 +56,45 @@ function rng(seed: number): () => number {
 }
 
 export function createBot(options: BotOptions = {}): Bot {
-  const personality = options.personality ?? 'adaptive';
+  const personality = options.personality ?? 'dynamic';
   const difficulty = options.difficulty ?? 'normal';
   const rand = rng(options.seed ?? 1);
   const openings = new Map<string, Opening>();
+  const plans = new Map<string, PlanMemory>();
+  const dynamic = personality === 'dynamic';
+
+  /** The bot's view of the game and, for dynamic bots, this turn's plan. */
+  function context(state: GameState, playerId: string, remember: boolean): { ctx: Ctx; plan: PlanChoice | null } {
+    // Keep only recent log entries: bots read income of the last turns, and copies stay cheap.
+    const trimmed = { ...state, log: state.log.filter((e) => (e.turn as number) >= state.turn - 3 || e.type === 'recruit') };
+    const view = getPlayerView(trimmed, playerId);
+    const make = (p: Personality) => {
+      const c = makeCtx(view, playerId, p, DIFFICULTIES[difficulty], rand);
+      const known = openings.get(playerId);
+      if (known) c.cache.set('opening', known);
+      return c;
+    };
+    let ctx = make(PERSONALITIES[personality]);
+    if (!dynamic || view.phase === 'setup_restaurants') return { ctx, plan: null };
+    const memory = plans.get(playerId);
+    let plan: PlanChoice;
+    if (memory && (memory.decided === view.turn || !remember)) {
+      // Decided once per turn, at the bot's first decision; previews report the plan in force.
+      plan = { plan: memory.plan, reason: memory.reason, scores: {} as PlanChoice['scores'] };
+    } else {
+      plan = choosePlan(ctx, memory);
+      if (remember) plans.set(playerId, { plan: plan.plan, since: memory?.plan === plan.plan ? memory.since : view.turn, decided: view.turn, reason: plan.reason });
+    }
+    // Play this turn with the plan's weights (fresh context: cached values depend on them).
+    ctx = make(planPersonality(plan.plan, openingFor(ctx)));
+    return { ctx, plan };
+  }
 
   function decide(state: GameState, playerId: string): Action {
     const decision = getPendingDecisions(state).find((d) => d.player === playerId);
     if (!decision) throw new Error(`${playerId} has nothing to decide`);
-    // Keep only recent log entries: bots read income of the last turns, and copies stay cheap.
-    const trimmed = { ...state, log: state.log.filter((e) => (e.turn as number) >= state.turn - 3 || e.type === 'recruit') };
-    const view = getPlayerView(trimmed, playerId);
-    const ctx: Ctx = makeCtx(view, playerId, PERSONALITIES[personality], DIFFICULTIES[difficulty], rand);
-    const known = openings.get(playerId);
-    if (known) ctx.cache.set('opening', known);
+    const { ctx } = context(state, playerId, true);
+    const view = ctx.state;
     const me = ctx.me;
     let action: Action | null = null;
     switch (decision.kind) {
@@ -102,13 +133,21 @@ export function createBot(options: BotOptions = {}): Bot {
         action = freezer(ctx);
         break;
     }
-    if (personality === 'adaptive' && !openings.has(playerId) && state.phase !== 'setup_restaurants') openings.set(playerId, openingFor(ctx));
+    // Lock the opening once it is played (the first hire): before that, rivals' first hires can still change it.
+    if (!PERSONALITIES[personality].opening && !openings.has(playerId) && state.log.some((e) => e.type === 'recruit' && e.player === playerId)) openings.set(playerId, openingFor(ctx));
     return action!;
   }
 
   return {
     personality,
     difficulty,
+    currentPlan(state, playerId) {
+      if (!dynamic || state.phase === 'setup_restaurants' || state.phase === 'game_over') return null;
+      const { plan } = context(state, playerId, false);
+      if (!plan) return null;
+      const p = PLANS[plan.plan];
+      return { plan: plan.plan, name: p.name, reason: plan.reason, blurb: p.blurb };
+    },
     chooseAction(state, playerId) {
       let action: Action | null = null;
       try {

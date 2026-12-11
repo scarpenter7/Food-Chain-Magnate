@@ -338,10 +338,11 @@ export function myHouses(ctx: Ctx, maxDist = 6): { house: House; dist: number }[
  * Houses where a rival's price + distance is within `margin` of ours (price war pressure).
  * Positive = contested houses where we are behind or level and a price cut would help.
  */
-export function pricePressure(ctx: Ctx): { behind: number; ahead: number } {
+export function pricePressure(ctx: Ctx): { behind: number; ahead: number; contested: number } {
   return cached(ctx, 'pressure', () => {
     let behind = 0;
     let ahead = 0;
+    let contested = 0;
     for (const { house } of myHouses(ctx, 4)) {
       const rk = ranking(ctx, house);
       if (rk.length < 2) continue;
@@ -350,10 +351,12 @@ export function pricePressure(ctx: Ctx): { behind: number; ahead: number } {
       const weight = house.demand.length ? 1 + house.demand.length * 0.5 : 0.4;
       const bestOther = rk.find((c) => c.player !== ctx.me.id)!;
       const gap = bestOther.score - mine.score;
-      if (gap <= 0 && gap >= -3) behind += weight;
-      else if (gap > 0) ahead += weight;
+      if (gap <= 0 && gap >= -3) {
+        behind += weight;
+        contested++;
+      } else if (gap > 0) ahead += weight;
     }
-    return { behind, ahead };
+    return { behind, ahead, contested };
   });
 }
 

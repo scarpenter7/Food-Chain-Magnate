@@ -79,7 +79,35 @@ restaurants, trained 2 Regional Managers and made 1 move.
 - **End game.** Once the reserve is in and the bank will break within about a turn and a half, hard
   and normal bots stop training, stop new campaigns, and fire staff who will not sell before the end.
 
-## Personalities and difficulty
+## Dynamic strategy (the default bot)
+
+Computer players in the game do not have a fixed style. Each one (`src/strategy.ts`):
+
+1. **Opens** from the map and its rivals: the billboard rush if no chain ahead of it in turn
+   order hired a marketing trainee and one billboard reaches three or more houses it would win;
+   the recruiter opening if houses cluster near it; otherwise the trainer opening.
+   (The guides say two houses are enough for the rush; in bot tournaments rushing for only one or
+   two houses lost to the recruiter opening, so the bots wait for three.)
+2. **From turn 4, re-scores five plans every turn** and plays the best one. A plan is a set of
+   weights the rest of the bot reads: which employees it values, how many campaigns it runs, how
+   hard it cuts prices, how long it keeps hiring hard.
+
+| Plan | Chosen when | Leans towards |
+|---|---|---|
+| Growth | early turns, or fewer staff than rivals | recruiters, managers, "hire 3 in one turn" |
+| Expansion | houses near it that it would win have no demand yet; good spots for another restaurant | marketeers, errand boys, local/regional managers, new houses |
+| Supply | demand it can win (its own and rivals' campaigns) is more than it can make | cooks, chefs, carts, trucks, zeppelins |
+| Price war | rivals match or beat it on price + distance at many houses near it | pricing and discount managers, waitresses |
+| Long game | many turns left (big bank, slow income) and cash to carry salaries | trainers, coaches, gurus, brand directors and radio, chefs, CFO |
+
+The plan is decided once per turn, kept for at least two turns, and then changed only when
+another plan scores clearly higher (by 25% and 3 points). Easy bots keep their opening plan.
+The UI shows each computer player's current plan and the reason under its name.
+
+The fixed personalities below are still available to the API (for tests and tournaments), but
+the game no longer offers them.
+
+## Fixed personalities and difficulty
 
 | Bot | Opening | Reserve |
 |---|---|---|
@@ -93,17 +121,22 @@ house, and has no end-game plan; **normal** adds a little noise; **hard** plays 
 
 ## Tournament results (hard bots, standard rules)
 
-`npm run tournament -- 24 all` in `packages/ai` (24 games per line; seeds 1000+):
+`npm run tournament -- 25 all` in `packages/ai` (seeds 1000+; mixed tables rotate all five bots):
 
 | Table | Result |
 |---|---|
-| Each personality vs a random player | 23-24 wins of 24 for every personality |
-| 2 players, mixed | Strategist 9/12, Ad Man 8/12, Recruiter 5/12, Trainer 2/12 |
-| 3 players, mixed | Strategist 8/18, Ad Man 6/18, Recruiter 6/18, Trainer 4/18 |
-| 4 players, mixed | Recruiter 10/24, Ad Man 6/24, Strategist 5/24, Trainer 3/24 |
-| Hard vs easy | hard 20/24 |
+| Each bot vs a random player | 24-25 wins of 25 for every bot |
+| 2 players, mixed | Ad Man 8/10, Dynamic 7/10, Recruiter 6/10, Trainer 3/10, Strategist 1/10 |
+| 3 players, mixed | Recruiter 8/15, Ad Man 7/15, Dynamic 6/15, Strategist 3/15, Trainer 1/15 |
+| 4 players, mixed | Recruiter 8/20, Ad Man 6/20, Strategist 5/20, Dynamic 3/20, Trainer 3/20 |
+| Hard vs easy | hard 17/25 |
 
-Games last 10-13 turns. The Trainer is the weakest in short games, as the guides warn.
+In a separate 30-game check (2-4 players, the dynamic bot against the fixed ones), the stricter
+billboard rule moved the dynamic bot's average finish from the middle of the table to the top
+third (average cash $215 → $286 on fresh seeds). Switching off any single plan changed little:
+the opening matters most, the plans shape the middle game.
+
+Games last 11-13 turns. The Trainer is the weakest in short games, as the guides warn.
 
 ## Known gaps
 

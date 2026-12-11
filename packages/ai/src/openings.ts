@@ -9,7 +9,7 @@ import { countOwned, milestoneOpen } from './values.js';
 
 /** Which opening this bot plays. Fixed personalities play their own; the adaptive one reads the map. */
 export function openingFor(ctx: Ctx): Opening {
-  if (ctx.persona.id !== 'adaptive') return ctx.persona.id;
+  if (ctx.persona.opening) return ctx.persona.opening;
   const key = 'opening';
   if (ctx.cache.has(key)) return ctx.cache.get(key) as Opening;
   // Decide from what the bot actually hired on turn 1, once it has, so the plan stays consistent.
@@ -24,7 +24,8 @@ export function openingFor(ctx: Ctx): Opening {
 }
 
 /**
- * "Marketing Trainee is best when two houses are close enough that one billboard reaches both";
+ * "Marketing Trainee is best when two houses are close enough that one billboard reaches both"
+ * (in play-testing it needed three);
  * "Recruiting Girl when homes are clustered"; "Trainer when early sales are difficult" (eriktwice).
  */
 /** Did a rival hire a marketing trainee on turn 1 (a billboard rush)? */
@@ -39,7 +40,9 @@ export function readMap(ctx: Ctx): Opening {
   const billboard = bestBillboardHouses(ctx);
   const won = myHouses(ctx, 3).filter(({ house }) => ranking(ctx, house)[0]?.player === ctx.me.id);
   const near = won.filter((x) => x.dist <= 1).length;
-  if (!rush && billboard >= (ctx.state.variant === 'standard' ? 1 : 2)) return 'marketer';
+  // Tested: rushing a billboard that reaches only one or two winnable houses loses to the
+  // recruiter opening (bot tournaments, docs/AI_STRATEGY.md); keep the rush for spots that reach 3+.
+  if (!rush && billboard >= 3) return 'marketer';
   if (near >= 1 || won.length >= 2) return 'recruiter';
   return 'trainer';
 }

@@ -5,7 +5,7 @@ import { createBot, runBots, PERSONALITIES } from '../src/index.js';
 import type { PersonalityId } from '../src/index.js';
 import { playGame, type Seat } from '../scripts/play.js';
 
-const ALL = Object.keys(PERSONALITIES) as PersonalityId[];
+const ALL = Object.keys(PERSONALITIES) as PersonalityId[]; // includes 'dynamic'
 const hard = (personality: PersonalityId): Seat => ({ kind: 'bot', personality, difficulty: 'hard' });
 
 describe('bots play legal, finished games', () => {

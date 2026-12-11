@@ -1,0 +1,81 @@
+# Publishes the game's own site (Firebase Hosting, https://food-chain-magnate-2b8ba.web.app) whenever the game changes:
+# builds the pictures and the site as `npm run build:site` does and puts `dist/site` live. The Claude artifact is not
+# touched by this.
+#
+# It needs one repository secret, FIREBASE_SERVICE_ACCOUNT_FOOD_CHAIN_MAGNATE_2B8BA: the key of a Google service account
+# that may deploy to the project's Hosting. `npx firebase-tools init hosting:github`, run once in a clone of this
+# repository, makes the account and stores the secret (the workflow files it offers to write are not needed).
+#
+# The database's rules (`database.rules.json`) are not published from here: that account may not change them.
+# After changing them, run `npx firebase-tools deploy --only database`.
+name: Deploy the site
+
+on:
+  push:
+    branches: [main]
+    # Only what the site is built from: notes and tests alone do not change it.
+    paths:
+      - 'packages/engine/src/**'
+      - 'packages/ai/src/**'
+      - 'packages/ui/src/**'
+      - 'packages/net/src/**'
+      - 'packages/site/**'
+      - 'art/**'
+      - 'scripts/art/**'
+      - 'docs/art-names.json'
+      - 'docs/art-prompts.md'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'firebase.json'
+      - 'firebase.config.json'
+      - '.github/workflows/deploy-site.yml'
+  workflow_dispatch:
+
+# One deploy at a time; a newer push replaces one still waiting.
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEPLOY_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_CHAIN_MAGNATE_2B8BA }}
+    steps:
+      - name: Check that the deploy key is there
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::The secret FIREBASE_SERVICE_ACCOUNT_FOOD_CHAIN_MAGNATE_2B8BA is not set. Run 'npx firebase-tools init hosting:github' once in a clone of this repository."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      # The pictures (public/art) are made from art/, as for the artifact; kept between runs while art/ is unchanged.
+      - uses: actions/cache@v4
+        id: art
+        with:
+          path: public/art
+          key: art-${{ hashFiles('art/**', 'scripts/art/build_art.py', 'docs/art-names.json', 'docs/art-prompts.md') }}
+      - if: steps.art.outputs.cache-hit != 'true'
+        run: |
+          pip install pillow numpy scipy
+          python3 scripts/art/build_art.py
+      - run: npm run build:site
+      - name: Check that the site was built
+        run: test -f dist/site/index.html && test -f dist/site/art/sets.json
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_CHAIN_MAGNATE_2B8BA }}
+          projectId: food-chain-magnate-2b8ba
+          channelId: live

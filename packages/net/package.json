@@ -1,0 +1,15 @@
+{
+  "name": "@fcm/net",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Online play for Food Chain Magnate: a game is its record of actions, kept in a shared store and replayed by the engine on every page.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

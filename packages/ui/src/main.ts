@@ -12,7 +12,7 @@ import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/com
 import { moduleOn } from '../../engine/src/data/expansion.js';
 import { isManager } from '../../engine/src/data/employees.js';
 import { GOODS, WORKING_STEPS } from '../../engine/src/types.js';
-import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon } from './art.js';
+import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon, hasArt, artUrl, img, PHASE_ART, employeeArtName, milestoneArtName } from './art.js';
 import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
 import { renderMap, renderOverlay, mapSize } from './mapview.js';
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
@@ -174,27 +174,28 @@ function animate(before: GameState, after: GameState, events: GameEvent[]) {
     return;
   }
   const steps: (() => number)[] = [];
-  const banner = (title: string, sub = '') => steps.push(() => { fxBanner(title, sub); return 1300; });
+  const scene = (name: string) => (hasArt(name) ? artUrl(name)! : '');
+  const banner = (title: string, sub = '', pic = '') => steps.push(() => { fxBanner(title, sub, pic); return pic ? 1900 : 1300; });
   let phase = before.phase;
   for (const e of events) {
-    if (e.type === 'turnStart') banner(`Turn ${e.turn}`, (e.turn as number) === 1 ? 'Everyone starts with just a CEO' : 'Restructuring');
-    if (e.type === 'bankBreak') banner('The bank breaks!', e.count === 1 ? 'Reserve cards are revealed' : 'The game ends after this dinner');
+    if (e.type === 'turnStart') banner(`Turn ${e.turn}`, (e.turn as number) === 1 ? 'Everyone starts with just a CEO' : 'Restructuring', scene('phase-restructuring'));
+    if (e.type === 'bankBreak') banner('The bank breaks!', e.count === 1 ? 'Reserve cards are revealed' : 'The game ends after this dinner', scene('screen-bank-break'));
     if (e.type === 'milestone') {
       const id = e.player as string;
       const m = e.milestone as MilestoneId;
       steps.push(() => { fxMilestone(milestoneBadge(m, 96), MILESTONES[m].name, MILESTONES[m].effect, playerOf(after, id).name, hexOf(id)); return 2600; });
     }
     if (e.type === 'sale') {
-      if (phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain'); }
+      if (phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain', scene('phase-dinnertime')); }
       steps.push(() => {
         fxFloat(`[data-house="${e.house}"]`, `+$${e.income}`, 'gold', hexOf(e.player as string));
         return 650;
       });
     }
-    if (e.type === 'noSale' && phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain'); }
+    if (e.type === 'noSale' && phase !== 'dinnertime') { phase = 'dinnertime'; banner('Dinnertime', 'Houses buy from the best chain', scene('phase-dinnertime')); }
     if (e.type === 'marketing') {
       const placed = (e.placed as { house: number; tokens: number }[]) ?? [];
-      if (phase !== 'marketing') { phase = 'marketing'; banner('Marketing', 'Campaigns create demand'); }
+      if (phase !== 'marketing') { phase = 'marketing'; banner('Marketing', 'Campaigns create demand', scene('phase-marketing-campaigns')); }
       if (placed.length) steps.push(() => {
         for (const p of placed) fxFloat(`[data-house="${p.house}"]`, `+${p.tokens} ${e.good}`, 'good');
         return 600;
@@ -203,8 +204,8 @@ function animate(before: GameState, after: GameState, events: GameEvent[]) {
     if (e.type === 'payment' && e.reason === 'salaries' && phase !== 'payday') { phase = 'payday'; }
   }
   if (before.phase !== after.phase && ['restructuring', 'order_of_business', 'working', 'payday', 'cleanup'].includes(after.phase) && !events.some((e) => e.type === 'turnStart'))
-    banner(phaseName(after.phase));
-  if (after.phase === 'game_over') banner('Game over', `${playerOf(after, after.ranking![0]).name} wins`);
+    banner(phaseName(after.phase), '', scene('phase-' + PHASE_ART[after.phase]));
+  if (after.phase === 'game_over') banner('Game over', `${playerOf(after, after.ranking![0]).name} wins`, scene('screen-victory'));
   fxQueue(steps);
 }
 
@@ -319,7 +320,7 @@ function cover(): string {
   const what = d.kind === 'submitStructure' ? 'set up your company for this turn in secret' : d.kind === 'chooseReserve' ? 'pick your bank reserve card in secret'
     : d.kind === 'payday' ? 'pay salaries' : d.kind === 'freezer' ? 'decide what goes in the freezer' : d.kind === 'chooseTurnOrder' ? 'pick your place in the turn order'
     : d.kind === 'placeInitialRestaurant' ? 'open your first restaurant' : 'take your turn';
-  return `<div class="cover"><span class="dot" style="width:46px;height:46px;background:${hexOf(a)}"></span>
+  return `<div class="cover">${hasArt('back-employee') ? `<div class="backs">${img('back-employee')}${img('back-milestone')}${img('back-bank-reserve')}</div>` : ''}<span class="dot" style="width:46px;height:46px;background:${hexOf(a)}"></span>
 <div class="who" style="color:${hexOf(a)}">${esc(p.name)}</div><p>Pass the screen to ${esc(p.name)}. ${esc(p.name)}, it's time to ${what}.</p>
 ${awayDigest(a)}<button class="primary" data-do="uncover">I'm ${esc(p.name)}, show my screen</button>
 <button data-do="menu-new" class="dim" style="margin-top:30px">Back to the start screen</button></div>`;
@@ -541,7 +542,7 @@ function tray(v: GameState): string {
   return `<div class="trayhead"><span class="dot" style="background:${hexOf(id)}"></span><b class="t">${esc(possessive(p.name))} company</b>
 <span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
 <span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>
-<span class="chip">${ICONS.restaurant(hexOf(id))} ${p.restaurantsLeft} to open</span>
+<span class="chip">${ICONS.restaurant(hexOf(id), colourOf(id))} ${p.restaurantsLeft} to open</span>
 <span class="goods">${goodsChips(p)}</span>${hireBtn}
 ${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
 ${hidden ? '<div class="dim">Setting up in secret…</div>' : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
@@ -674,7 +675,7 @@ function record(v: GameState): string {
     return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="${esc(PERSONALITIES[app.bots[p.id].personality].blurb)}">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
-<span class="chip">${ICONS.restaurant(hexOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
+<span class="chip">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
 <span class="chip">${p.cards.length + p.busy.length} staff</span>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
 <div class="bar" style="margin-top:3px">${goodsChips(p)} ${p.milestones.map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
 ${lineup(v, p)}${recapBlock(v, p)}</div>`;
@@ -698,7 +699,7 @@ ${lineup(v, p)}${recapBlock(v, p)}</div>`;
 // ---- side column: what you can do now
 
 function phasePills(v: GameState): string {
-  return `<div class="phases">${PHASES.map((p) => `<span class="phase${p.id === v.phase ? ' on' : ''}">${p.short}</span>`).join('<i>›</i>')}</div>`;
+  return `<div class="phases">${PHASES.map((p) => `<span class="phase${p.id === v.phase ? ' on' : ''}">${img('phase-icon-' + PHASE_ART[p.id], 'pi')}${p.short}</span>`).join('<i>›</i>')}</div>`;
 }
 
 function nowPanel(v: GameState): string {
@@ -728,7 +729,9 @@ function nowPanel(v: GameState): string {
       const prices = moduleOn(v.content, 'reserve_prices');
       const opts = prices ? RESERVE_PRICE_CARDS.map((x) => ({ v: x, t: `Sets the base unit price to $${x} if most agree` })) : RESERVE_CARDS.map((r) => ({ v: r.value, t: `If most pick this: ${r.ceoSlots} CEO slots after the bank breaks` }));
       body = head(`${who(p.id)}: pick a bank reserve card`, 'Chosen in secret. When the bank first runs out, everyone\'s card is revealed and added to the bank. <span class="kw" data-kw="reserve">More</span>')
-        + `<div class="actions">${opts.map((o) => `<button data-reserve="${o.v}"><b>$${o.v}</b> <span class="dim">${o.t}</span></button>`).join('')}</div>`;
+        + (hasArt('bank-reserve-100')
+          ? `<div class="reserves">${opts.map((o) => `<button data-reserve="${o.v}" class="reserve">${img(prices ? 'bank-reserve-prices' : `bank-reserve-${o.v}`) || img('back-bank-reserve')}<b>$${o.v}</b><span class="dim">${o.t}</span></button>`).join('')}</div>`
+          : `<div class="actions">${opts.map((o) => `<button data-reserve="${o.v}"><b>$${o.v}</b> <span class="dim">${o.t}</span></button>`).join('')}</div>`);
       break;
     }
     case 'submitStructure': {
@@ -845,7 +848,7 @@ function freezerPanel(v: GameState, p: PlayerState): string {
 
 function finalTable(v: GameState): string {
   const rows = v.ranking!.map((id, i) => `<tr class="${i === 0 ? 'win' : ''}"><td>${i + 1}</td><td>${who(id)}</td><td>${money(playerOf(v, id).cash)}</td><td>${playerOf(v, id).milestones.length}</td></tr>`).join('');
-  return `<div class="trayhead"><b class="t">Final standings</b></div><table class="final"><tr><th>#</th><th>Chain</th><th>Cash</th><th>Milestones</th></tr>${rows}</table>`;
+  return `${img('screen-victory', 'victory')}<div class="trayhead"><b class="t">Final standings</b></div><table class="final"><tr><th>#</th><th>Chain</th><th>Cash</th><th>Milestones</th></tr>${rows}</table>`;
 }
 
 // ---------------------------------------------------------------- setup screen
@@ -867,7 +870,7 @@ ${s.bot ? `<select data-seatbot="${i}" aria-label="Computer player style">${PERS
 ${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}
 ${s.bot ? `<small class="dim seatblurb">${esc(PERSONALITIES[s.bot.personality].blurb)}</small>` : ''}</div>`).join('');
   const mods = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => `<label><input type="checkbox" data-mod="${m.id}" ${modules.includes(m.id) ? 'checked' : ''}><span>${esc(m.name)}<small class="dim">${esc(m.summary)}</small></span></label>`).join('');
-  return `<div class="setup"><h1>Food Chain Magnate</h1>
+  return `<div class="setup">${img('screen-title', 'hero')}<h1>Food Chain Magnate</h1>
 <p class="lead">Run a fast-food chain: hire and train staff, market burgers, pizza and drinks, and sell to the houses of the city. The richest chain when the bank runs out of money for the second time wins.</p>
 ${saved?.game ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
 <div class="row"><button data-do="tutorial">New to the game? Play the tutorial</button></div>
@@ -1147,7 +1150,7 @@ function tipContent(key: string): string | null {
   if (kind === 'emp') {
     const t = id as EmployeeType;
     const terms = [...cardText(t).join(' ').matchAll(/data-kw="(\w+)"/g)].map((m) => m[1]);
-    return `<div class="tipmain"><div class="ttitle">${esc(EMPLOYEES[t].name)}</div><div class="tsub">${EMPLOYEES[t].entryLevel ? 'Entry level' : 'Trained'}${app.game ? ` · ${app.game.supply[t] ?? 0} left in the supply` : ''}</div>${cardText(t).map((l) => `<div class="tline">${l}</div>`).join('')}</div>${termsBox(terms)}`;
+    return `<div class="tipmain">${img(employeeArtName(t), 'tippic')}<div class="ttitle">${esc(EMPLOYEES[t].name)}</div><div class="tsub">${EMPLOYEES[t].entryLevel ? 'Entry level' : 'Trained'}${app.game ? ` · ${app.game.supply[t] ?? 0} left in the supply` : ''}</div>${cardText(t).map((l) => `<div class="tline">${l}</div>`).join('')}</div>${termsBox(terms)}`;
   }
   if (kind === 'kw') {
     const k = KEYWORDS[id];
@@ -1156,7 +1159,7 @@ function tipContent(key: string): string | null {
   if (kind === 'ms') {
     const m = MILESTONES[id as MilestoneId];
     const gone = app.game?.milestonesGone.includes(id as MilestoneId);
-    return `<div class="tipmain"><div class="ttitle">${esc(m.name)}</div><div class="tsub">${gone ? 'Gone: someone reached it in an earlier turn' : 'Still available'}</div><div class="tline"><b>When:</b> ${esc(m.trigger)}</div><div class="tline"><b>Reward:</b> ${esc(m.effect)}</div></div>${termsBox(['milestone'])}`;
+    return `<div class="tipmain">${img(milestoneArtName(id as MilestoneId), 'tippic wide')}<div class="ttitle">${esc(m.name)}</div><div class="tsub">${gone ? 'Gone: someone reached it in an earlier turn' : 'Still available'}</div><div class="tline"><b>When:</b> ${esc(m.trigger)}</div><div class="tline"><b>Reward:</b> ${esc(m.effect)}</div></div>${termsBox(['milestone'])}`;
   }
   return null;
 }
@@ -1196,4 +1199,8 @@ void applyAction; void canFreeze; void goodWord; void campaignIcon; void remaini
 
 (window as unknown as { __fcm: unknown }).__fcm = { app, decision, actor, isBot };
 render();
-loadArt().then((ok) => { if (ok) render(); });
+loadArt().then((ok) => {
+  if (!ok) return;
+  if (hasArt('screen-table')) document.body.style.setProperty('--table', `url("${artUrl('screen-table')}")`);
+  render();
+});

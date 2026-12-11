@@ -17,11 +17,13 @@ export function fxClear() {
   if (l) l.innerHTML = '';
 }
 
-export function fxBanner(title: string, sub = '') {
+export function fxBanner(title: string, sub = '', picture = '') {
   const l = layer();
   if (!l || !fxEnabled()) return;
   const el = document.createElement('div');
-  el.className = 'fxi banner';
+  el.className = 'fxi banner' + (picture ? ' pic' : '');
+  // with a picture (a phase scene, the bank breaking), the scene sits behind the words as a wide strip
+  if (picture) el.style.setProperty('--pic', `url("${picture}")`);
   el.innerHTML = `<div>${title}${sub ? `<small>${sub}</small>` : ''}</div>`;
   el.style.left = '50%';
   el.style.top = '38%';
@@ -38,9 +40,9 @@ export function fxBanner(title: string, sub = '') {
         { opacity: 1, transform: 'translate(-50%, -50%) scaleY(1)', offset: .8 },
         { opacity: 0, transform: 'translate(-50%, -60%) scaleY(1)' },
       ],
-    { duration: 1400, easing: 'ease-out', fill: 'forwards' },
+    { duration: picture ? 2000 : 1400, easing: 'ease-out', fill: 'forwards' },
   );
-  later(() => el.remove(), 1500);
+  later(() => el.remove(), picture ? 2100 : 1500);
 }
 
 /** Float a short text up from the element matching selector (on the map or elsewhere). */

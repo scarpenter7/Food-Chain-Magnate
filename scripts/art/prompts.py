@@ -454,6 +454,13 @@ MADE = {f: f'ComfyUI: {f}_{n:05d}_.png' for f, n in {
 }.items()}
 MADE['ground-asphalt'] += ', greyed (SDXL painted it too blue)'
 # All of these are now in art/midjourney/ under their game names; the ComfyUI file is where each came from.
+# Everything else that is in art/midjourney/ came from Sam's Midjourney batches (wave 1: 2026-12-10). Alternatives of one picture
+# are kept as <name>--2, --3... and the game mixes them (houses, gardens, apartments).
+_ART = os.path.join(ROOT, 'art', 'midjourney')
+_files = [f.rsplit('.', 1)[0] for f in os.listdir(_ART)] if os.path.isdir(_ART) else []
+for _base in {f.split('--')[0] for f in _files} - set(MADE):
+    _n = sum(1 for f in _files if f.split('--')[0] == _base)
+    MADE[_base] = 'Midjourney (wave 1)' + (f', {_n} versions, mixed in the game' if _n > 1 else '')
 
 # ------------------------------------------------------------------ the document
 
@@ -500,8 +507,7 @@ for part in PARTS:
         kind = ROLE[group or group_of(next(iter(its)))].split(':')[0].rstrip('.')
         made = sum(fname(group, i) in MADE for i in its)
         out.append(f'| {part[0].split(":")[0]} | {name} | {kind} | {len(its)} | {made or "none"} | {ar} | `{group + "-NAME" if group else "various"}` | {"ComfyUI" if part[2] == "comfy" else "Midjourney"} |')
-out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all, {len(MADE)} made so far (all in ComfyUI: the ground and the icons). '
-        'Nothing in Parts 1 to 5 is made yet.', '']
+out += ['', ', '.join(f'{total(p)} in {p[0].split(":")[0].lower()}' for p in PARTS).capitalize() + f': {sum(total(p) for p in PARTS)} pictures in all, {len(MADE)} made so far.', '']
 
 page, comfy = [], []
 for part in PARTS:
@@ -555,32 +561,26 @@ print(sum(total(p) for p in PARTS), 'prompts written:', ', '.join(f'{total(p)} {
 
 
 def check_engine():
-    """Once the engine exists, list every employee and milestone id it has that has no prompt here.
-    It looks for ids in the engine's source in either of two shapes: `id: 'burger-cook'` or a quoted kebab-case
-    key in a file whose name says employees or milestones. Adjust the patterns to the engine when it lands."""
-    engine = os.path.join(ROOT, 'src')
-    if not os.path.isdir(engine):
-        print('No engine source yet (src/): the cross-check runs once it lands.')
+    """Every employee and milestone the engine has must have a picture name here. Employees are named from the engine's
+    types (burger_cook -> employee-burger-cook, movie_star_b -> employee-b-movie-star); milestones through the UI's own
+    table (MILESTONE_ART in packages/ui/src/art.ts), which is what the game asks for."""
+    eng = os.path.join(ROOT, 'packages', 'engine', 'src', 'data')
+    if not os.path.isdir(eng):
+        print('No engine yet (packages/engine): the cross-check runs once it is there.')
         return
-    have = {g: set() for g in ('employee', 'milestone')}
-    for part in PARTS:
-        for _, group, _, _, items, *_ in sections_of(part):
-            if group in have: have[group] |= set(items)
-    found = {g: set() for g in have}
-    for dirpath, _, files in os.walk(engine):
-        for f in files:
-            if not f.endswith(('.ts', '.tsx', '.js', '.py', '.json')): continue
-            text = open(os.path.join(dirpath, f), encoding='utf-8', errors='ignore').read()
-            for g in found:
-                if g in f.lower():
-                    found[g] |= {re.sub(r'[^a-z0-9]+', '-', i.lower()).strip('-') for i in re.findall(r"""id:\s*['"]([\w -]+)['"]""", text)}
-    missing = {g: sorted(found[g] - have[g]) for g in found if found[g] - have[g]}
+    have = {fname(g, n) for p in PARTS for _, g, _, _, items, *_ in sections_of(p) for n in items}
+    want = set()
+    for t in re.findall(r"type: '(\w+)'", open(os.path.join(eng, 'employees.ts')).read()):
+        m = re.match(r'movie_star_([bcd])$', t)
+        want.add('employee-' + (f'{m.group(1)}-movie-star' if m else t.replace('_', '-')))
+    ui = os.path.join(ROOT, 'packages', 'ui', 'src', 'art.ts')
+    if os.path.exists(ui):
+        table = re.search(r'MILESTONE_ART[^{]*\{(.*?)\};', open(ui).read(), re.S)
+        want |= {'milestone-' + v for v in re.findall(r"\w+: '([\w-]+)'", table.group(1))} if table else set()
+    missing = sorted(want - have)
     if missing:
-        print('NO PROMPT YET FOR:')
-        for g, names in missing.items(): print(f'  {g}: {", ".join(names)}')
-        sys.exit(1)
-    print('Every employee and milestone the engine names has a prompt.' if any(found.values())
-          else 'Engine found, but no employee or milestone ids matched: update check_engine() to its format.')
+        print('NO PROMPT FOR:', ', '.join(missing)); sys.exit(1)
+    print(f'Every one of the engine\'s {len(want)} employees and milestones has a picture name.')
 
 
 check_engine()

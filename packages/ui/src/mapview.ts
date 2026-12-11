@@ -5,7 +5,7 @@ import type { GameState, Pos, Restaurant, Campaign } from '../../engine/src/inde
 import { MARKETING_TILES } from '../../engine/src/index.js';
 import { cornerCell } from '../../engine/src/map.js';
 import { TILE_SIZE } from '../../engine/src/data/tiles.js';
-import { goodIcon, campaignIcon, COLOUR_HEX, GOOD_HEX } from './art.js';
+import { goodIcon, goodSvg, campaignIcon, COLOUR_HEX, GOOD_HEX, hasArt, artUrl, pick } from './art.js';
 import type { Preview } from './choices.js';
 import { tilesCells } from './choices.js';
 
@@ -32,6 +32,9 @@ export function renderMap(s: GameState, look: MapLook): string {
   const { w, h } = mapSize(s);
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${w}" height="${h}" fill="#25331f"/>`);
+  if (hasArt('ground-asphalt') && hasArt('ground-lawn-1')) {
+    parts.push(paintedGround(s));
+  } else {
   // ground, one tile at a time
   for (let tr = 0; tr < s.map.rows; tr++)
     for (let tc = 0; tc < s.map.cols; tc++) {
@@ -56,25 +59,35 @@ export function renderMap(s: GameState, look: MapLook): string {
         if (isRoad(s, r + dr, c + dc)) lanes.push(`<line x1="${mx}" y1="${my}" x2="${mx + dc * S}" y2="${my + dr * S}" stroke="#e8d27a" stroke-width="1.4" stroke-dasharray="4 4"/>`);
     }
   parts.push(...roads, ...lanes);
-  // tile borders (distance is counted in tile borders crossed)
-  for (let tr = 0; tr <= s.map.rows; tr++) parts.push(`<line x1="${M}" y1="${cy(tr * TILE_SIZE)}" x2="${M + s.map.width * S}" y2="${cy(tr * TILE_SIZE)}" stroke="#0005" stroke-width="1.5"/>`);
-  for (let tc = 0; tc <= s.map.cols; tc++) parts.push(`<line x1="${cx(tc * TILE_SIZE)}" y1="${M}" x2="${cx(tc * TILE_SIZE)}" y2="${M + s.map.height * S}" stroke="#0005" stroke-width="1.5"/>`);
+  }
+  // tile borders (distance is counted in tile borders crossed): faint over painted ground, so tiles still read as one city
+  const tb = hasArt('ground-asphalt') ? 'stroke="#fff" stroke-opacity=".22" stroke-width="1" stroke-dasharray="6 5"' : 'stroke="#0005" stroke-width="1.5"';
+  for (let tr = 0; tr <= s.map.rows; tr++) parts.push(`<line x1="${M}" y1="${cy(tr * TILE_SIZE)}" x2="${M + s.map.width * S}" y2="${cy(tr * TILE_SIZE)}" ${tb}/>`);
+  for (let tc = 0; tc <= s.map.cols; tc++) parts.push(`<line x1="${cx(tc * TILE_SIZE)}" y1="${M}" x2="${cx(tc * TILE_SIZE)}" y2="${M + s.map.height * S}" ${tb}/>`);
   // drink sources
   for (const d of s.map.drinks) {
+    if (hasArt('drinks-' + d.drink)) {
+      // the source picture, standing a little larger than its square, with a small token naming the drink
+      parts.push(`<g data-drink="${d.pos.r},${d.pos.c}"><image href="${artUrl('drinks-' + d.drink)}" x="${cx(d.pos.c) - S * .3}" y="${cy(d.pos.r) - S * .45}" width="${S * 1.6}" height="${S * 1.6}" preserveAspectRatio="xMidYMax meet"/>
+<g transform="translate(${cx(d.pos.c) + S - 13},${cy(d.pos.r) + S - 13})"><circle cx="7" cy="7" r="8" fill="#fff" stroke="${GOOD_HEX[d.drink]}" stroke-width="1.6"/>${goodSvg(d.drink, 12, 1, 1)}</g></g>`);
+      continue;
+    }
     parts.push(`<g data-drink="${d.pos.r},${d.pos.c}"><rect x="${cx(d.pos.c) + 2}" y="${cy(d.pos.r) + 2}" width="${S - 4}" height="${S - 4}" rx="6" fill="#f3ead2" stroke="${GOOD_HEX[d.drink]}" stroke-width="2"/>
-<g transform="translate(${cx(d.pos.c) + 4},${cy(d.pos.r) + 4})">${goodIcon(d.drink, S - 8).replace('<svg', '<svg x="0" y="0"')}</g></g>`);
+<g transform="translate(${cx(d.pos.c) + 4},${cy(d.pos.r) + 4})">${goodSvg(d.drink, S - 8, 0, 0)}</g></g>`);
   }
   // houses and gardens
   for (const hs of s.map.houses) {
     const r0 = Math.min(...hs.cells.map((q) => q.r)), c0 = Math.min(...hs.cells.map((q) => q.c));
-    if (hs.garden) for (const g of hs.garden) parts.push(garden(g));
+    if (hs.garden) parts.push(hasArt('house-garden-1') ? gardenPicture(hs.garden, hs.id) : hs.garden.map(garden).join(''));
     const x = cx(c0), y = cy(r0);
+    const pic = pick(['house-1', 'house-2', 'house-3', 'house-4', 'house-5', 'house-6'], `house${hs.id}`);
     parts.push(`<g data-house="${hs.id}">
-<rect x="${x + 2}" y="${y + 2}" width="${2 * S - 4}" height="${2 * S - 4}" rx="4" fill="#efe3c8" stroke="#6a4a2a" stroke-width="1.5"/>
-<path d="M${x + 6} ${y + 18}L${x + S} ${y + 5}L${x + 2 * S - 6} ${y + 18}z" fill="#b8503a"/>
+${pic ? `<image href="${pic}" x="${x - 3}" y="${y - 6}" width="${2 * S + 6}" height="${2 * S + 6}" preserveAspectRatio="xMidYMax meet"/>`
+    : `<rect x="${x + 2}" y="${y + 2}" width="${2 * S - 4}" height="${2 * S - 4}" rx="4" fill="#efe3c8" stroke="#6a4a2a" stroke-width="1.5"/>
+<path d="M${x + 6} ${y + 18}L${x + S} ${y + 5}L${x + 2 * S - 6} ${y + 18}z" fill="#b8503a"/>`}
 <rect x="${x + 2 * S - 22}" y="${y + 4}" width="18" height="14" rx="3" fill="#1b1410"/>
 <text x="${x + 2 * S - 13}" y="${y + 14.5}" font-size="10" font-weight="700" text-anchor="middle" fill="#f6d36a">${hs.number}</text>
-${hs.demand.map((g, i) => `<g data-owner="${hs.demandOwners?.[i] ?? ''}" transform="translate(${x + 5 + (i % 3) * 17},${y + 22 + Math.floor(i / 3) * 16})"><circle cx="8" cy="8" r="8.5" fill="#fff" stroke="${COLOUR_HEX[look.colour(hs.demandOwners?.[i] ?? '')] ?? '#888'}" stroke-width="2"/>${goodIcon(g, 14).replace('<svg', '<svg x="1" y="1"')}</g>`).join('')}
+${hs.demand.map((g, i) => `<g data-owner="${hs.demandOwners?.[i] ?? ''}" transform="translate(${x + 5 + (i % 3) * 17},${y + 22 + Math.floor(i / 3) * 16})"><circle cx="8" cy="8" r="8.5" fill="#fff" stroke="${COLOUR_HEX[look.colour(hs.demandOwners?.[i] ?? '')] ?? '#888'}" stroke-width="2"/>${goodSvg(g, 14, 1, 1)}</g>`).join('')}
 </g>`);
   }
   // campaigns on the board
@@ -82,6 +95,15 @@ ${hs.demand.map((g, i) => `<g data-owner="${hs.demandOwners?.[i] ?? ''}" transfo
   // restaurants
   for (const r of s.restaurants) parts.push(restaurant(r, look));
   return `<svg id="mapsvg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet"><g id="mapview">${parts.join('')}<g id="overlay"></g>${hits(s, look)}</g></svg>`;
+}
+
+/** A garden's two squares under one picture (a lawn with a swing set, or a pool), wide or tall as the garden lies. */
+function gardenPicture(cells: Pos[], id: number | string): string {
+  const r0 = Math.min(...cells.map((q) => q.r)), c0 = Math.min(...cells.map((q) => q.c));
+  const r1 = Math.max(...cells.map((q) => q.r)), c1 = Math.max(...cells.map((q) => q.c));
+  const x = cx(c0), y = cy(r0), w = (c1 - c0 + 1) * S, h = (r1 - r0 + 1) * S;
+  const pic = pick(['house-garden-1', 'house-garden-2'], `garden${id}`)!;
+  return `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="6" fill="#5f9a4a" opacity=".55"/><image href="${pic}" x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 4}" preserveAspectRatio="xMidYMid meet"/>`;
 }
 
 function garden(g: Pos): string {
@@ -95,6 +117,17 @@ function restaurant(r: Restaurant, look: MapLook): string {
   const e = cornerCell(r.topLeft, r.entrance);
   const ex = cx(e.c) + S / 2, ey = cy(e.r) + S / 2;
   const soon = r.status === 'coming_soon';
+  const colour = look.colour(r.owner);
+  const pic = soon ? 'restaurant-coming-soon' : 'restaurant-' + colour;
+  if (hasArt(pic)) {
+    // the chain's building on a plate of its colour; the entrance marked as before
+    return `<g data-rest="${r.id}" data-owner="${r.owner}">
+<rect x="${x + 3}" y="${y + 3}" width="${2 * S - 6}" height="${2 * S - 6}" rx="9" fill="${hex}" fill-opacity="${soon ? .35 : .55}" stroke="${hex}" stroke-width="2.5"/>
+<image href="${artUrl(pic)}" x="${x - 4}" y="${y - 9}" width="${2 * S + 8}" height="${2 * S + 8}" preserveAspectRatio="xMidYMax meet"/>
+<circle cx="${ex}" cy="${ey}" r="7" fill="#fff" stroke="#000a" stroke-width="1.5"/><path d="M${ex - 3} ${ey + 4}v-6a3 3 0 0 1 6 0v6z" fill="${hex}"/>
+${soon ? `<rect x="${x + 6}" y="${y + 2 * S - 15}" width="${2 * S - 12}" height="12" rx="3" fill="#000c"/><text x="${x + S}" y="${y + 2 * S - 6}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff">SOON</text>` : ''}
+</g>`;
+  }
   return `<g data-rest="${r.id}" data-owner="${r.owner}" ${soon ? 'opacity=".72"' : ''}>
 <rect x="${x + 2}" y="${y + 2}" width="${2 * S - 4}" height="${2 * S - 4}" rx="6" fill="${hex}" stroke="#000a" stroke-width="2"/>
 <path d="M${x + 12} ${y + 28}L${x + S} ${y + 13}L${x + 2 * S - 12} ${y + 28}z" fill="#fff8"/><rect x="${x + 18}" y="${y + 28}" width="${2 * S - 36}" height="18" fill="#fff6"/>
@@ -114,21 +147,30 @@ function campaign(s: GameState, c: Campaign, look: MapLook): string {
     if (a.side === 'N' || a.side === 'S') { x = cx(a.offset); w = size * S; h = M - 8; y = a.side === 'N' ? 4 : M + s.map.height * S + 4; }
     else { y = cy(a.offset); h = size * S; w = M - 8; x = a.side === 'W' ? 4 : M + s.map.width * S + 4; }
     return `<g data-campaign="${c.number}" data-owner="${c.owner}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#f3ead2" stroke="${hex}" stroke-width="2.5"/>
-<g transform="translate(${x + w / 2 - 12},${y + h / 2 - 12})"><svg width="24" height="24" viewBox="0 0 20 20" style="color:#334">${campaignIcon('airplane', 20).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>
+${hasArt('marketing-airplane') ? `<image href="${artUrl('marketing-airplane')}" x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" preserveAspectRatio="xMidYMid meet"/>`
+  : `<g transform="translate(${x + w / 2 - 12},${y + h / 2 - 12})"><svg width="24" height="24" viewBox="0 0 20 20" style="color:#334">${campaignIcon('airplane', 20).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`}
 ${badge(x + w - 12, y + 3, c.number, left, c.good)}</g>`;
   }
   const r0 = Math.min(...c.cells.map((q) => q.r)), c0 = Math.min(...c.cells.map((q) => q.c));
   const r1 = Math.max(...c.cells.map((q) => q.r)), c1 = Math.max(...c.cells.map((q) => q.c));
   const x = cx(c0), y = cy(r0), w = (c1 - c0 + 1) * S, h = (r1 - r0 + 1) * S;
+  if (hasArt('marketing-' + c.type)) {
+    // the campaign's picture on a plate of the owner's colour; what it advertises on its face, then its number and turns left
+    return `<g data-campaign="${c.number}" data-owner="${c.owner}"><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="5" fill="#f3ead2" fill-opacity=".85" stroke="${hex}" stroke-width="2.5"/>
+<image href="${artUrl('marketing-' + c.type)}" x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" preserveAspectRatio="xMidYMid meet"/>
+<g transform="translate(${x + w / 2 - 8},${y + h / 2 - 10})"><circle cx="8" cy="8" r="9" fill="#fff" stroke="${hex}" stroke-width="1.6"/>${goodSvg(c.good, 14, 1, 1)}</g>
+<rect x="${x + 2}" y="${y + h - 13}" width="22" height="11" rx="3" fill="#fffd"/><text x="${x + 4}" y="${y + h - 4.5}" font-size="8.5" font-weight="700" fill="#334">#${c.number}</text>
+<rect x="${x + w - 15}" y="${y + 2}" width="13" height="11" rx="3" fill="${hex}"/><text x="${x + w - 8.5}" y="${y + 10.5}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff">${left}</text></g>`;
+  }
   return `<g data-campaign="${c.number}" data-owner="${c.owner}"><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="4" fill="#f3ead2" stroke="${hex}" stroke-width="2.5"/>
 <g transform="translate(${x + 3},${y + 3})">${campaignIcon(c.type, 13, '#334').replace('<svg', '<svg x="0" y="0"')}</g>
-<g transform="translate(${x + w - 17},${y + h - 17})">${goodIcon(c.good, 14).replace('<svg', '<svg x="0" y="0"')}</g>
+<g transform="translate(${x + w - 17},${y + h - 17})">${goodSvg(c.good, 14, 0, 0)}</g>
 <text x="${x + 5}" y="${y + h - 5}" font-size="9" font-weight="700" fill="#334">#${c.number}</text>
 <text x="${x + w - 5}" y="${y + 11}" font-size="9" font-weight="700" text-anchor="end" fill="${hex}">${left}</text></g>`;
 }
 
 function badge(x: number, y: number, n: number, left: string, good: string): string {
-  return `<text x="${x}" y="${y + 9}" font-size="9" font-weight="700" text-anchor="end" fill="#334">#${n} · ${left}</text>${goodIcon(good as never, 12).replace('<svg', `<svg x="${x - 50}" y="${y}"`)}`;
+  return `<text x="${x}" y="${y + 9}" font-size="9" font-weight="700" text-anchor="end" fill="#334">#${n} · ${left}</text>${goodSvg(good as never, 12, x - 50, y)}`;
 }
 
 function hits(s: GameState, look: MapLook): string {
@@ -169,4 +211,80 @@ export function renderOverlay(s: GameState, p: Preview | null): string {
     out.push(`<rect x="${cx(c0)}" y="${cy(r0)}" width="${2 * S}" height="${2 * S}" rx="5" fill="none" stroke="#ffd76a" stroke-width="3.5"/>`);
   }
   return out.join('');
+}
+
+// ---------------------------------------------------------------- painted ground and roads
+// The rules for drawing the city are in scripts/art/city_map.py (the reference renderer). No square has a picture of its own:
+// the roads are drawn from the grid, so they always join across squares and tiles, and filled with painted materials
+// repeated from one map origin, so the brushwork runs on across every edge. Sizes in squares, as there.
+const VERGE = 0.16, PAVEMENT = 0.10, ROUND = 0.12, KERB = 0.022, LINE = 0.028, DASH = [0.16, 0.12];
+const REPEAT: Record<string, number> = { asphalt: 2, pavement: 1.5, 'lawn-1': 3, 'lawn-2': 3, lot: 3, park: 1.5, rural: 4 };
+
+function pattern(name: string): string {
+  const n = REPEAT[name] * S;
+  return `<pattern id="tex-${name}" patternUnits="userSpaceOnUse" x="${M}" y="${M}" width="${n}" height="${n}"><image href="${artUrl('ground-' + name)}" width="${n}" height="${n}" preserveAspectRatio="none"/></pattern>`;
+}
+
+function paintedGround(s: GameState): string {
+  const H = s.map.height, W = s.map.width;
+  const inside = (r: number, c: number) => r >= 0 && c >= 0 && r < H && c < W;
+  const road = (r: number, c: number) => inside(r, c) && s.map.cells[r][c].kind === 'road';
+  // A road heading straight at the map's edge runs on off it; off the map beside a road going elsewhere there is nothing.
+  const linked = (r: number, c: number, dr: number, dc: number) =>
+    inside(r + dr, c + dc) ? road(r + dr, c + dc) : road(r, c) && road(r - dr, c - dc);
+  const defs = ['asphalt', 'pavement', 'lawn-1'].map(pattern).join('');
+  const rects = (inset: number, grow: number) => {
+    const out: string[] = [];
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      if (!road(r, c)) continue;
+      const n = (dr: number, dc: number) => linked(r, c, dr, dc);
+      const x0 = cx(c) + (n(0, -1) ? 0 : inset) - grow, x1 = cx(c) + S - (n(0, 1) ? 0 : inset) + grow;
+      const y0 = cy(r) + (n(-1, 0) ? 0 : inset) - grow, y1 = cy(r) + S - (n(1, 0) ? 0 : inset) + grow;
+      out.push(`<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/>`);
+      // inside of a bend or a junction block: fill the corner so the kerb curves instead of notching
+      for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]])
+        if (n(dr, 0) && n(0, dc) && linked(r, c, dr, dc))
+          out.push(`<rect x="${cx(c) + (dc < 0 ? 0 : S / 2)}" y="${cy(r) + (dr < 0 ? 0 : S / 2)}" width="${S / 2}" height="${S / 2}"/>`);
+    }
+    return out.join('');
+  };
+  const rd = ROUND * S;
+  // Each shape is drawn twice: filled, and stroked with round joins in the same paint, which rounds its outer corners.
+  const shape = (paint: string, inset: number, grow = 0) =>
+    `<g fill="${paint}" stroke="${paint}" stroke-width="${2 * rd}" stroke-linejoin="round">${rects(inset + rd, grow - 0)}</g>`;
+  const v = (VERGE + PAVEMENT) * S;
+  const lines: string[] = [], zebras: string[] = [];
+  const per = (DASH[0] + DASH[1]) * S;
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    if (!road(r, c) || s.map.cells[r][c].bridge) continue;
+    const nb = [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([dr, dc]) => linked(r, c, dr, dc));
+    const mx = cx(c) + S / 2, my = cy(r) + S / 2;
+    if (nb.length >= 3) {
+      // a junction: no centre line in it, a zebra crossing just inside each road that enters
+      const st = 0.06 * S, gp = 0.05 * S, depth = 0.18 * S, half = S / 2 - v + 1;
+      for (const [dr, dc] of nb)
+        for (let o = -half; o < half - st; o += st + gp) {
+          if (dc) zebras.push(`<rect x="${dc < 0 ? cx(c) + 1 : cx(c) + S - depth - 1}" y="${my + o}" width="${depth}" height="${st}"/>`);
+          else zebras.push(`<rect x="${mx + o}" y="${dr < 0 ? cy(r) + 1 : cy(r) + S - depth - 1}" width="${st}" height="${depth}"/>`);
+        }
+      continue;
+    }
+    // centre line from the middle out to each road neighbour; dashes counted from the map's origin, so they run on across edges
+    for (const [dr, dc] of nb) {
+      const x2 = mx + (dc * S) / 2, y2 = my + (dr * S) / 2;
+      const [a, b] = dc ? [Math.min(mx, x2), Math.max(mx, x2)] : [Math.min(my, y2), Math.max(my, y2)];
+      const off = (a - M) % per;
+      lines.push(dc ? `<line x1="${a}" y1="${my}" x2="${b}" y2="${my}" stroke-dashoffset="${off}"/>` : `<line x1="${mx}" y1="${a}" x2="${mx}" y2="${b}" stroke-dashoffset="${off}"/>`);
+    }
+  }
+  const bridges: string[] = [];
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++)
+    if (s.map.cells[r][c].bridge) bridges.push(`<rect x="${cx(c) + 3}" y="${cy(r) - 1}" width="${S - 6}" height="${S + 2}" fill="#6a6c72" stroke="#2a2b2f" stroke-width="1.5"/>`);
+  return `<defs>${defs}<clipPath id="roadclip">${rects(v, 0)}</clipPath></defs>
+<rect x="${M}" y="${M}" width="${W * S}" height="${H * S}" fill="url(#tex-lawn-1)"/>
+${shape('url(#tex-pavement)', VERGE * S)}
+${shape('#3a4042', v, KERB * S)}
+${shape('url(#tex-asphalt)', v)}
+<g fill="#f0e8d4" clip-path="url(#roadclip)">${zebras.join('')}</g>
+<g stroke="#ecce78" stroke-width="${LINE * S}" stroke-dasharray="${DASH[0] * S} ${DASH[1] * S}">${lines.join('')}</g>${bridges.join('')}`;
 }

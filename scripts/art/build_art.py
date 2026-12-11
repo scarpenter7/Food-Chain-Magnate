@@ -82,8 +82,9 @@ def main():
         if r is None: continue
         made, unknown = r
         sets.append(d)
-        lacking = sorted(set(names) - set(made))
-        print(f'{d}: {len(made)}/{len(names)} pictures.')
+        lacking = sorted(set(names) - {n.split('--')[0] for n in made})
+        bases = {n.split('--')[0] for n in made}
+        print(f'{d}: {len(bases & set(names))}/{len(names)} pictures ({len(made)} files with the alternatives).')
         if unknown: print(f'  not a name from the prompt list, skipped: {", ".join(unknown)}')
         if lacking: print(f'  still drawn as placeholders: {len(lacking)} ({", ".join(lacking[:12])}{", ..." if len(lacking) > 12 else ""})')
     os.makedirs(a.out, exist_ok=True)

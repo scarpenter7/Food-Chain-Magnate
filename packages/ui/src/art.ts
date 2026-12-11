@@ -8,17 +8,27 @@ import { EMPLOYEES } from '../../engine/src/index.js';
 import type { EmployeeType, Good, MilestoneId } from '../../engine/src/index.js';
 
 const manifest = new Map<string, string>(); // name -> url
+/** Alternative pictures of the same thing: `house-3`, `house-3--2`, `house-3--3`... (base name -> names). */
+const variants = new Map<string, string[]>();
 
 /** Try to load the first art set. Silent when there is none (e.g. the single-file artifact). */
 export async function loadArt(): Promise<boolean> {
   try {
     const sets = await (await fetch('art/sets.json')).json();
-    const first = Array.isArray(sets) ? sets[0] : Object.keys(sets)[0];
+    // art/sets.json is written by scripts/art/build_art.py as { sets: ['midjourney', ...] }
+    const list = Array.isArray(sets) ? sets : Array.isArray(sets?.sets) ? sets.sets : Object.keys(sets);
+    const first = list[0];
     const id = typeof first === 'string' ? first : first?.id;
     if (!id) return false;
     const m = await (await fetch(`art/${id}/manifest.json`)).json();
     const items: Record<string, unknown> = m.pictures ?? m;
-    for (const name of Object.keys(items)) manifest.set(name, `art/${id}/${name}.webp`);
+    for (const name of Object.keys(items)) {
+      manifest.set(name, `art/${id}/${name}.webp`);
+      const base = name.split('--')[0];
+      if (!variants.has(base)) variants.set(base, []);
+      variants.get(base)!.push(name);
+    }
+    document.body.classList.toggle('has-art', manifest.size > 0);
     return manifest.size > 0;
   } catch {
     return false;
@@ -27,6 +37,22 @@ export async function loadArt(): Promise<boolean> {
 
 export const hasArt = (name: string) => manifest.has(name);
 export const artUrl = (name: string) => manifest.get(name);
+
+const hash = (s: string) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+/** One picture out of a pool of names (and their alternatives), the same one every time for the same key. */
+export function pick(pool: string[], key: string): string | undefined {
+  const all = pool.flatMap((b) => variants.get(b) ?? []);
+  return all.length ? artUrl(all[hash(key) % all.length]) : undefined;
+}
+
+/** Plain <img> for a picture, or '' when the set does not have it. */
+export const img = (name: string, cls = '', alt = '') => (hasArt(name) ? `<img class="${cls}" src="${artUrl(name)}" alt="${alt}" loading="lazy" draggable="false">` : '');
+
+/** Map phase ids to their picture names. */
+export const PHASE_ART: Record<string, string> = {
+  restructuring: 'restructuring', order_of_business: 'order-of-business', working: 'working-9-to-5', dinnertime: 'dinnertime',
+  payday: 'payday', marketing: 'marketing-campaigns', cleanup: 'cleanup',
+};
 
 export const kebab = (s: string) => s.replace(/_/g, '-');
 
@@ -82,6 +108,13 @@ export const GOOD_HEX: Record<Good, string> = { burger: '#c8743a', pizza: '#e0a8
 
 // ---------------------------------------------------------------- placeholder drawings
 
+/** A food or drink icon for use inside the SVG map, at (x, y): an SVG <image> or drawing, never an HTML <img>
+ *  (an HTML element inside an <svg> makes the browser close the <svg> there). */
+export function goodSvg(g: Good, size: number, x: number, y: number): string {
+  if (hasArt('food-' + g)) return `<image href="${artUrl('food-' + g)}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+  return goodIcon(g, size).replace('<svg', `<svg x="${x}" y="${y}"`);
+}
+
 /** A small food or drink icon (inline SVG), `size` px. */
 export function goodIcon(g: Good, size = 16): string {
   const name = 'food-' + g;
@@ -122,7 +155,7 @@ const FAMILY_GLYPH: Record<Family, string> = {
 /** The picture window of an employee card: the real picture if the art set has it, else a placeholder. */
 export function employeePicture(t: EmployeeType): string {
   const name = employeeArtName(t);
-  if (hasArt(name)) return `<img src="${artUrl(name)}" alt="">`;
+  if (hasArt(name)) return `<img class="portrait" src="${artUrl(name)}" alt="" draggable="false">${img('family-' + familyOf(t), 'fam')}`;
   const [a, b] = FAMILY_HEX[familyOf(t)];
   const initials = EMPLOYEES[t].name.split(/[\s-]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 3);
   return `<svg viewBox="0 0 96 77" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g-${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
@@ -133,7 +166,9 @@ export function employeePicture(t: EmployeeType): string {
 /** A milestone badge (small round placeholder). */
 export function milestoneBadge(m: MilestoneId, size = 18): string {
   const name = milestoneArtName(m);
-  if (hasArt(name)) return `<img class="ic" src="${artUrl(name)}" width="${size}" height="${size}" alt="">`;
+  // Big (the celebration): the milestone's own scene. Small (chips, badges): the trophy, which reads at 14px.
+  if (size >= 60 && hasArt(name)) return `<img class="msart" src="${artUrl(name)}" style="height:${Math.round(size * 1.6)}px" alt="">`;
+  if (hasArt('icon-milestone')) return `<img class="ic" src="${artUrl('icon-milestone')}" width="${size}" height="${size}" alt="">`;
   return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#e3ad4e" stroke="#6a4a12" stroke-width="1.5"/><path d="M10 4.5l1.6 3.5 3.8.3-2.9 2.4.9 3.7L10 12.4l-3.4 2 .9-3.7-2.9-2.4 3.8-.3z" fill="#6a4a12"/></svg>`;
 }
 
@@ -144,11 +179,16 @@ const CAMPAIGN_GLYPH: Record<string, string> = {
   radio: '<rect x="3" y="7" width="14" height="10" rx="2" fill="currentColor"/><path d="M6 7l8-4" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="12" r="2.5" fill="#0006"/>',
 };
 export function campaignIcon(type: string, size = 16, colour = 'currentColor'): string {
+  if (hasArt('marketing-' + type)) return `<img class="ic" src="${artUrl('marketing-' + type)}" width="${size}" height="${size}" alt="${type}">`;
   return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 20 20" style="color:${colour}">${CAMPAIGN_GLYPH[type] ?? ''}</svg>`;
 }
 
+const artIcon = (name: string, size = 16) => `<img class="ic" src="${artUrl(name)}" width="${size}" height="${size}" alt="">`;
 export const ICONS = {
-  cash: '<svg class="ic" width="14" height="14" viewBox="0 0 20 20"><rect x="1.5" y="5" width="17" height="10" rx="2" fill="#4a9a5a" stroke="#1c4a24"/><circle cx="10" cy="10" r="3" fill="#bfe8c4"/></svg>',
-  restaurant: (hex: string) => `<svg class="ic" width="14" height="14" viewBox="0 0 20 20"><path d="M2 9l8-6 8 6v9H2z" fill="${hex}" stroke="#0008"/><rect x="8" y="12" width="4" height="6" fill="#0006"/></svg>`,
-  bank: '<svg class="ic" width="14" height="14" viewBox="0 0 20 20"><path d="M2 7l8-5 8 5z" fill="#d9c08a"/><rect x="3" y="8" width="2.5" height="7" fill="#d9c08a"/><rect x="8.75" y="8" width="2.5" height="7" fill="#d9c08a"/><rect x="14.5" y="8" width="2.5" height="7" fill="#d9c08a"/><rect x="2" y="15.5" width="16" height="2.5" fill="#d9c08a"/></svg>',
+  get cash() { return hasArt('icon-cash') ? artIcon('icon-cash') : CASH_SVG; },
+  get bank() { return hasArt('icon-bank') ? artIcon('icon-bank') : BANK_SVG; },
+  restaurant: (hex: string, colour?: string) => (colour && hasArt('marker-chain-' + colour) ? artIcon('marker-chain-' + colour) : RESTAURANT_SVG(hex)),
 };
+const CASH_SVG = '<svg class="ic" width="14" height="14" viewBox="0 0 20 20"><rect x="1.5" y="5" width="17" height="10" rx="2" fill="#4a9a5a" stroke="#1c4a24"/><circle cx="10" cy="10" r="3" fill="#bfe8c4"/></svg>';
+const RESTAURANT_SVG = (hex: string) => `<svg class="ic" width="14" height="14" viewBox="0 0 20 20"><path d="M2 9l8-6 8 6v9H2z" fill="${hex}" stroke="#0008"/><rect x="8" y="12" width="4" height="6" fill="#0006"/></svg>`;
+const BANK_SVG = '<svg class="ic" width="14" height="14" viewBox="0 0 20 20"><path d="M2 7l8-5 8 5z" fill="#d9c08a"/><rect x="3" y="8" width="2.5" height="7" fill="#d9c08a"/><rect x="8.75" y="8" width="2.5" height="7" fill="#d9c08a"/><rect x="14.5" y="8" width="2.5" height="7" fill="#d9c08a"/><rect x="2" y="15.5" width="16" height="2.5" fill="#d9c08a"/></svg>';

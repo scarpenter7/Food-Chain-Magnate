@@ -10,6 +10,7 @@ A digital version of Splotter's *Food Chain Magnate*, for personal play.
   `dist/index.html`). People share the screen; any seat can be a computer player.
 - `packages/ai` — computer players (four personalities, three difficulty levels). See
   [its README](packages/ai/README.md) and [docs/AI_STRATEGY.md](docs/AI_STRATEGY.md).
+- `art/` — the illustrations (Midjourney and ComfyUI), with `scripts/art/` to make and build them. See [art/README.md](art/README.md).
 - `docs/RULES_DECISIONS.md` — where the engine had to choose between readings of the rules, and which
   component data still needs checking against the printed game.
 

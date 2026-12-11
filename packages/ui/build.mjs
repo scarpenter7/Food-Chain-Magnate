@@ -1,7 +1,7 @@
 // Builds dist/index.html: one self-contained page (engine + UI + styles), the way the Mage Knight
 // artifact is shipped. `--watch` rebuilds on change.
 import * as esbuild from 'esbuild';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp, stat } from 'node:fs/promises';
 
 const watch = process.argv.includes('--watch');
 
@@ -26,6 +26,13 @@ async function assemble(js) {
 `;
   await mkdir(new URL('./dist/', import.meta.url), { recursive: true });
   await writeFile(new URL('./dist/index.html', import.meta.url), html);
+  // The pictures: scripts/art/build_art.py writes them to public/art/ at the repo root; the page loads art/ beside itself.
+  // Without them the page draws placeholders, so this step is optional.
+  const art = new URL('../../public/art/', import.meta.url);
+  if (await stat(art).then(() => true, () => false)) {
+    await cp(art, new URL('./dist/art/', import.meta.url), { recursive: true });
+    console.log('dist/art copied from public/art');
+  }
   console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
 }
 

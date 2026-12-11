@@ -13,6 +13,7 @@ async function assemble(js) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Chain Magnate</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="A playable hot-seat board game page for 2 to 5 players sharing one screen, plus a guided tutorial game against a computer rival. Players run fast-food chains on a city map: hire and train staff, advertise, cook and sell to houses. Dark slate panels with gold accents, card-style employees, and a clickable map.">
 <style>${css}</style>
 </head>
@@ -33,6 +34,9 @@ async function assemble(js) {
     await cp(art, new URL('./dist/art/', import.meta.url), { recursive: true });
     console.log('dist/art copied from public/art');
   }
+  // The link-preview picture (art/thumb.jpg, made by scripts/art/thumbnail/make.mjs), named in the page's head.
+  const thumb = new URL('../../art/thumb.jpg', import.meta.url);
+  if (await stat(thumb).then(() => true, () => false)) await cp(thumb, new URL('./dist/thumb.jpg', import.meta.url));
   console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
 }
 

@@ -159,26 +159,16 @@ export function act(a: Action) {
   tutorialHook('action', a);
 }
 
-const botIds = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => isBot(id));
-
-/** The person whose last move the Undo button would take back (computer players' later moves go with it). */
-function undoer(): string | null {
-  const moves = app.undo?.moves ?? [];
-  for (let i = moves.length - 1; i >= 0; i--) if (!isBot(moves[i].player)) return moves[i].player;
-  return null;
-}
-
+/** Undo works only inside your own turn: once you end your turn, play passes on and it is locked in. */
 function canUndo(): boolean {
-  const who = undoer();
-  if (!who || !app.game || !app.undo) return false;
-  // Pass-and-play: only the person still at the screen may take their move back (not after the next player looked).
-  if (!tutorial.on && humans().length > 1 && app.seenBy !== who) return false;
-  return engineCanUndo(app.undo, who, { rollBack: botIds() });
+  const who = actor();
+  if (!who || isBot(who) || !app.game || !app.undo) return false;
+  return engineCanUndo(app.undo, who);
 }
 
 function undo() {
   if (!canUndo()) return;
-  const r = undoMove(app.undo!, undoer()!, { rollBack: botIds() });
+  const r = undoMove(app.undo!, actor()!);
   if (!r) return;
   app.game = r.state;
   app.undo = r.log;
@@ -383,7 +373,7 @@ function topbar(v: GameState): string {
 <span class="chip">${esc(phaseName(v.phase))}</span>
 <span class="chip" data-tip="kw:reserve">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
-<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move (only moves that revealed nothing new can be taken back)">↶ Undo</button>
+<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
@@ -843,7 +833,7 @@ ${plan ? `<p><b>Plan: ${esc(plan.name)}</b> — ${esc(plan.reason)}. <span class
       body = head(`${who(p.id)}: restructure`, v.turn === 1 ? 'Turn 1: you only have your CEO. Lock in and hire your first employee in the 9 to 5 phase.' : `Choose who works this turn, in secret. The CEO has ${v.ceoSlots} <span class="kw" data-kw="slots">slots</span>; managers add more for people under them. Everyone else waits on the <span class="kw" data-kw="beach">beach</span>.`)
         + (err ? `<div class="warn">${esc(err)}</div>` : '') + (over ? '<div class="warn">Too many people for the slots: if you lock this in, only your CEO works this turn.</div>' : '')
         + structureGrabs(p, draft, !!err)
-        + `<div class="actions"><button class="primary${lockMs.length ? ' msbtn' : ''}" data-do="lock-structure" ${err ? 'disabled' : ''}>Lock in (${draft.length} at work)${flag(lockMs)}</button>
+        + `<div class="actions"><button class="primary${lockMs.length ? ' msbtn' : ''}" data-do="lock-structure" ${err ? 'disabled' : ''}>Lock in (${draft.length} at work) and end your turn${flag(lockMs)}</button>
 <div class="bar"><button data-do="draft-auto">Fill slots for me</button><button data-do="draft-last">Same as last turn</button><button data-do="draft-clear">Clear</button></div></div>`;
       break;
     }
@@ -852,6 +842,16 @@ ${plan ? `<p><b>Plan: ${esc(plan.name)}</b> — ${esc(plan.reason)}. <span class
       const slots = (ev?.openSlots ?? {}) as Record<string, number>;
       body = head(`${who(p.id)}: pick your turn order`, `Chains with the most open slots pick first. You have ${slots[p.id] ?? openSlots(v, p)} open slots.`)
         + `<div class="actions">${v.orderChoices.map((c, i) => c === null ? `<button data-order="${i}">Go ${ordinal(i + 1)}</button>` : `<button disabled>${ordinal(i + 1)}: ${esc(playerOf(v, c).name)}</button>`).join('')}</div>`;
+      break;
+    }
+    case 'endTurn': {
+      const mine = [...v.log].reverse().find((e) => e.player === p.id && ['placeInitialRestaurant', 'passInitialRestaurant', 'chooseTurnOrder'].includes(e.type));
+      const what = !mine ? 'Your choice is made.'
+        : mine.type === 'placeInitialRestaurant' ? 'Your first restaurant is on the map.'
+        : mine.type === 'passInitialRestaurant' ? 'You chose to open after the others.'
+        : `You chose to go ${ordinal((mine.position as number) + 1)}.`;
+      body = head(`${who(p.id)}: end your turn?`, `${what} Play passes to the next player when you end your turn; until then you can still undo it.`)
+        + `<div class="actions"><button class="primary" data-do="end-turn">End your turn ›</button><button data-do="undo">↶ Undo</button></div>`;
       break;
     }
     case 'working':
@@ -900,7 +900,8 @@ function workingPanel(v: GameState, p: PlayerState): string {
   return `${phasePills(v)}<h3>${who(p.id)}: working 9 to 5</h3>${steps}${upForGrabs([...new Set(grabs)], 'One of your moves right now would claim')}
 <p>Each person at work acts once, step by step. Acting in a later step closes the earlier ones.</p>
 <div class="actions">${groups.join('') || '<span class="dim">Nobody has anything left to do in this or later steps.</span>'}
-<div class="grp">&nbsp;</div><button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">${nextName} ›${flag(endMs)}</button></div>`;
+<div class="grp">&nbsp;</div><button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">${nextName} ›${flag(endMs)}</button>${last ? '' : '<button data-do="end-turn" title="Skip the remaining steps and pass play on">End your turn now</button>'}
+<p class="dim">You can undo any move until you end your turn.</p></div>`;
 }
 
 /** Milestones this line-up claims when revealed, and any a fuller line-up could claim instead. */
@@ -928,7 +929,7 @@ function paydayPanel(v: GameState, p: PlayerState): string {
 <div class="bar"><span class="chip">Salaries $${due.gross}</span>${due.discount ? `<span class="chip gold">Discount −$${due.discount}</span>` : ''}<span class="chip big">You pay $${due.due}</span><span class="chip">Cash ${money(real.cash)}</span></div>
 ${err ? `<div class="warn">${esc(err)}</div>` : ''}
 <div class="actions">${list ? `<div class="grp">Tap to fire</div>${list}` : '<span class="dim">Nobody on a salary.</span>'}
-<button class="primary${payMs.length ? ' msbtn' : ''}" data-do="pay" ${err ? 'disabled' : ''}>Pay $${due.due}${fire.length ? ` and fire ${fire.length}` : ''}${flag(payMs)}</button></div>`;
+<button class="primary${payMs.length ? ' msbtn' : ''}" data-do="pay" ${err ? 'disabled' : ''}>Pay $${due.due}${fire.length ? ` and fire ${fire.length}` : ''}, end your turn${flag(payMs)}</button></div>`;
 }
 
 function greedyKeep(p: PlayerState): Partial<Record<Good, number>> {
@@ -944,7 +945,7 @@ function freezerPanel(v: GameState, p: PlayerState): string {
 <button data-keep="${g}" data-d="-1">−</button><span class="chip">${app.keep[g] ?? 0} / ${p.goods[g]}</span><button data-keep="${g}" data-d="1">+</button></div>`).join('');
   const frMs = total > FREEZER_CAPACITY ? [] : claims(G(), [{ type: 'freezer', player: p.id, keep: { ...app.keep } }]);
   return `${phasePills(v)}<h3>${who(p.id)}: cleanup</h3>${upForGrabs(frMs, 'Throwing this away claims')}<p>Your freezer keeps up to ${FREEZER_CAPACITY} items. Everything else is thrown away.</p>${rows}
-<div class="actions"><button class="primary${frMs.length ? ' msbtn' : ''}" data-do="freeze" ${total > FREEZER_CAPACITY ? 'disabled' : ''}>Keep ${total}, throw the rest away${flag(frMs)}</button></div>`;
+<div class="actions"><button class="primary${frMs.length ? ' msbtn' : ''}" data-do="freeze" ${total > FREEZER_CAPACITY ? 'disabled' : ''}>Keep ${total}, throw the rest away, end your turn${flag(frMs)}</button></div>`;
 }
 
 function finalTable(v: GameState): string {
@@ -1122,6 +1123,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     }
     case 'pass-restaurant': return act({ type: 'passInitialRestaurant', player: d!.player });
     case 'end-step': return act({ type: 'endStep', player: d!.player });
+    case 'end-turn': return act({ type: 'endTurn', player: d!.player });
     case 'lock-structure': return act({ type: 'submitStructure', player: d!.player, structure: app.draft ?? [] });
     case 'draft-clear': app.draft = []; app.selCard = null; return render();
     case 'draft-last': app.draft = lastStructure(G(), playerOf(G(), d!.player)); return render();

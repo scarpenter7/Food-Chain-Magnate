@@ -290,6 +290,11 @@ export interface GameState {
   working: WorkingState | null;
   /** Players who still owe a decision in a simultaneous phase. */
   waitingFor: PlayerId[];
+  /**
+   * A player has made their choice (starting restaurant, turn order) but play has not passed on yet:
+   * it passes when they send `endTurn`. Until then the choice can be undone.
+   */
+  awaitingEndTurn: PlayerId | null;
   bank: number;
   bankBreaks: number;
   /** Base unit price before modifiers ($10; Reserve Prices module may change it). */

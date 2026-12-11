@@ -48,5 +48,5 @@ export { isManager, trainsInto } from './data/employees.js';
 export { trainingActions, greedyFreezer } from './legal.js';
 
 // Undo of moves that reveal no new information.
-export { newUndoLog, recordMove, canUndo, undoMove, revealsInformation, isSecretAction } from './undo.js';
-export type { UndoLog, UndoMove, UndoOptions, UndoResult } from './undo.js';
+export { newUndoLog, recordMove, canUndo, undoMove, revealsInformation, endsTurn } from './undo.js';
+export type { UndoLog, UndoMove, UndoResult } from './undo.js';

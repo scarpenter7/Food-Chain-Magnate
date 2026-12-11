@@ -66,6 +66,10 @@ for (let g = 0; g < games; g++) {
       if (await pick('[data-do="pay"]')) continue;
     }
     if (info.kind === 'freezer' && await pick('[data-do="freeze"]')) continue;
+    if (info.kind === 'endTurn') {
+      if (r() < 0.2 && await pick('.box.now [data-do="undo"]')) continue;
+      if (await pick('[data-do="end-turn"]')) continue;
+    }
     if (info.choice) {
       // finish what was started: an option button or a highlighted map square
       if (r() < 0.1 && await pick('[data-do="choice-cancel"]')) continue;

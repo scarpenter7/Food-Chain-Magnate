@@ -55,7 +55,7 @@ const STEPS: CoachStep[] = [
     when: (s) => myKind(s) === 'placeInitialRestaurant',
     done: (s) => s.restaurants.some((r) => r.owner === ME),
     text: 'A restaurant sells to houses it can reach by road. Pick a spot near several houses. Its entrance (the small door marker) is where distance is measured from.',
-    todo: 'Click a glowing square for the entrance, then pick which way the building runs.',
+    todo: 'Click a glowing square for the entrance, pick which way the building runs, then end your turn.',
   },
   {
     id: 'company', title: 'Your company', spot: '#tray',
@@ -74,7 +74,7 @@ const STEPS: CoachStep[] = [
     when: (s) => myKind(s) === 'chooseTurnOrder',
     done: (s) => myKind(s) !== 'chooseTurnOrder',
     text: 'The chain with the most open slots picks its place in the turn order first. Going first lets you grab the best moves; ties at dinner also go to the earlier chain.',
-    todo: 'Pick a place in the turn order.',
+    todo: 'Pick a place in the turn order, then end your turn.',
   },
   {
     id: 'hire', title: '9 to 5: hire someone', spot: '.staffboard || .sidefoot',

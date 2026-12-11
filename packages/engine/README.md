@@ -37,27 +37,23 @@ AI players also use the exported board helpers (`roadDistances`, `costInto`, `ho
 `campaignCells`, `checkRoute`, `milestoneBonus`, `paydayError`…) so they measure things exactly as
 the rules do.
 
-## Undo
+## Ending turns and undo
 
-Players may take back their own moves as long as no new information came out since. The engine
-decides; a UI or server only keeps the log:
+Play passes to the next player only when the current player ends their turn: `endTurn` after
+choosing a starting restaurant or a turn-order spot (the decision kind is then `endTurn`), the last
+`endStep` (or `endTurn`) in the working phase, and the submit actions of the simultaneous phases
+(structure, reserve card, payday, freezer).
+
+During your turn you can take back any of your moves; ending your turn locks them in:
 
 ```ts
 let log = newUndoLog(state);
 const r = applyAction(state, action);
-log = recordMove(log, state, action, r);     // a move that reveals information starts a fresh log
+log = recordMove(log, state, action, r);   // ending a turn (or revealing information) starts a fresh log
 state = r.state;
 
-if (canUndo(log, 'sam', { rollBack: botIds })) {
-  ({ state, log } = undoMove(log, 'sam', { rollBack: botIds })!);
-}
+if (canUndo(log, 'sam')) ({ state, log } = undoMove(log, 'sam')!);
 ```
-
-Cannot be taken back: the restructuring reveal, the bank's first break (reserve cards turned up),
-gaining *First to have $20* (a look at the reserves), the end of the game, and any move after which
-another player made a visible move (they acted on it). `rollBack` names computer players whose later
-moves are taken back too, since they simply decide again. Secret choices (structures, reserve cards)
-can be changed until the last player locks in, even if others chose after you.
 
 The log holds a full state with every secret in it: keep it where the full state lives (host/server),
 never in one player's view.
@@ -69,6 +65,7 @@ Each turn: 1 restructuring (simultaneous, hidden) → 2 order of business → 3 
 at a time through `recruit → train → marketing → production → houses → restaurants` (send `endStep`
 to move on; acting in a later step closes earlier ones) → 4 dinnertime (automatic) → 5 payday
 (simultaneous) → 6 marketing (automatic) → 7 cleanup (freezer choice only if needed).
+Choosing a starting restaurant or a turn-order spot is confirmed with `endTurn`.
 
 `state.log` holds every event (sales, milestones, bank breaks…) for animation and replays.
 

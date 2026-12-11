@@ -14,6 +14,7 @@ async function assemble(js) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Chain Magnate</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:search" content="A playable hot-seat board game page for 2 to 5 players sharing one screen, plus a guided tutorial game against a computer rival. Players run fast-food chains on a city map: hire and train staff, advertise, cook and sell to houses. Dark slate panels with gold accents, card-style employees, and a clickable map.">
 <style>${css}</style>
 </head>
@@ -37,6 +38,9 @@ async function assemble(js) {
   // The link-preview picture (art/thumb.jpg, made by scripts/art/thumbnail/make.mjs), named in the page's head.
   const thumb = new URL('../../art/thumb.jpg', import.meta.url);
   if (await stat(thumb).then(() => true, () => false)) await cp(thumb, new URL('./dist/thumb.jpg', import.meta.url));
+  // The browser-tab icon: the burger from the art set (art/favicon.png).
+  const fav = new URL('../../art/favicon.png', import.meta.url);
+  if (await stat(fav).then(() => true, () => false)) await cp(fav, new URL('./dist/favicon.png', import.meta.url));
   console.log(`dist/index.html ${(html.length / 1024).toFixed(0)} KB`);
 }
 

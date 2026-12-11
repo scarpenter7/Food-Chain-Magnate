@@ -9,3 +9,9 @@
   `src/data/expansion.ts`; set `implemented: true` only when the module's rules and tests are in.
 - Record every rules judgement call in `docs/RULES_DECISIONS.md`.
 - Run `npm test` and `npm run typecheck` in `packages/engine` before committing.
+- Online play (`packages/net`, `packages/ui/src/online.ts`) replays the record of actions on every page: anything that
+  changes what an action does changes old games too, and a page that cannot replay a line drops the game. The engine's
+  determinism is what makes it work. Run `npm test` in `packages/net` after touching the engine's actions or setup.
+- An online game's screen shows only its own player's view. Keep `getPlayerView(state, viewer())` for anything a player
+  should not see of the others.
+

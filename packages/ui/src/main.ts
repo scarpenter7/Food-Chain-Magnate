@@ -21,6 +21,8 @@ import type { Choice, Step, Preview } from './choices.js';
 import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
+import { staffBoard } from './staff.js';
+import type { StaffTab, HireNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
 import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
 import type { Bot, Difficulty } from '../../ai/src/index.js';
@@ -58,6 +60,10 @@ export const app = {
   screen: 'setup' as 'setup' | 'game',
   /** Seats played by the computer, by player id. Each picks and changes its own strategy during the game. */
   bots: {} as Record<string, BotSeat>,
+  /** The staff cards pop-up: which tab is showing, or null when hidden. */
+  staff: null as StaffTab | null,
+  /** Turn and player the staff cards last opened by themselves for (once per Hire step). */
+  staffAuto: '' as string,
   /** Computer players wait while this is on (to look at the board). */
   botsPaused: false,
 };
@@ -313,12 +319,15 @@ export function render() {
     app.draftFor = `${s.turn}|${d.player}`;
   }
   const v = view();
+  const hire = hireNow(v);
+  if (hire && d && !tutorial.on && app.staffAuto !== `${s.turn}|${d.player}`) { app.staffAuto = `${s.turn}|${d.player}`; app.staff = 'hire'; }
+  if (app.staff === 'hire' && !hire) app.staff = null; // opened for hiring: hiring is over
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
 <div class="side"><div class="sidescroll">${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
-</div>`;
+${app.staff && !activeChoice() ? staffBoard(v, app.staff, hire) : ''}</div>`; // the board steps aside while another choice (its buttons, its map squares) is open
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -363,6 +372,7 @@ function topbar(v: GameState): string {
 <span class="chip" data-tip="kw:reserve">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
 <button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn">↶ Undo</button>
+<button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
 ${Object.keys(app.bots).length && !tutorial.on ? `<button class="tb" data-do="toggle-bots" title="Pause or resume the computer players">${app.botsPaused ? '▶ Computer players' : '⏸ Computer players'}</button>` : ''}
@@ -617,6 +627,20 @@ ${!struct.length && !beach.length && v.phase !== 'restructuring' ? '' : ''}</div
 function hiresLeft(v: GameState, p: PlayerState): number {
   return workingSources().get('hire') ? new Set(workingSources().get('hire')!.map((a) => (a as { employee: string }).employee)).size && remainingHires(v, p) : 0;
 }
+/** Hiring the person at the screen can do right now (null if none, or a computer player is deciding). */
+function hireNow(v: GameState): HireNow | null {
+  const d = decision();
+  if (d?.kind !== 'working' || app.bots[d.player]) return null;
+  const hires = workingSources().get('hire');
+  if (!hires?.length) return null;
+  const options = new Map<EmployeeType, string>();
+  for (const a of hires) {
+    const t = (a as { employee: EmployeeType }).employee;
+    if (!options.has(t)) options.set(t, flag(claims(G(), hires.filter((x) => (x as { employee: string }).employee === t))));
+  }
+  return { left: remainingHires(v, playerOf(v, d.player)), options };
+}
+
 function remainingHires(v: GameState, p: PlayerState): number {
   let cap = 0;
   for (const c of atWork(p)) cap += EMPLOYEES[c.type].recruits ?? 0;
@@ -846,7 +870,7 @@ function workingPanel(v: GameState, p: PlayerState): string {
   if (sources.has('hire')) {
     const opts = [...new Set(sources.get('hire')!.map((a) => (a as { employee: EmployeeType }).employee))];
     const hires = sources.get('hire')!;
-    groups.push(`<div class="grp">Hire · ${remainingHires(v, p)} left</div><div class="bar">${opts.map((t) => { const ms = claims(G(), hires.filter((a) => (a as { employee: string }).employee === t)); return `<button data-hire="${t}" data-tip="emp:${t}" class="${ms.length ? 'msbtn' : ''}">${esc(EMPLOYEES[t].name)}${flag(ms)}</button>`; }).join('')}</div>`);
+    groups.push(`<div class="grp">Hire · ${remainingHires(v, p)} left <button class="see" data-do="${app.staff ? 'staff-hide' : 'staff-hire'}">${app.staff ? 'Hide the cards' : 'Show the cards'}</button></div><div class="bar">${opts.map((t) => { const ms = claims(G(), hires.filter((a) => (a as { employee: string }).employee === t)); return `<button data-hire="${t}" data-tip="emp:${t}" class="${ms.length ? 'msbtn' : ''}">${esc(EMPLOYEES[t].name)}${flag(ms)}</button>`; }).join('')}</div>`);
   }
   const byType = new Map<string, string[]>();
   for (const [src, acts] of sources) {
@@ -1077,6 +1101,10 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
     case 'close-inspect': app.inspect = null; return render();
+    case 'staff-hide': app.staff = null; return render();
+    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : 'all'; return render();
+    case 'staff-hire': app.staff = 'hire'; return render();
+    case 'staff-tab': app.staff = el.dataset.tab as StaffTab; return render();
     case 'clear-msg': app.msg = ''; return render();
     case 'choice-cancel': app.choice = null; app.hover = null; app.msg = ''; return render();
     case 'choice-back': {
@@ -1203,6 +1231,7 @@ document.addEventListener('change', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
+  if (ev.key === 'Escape' && app.staff && !app.choice) { app.staff = null; render(); return; }
   if (ev.key === 'Escape') { if (app.choice) doCommand('choice-cancel', document.body); else if (app.inspect) doCommand('close-inspect', document.body); }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); undo(); }
 });

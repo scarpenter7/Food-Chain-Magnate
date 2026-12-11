@@ -40,7 +40,7 @@ for (let g = 0; g < games; g++) {
     if (info.msg) { refusals++; log.push(`refused: ${info.msg}`); await page.evaluate(() => { window.__fcm.app.msg = ''; }); }
     // a computer player is thinking: wait for it (its moves change the log)
     if (info.bot) { await page.waitForTimeout(60); const key = `bot|${info.log}`; stuck = key === lastKey ? stuck + 1 : 0; lastKey = key; if (stuck > 200) { errors.push(`computer player stuck at turn ${info.turn} ${info.phase}`); break; } continue; }
-    const key = `${info.turn}|${info.phase}|${info.kind}|${info.player}|${info.hist}`;
+    const key = `${info.turn}|${info.phase}|${info.kind}|${info.player}|${info.hist}|${info.log}`; // log too: the undo history stops growing at 60
     stuck = key === lastKey ? stuck + 1 : 0;
     lastKey = key;
     if (stuck > 60) { errors.push(`stuck at ${key} step ${info.step}`); break; }

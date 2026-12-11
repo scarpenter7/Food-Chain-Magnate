@@ -4,7 +4,8 @@
 #
 # It needs one repository secret, FIREBASE_SERVICE_ACCOUNT_FOOD_CHAIN_MAGNATE_2B8BA: the key of a Google service account
 # that may deploy to the project's Hosting. `npx firebase-tools init hosting:github`, run once in a clone of this
-# repository, makes the account and stores the secret (the workflow files it offers to write are not needed).
+# repository, makes the account and stores the secret (the workflow files it offers to write are not needed). Set up
+# on 2026-12-10.
 #
 # The database's rules (`database.rules.json`) are not published from here: that account may not change them.
 # After changing them, run `npx firebase-tools deploy --only database`.

@@ -3,11 +3,13 @@
 
 import type { EmployeeType } from '../../engine/src/index.js';
 
-export type PersonalityId = 'recruiter' | 'trainer' | 'marketer' | 'adaptive';
+export type PersonalityId = 'dynamic' | 'recruiter' | 'trainer' | 'marketer' | 'adaptive';
 export type Opening = 'recruiter' | 'trainer' | 'marketer';
 
 export interface Personality {
-  id: PersonalityId;
+  id: string;
+  /** Fixed opening, or none to read the map (see openings.ts). */
+  opening?: Opening;
   name: string;
   /** One line for menus. */
   blurb: string;
@@ -26,8 +28,20 @@ export interface Personality {
 }
 
 export const PERSONALITIES: Record<PersonalityId, Personality> = {
+  dynamic: {
+    id: 'dynamic',
+    name: 'Computer player',
+    blurb: 'Picks its opening from the map and its rivals, then changes plan during the game as the board changes.',
+    reserve: 200,
+    reservePrice: 10,
+    like: {},
+    campaigns: 3,
+    priceWar: 1.2,
+    growthTurns: 5,
+  },
   recruiter: {
     id: 'recruiter',
+    opening: 'recruiter',
     name: 'The Recruiter',
     blurb: 'Recruiting Girl opening: fast, flexible, races for "hire 3 in one turn" and its two free managers.',
     reserve: 200,
@@ -42,6 +56,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
   },
   trainer: {
     id: 'trainer',
+    opening: 'trainer',
     name: 'The Trainer',
     blurb: 'Trainer opening: "first to train" pays three salaries, then coaches, gurus, brand directors and radio.',
     reserve: 300,
@@ -57,6 +72,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
   },
   marketer: {
     id: 'marketer',
+    opening: 'marketer',
     name: 'The Ad Man',
     blurb: 'Marketing Trainee rush: an early billboard and errand boys selling drinks, then expand before rivals catch up.',
     reserve: 100,

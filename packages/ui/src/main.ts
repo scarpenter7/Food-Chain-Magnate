@@ -22,8 +22,8 @@ import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone } from './fx.js';
 import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs } from './milestones.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
-import { createBot, PERSONALITIES, DIFFICULTIES } from '../../ai/src/index.js';
-import type { Bot, PersonalityId, Difficulty } from '../../ai/src/index.js';
+import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
+import type { Bot, Difficulty } from '../../ai/src/index.js';
 
 // ---------------------------------------------------------------- app state
 
@@ -56,13 +56,14 @@ export const app = {
   seenLog: {} as Record<string, number>,
   view: { s: 1, x: 0, y: 0 },
   screen: 'setup' as 'setup' | 'game',
-  /** Seats played by the computer: personality and difficulty, by player id. */
+  /** Seats played by the computer, by player id. Each picks and changes its own strategy during the game. */
   bots: {} as Record<string, BotSeat>,
   /** Computer players wait while this is on (to look at the board). */
   botsPaused: false,
 };
 
-export interface BotSeat { personality: PersonalityId; difficulty: Difficulty }
+/** A computer seat. (Saves from before dynamic strategy may still carry a `personality`; it is ignored.) */
+export interface BotSeat { difficulty: Difficulty; personality?: string }
 
 const SAVE = 'fcm-save-v1';
 
@@ -219,13 +220,28 @@ let botTimer = 0;
 
 function botFor(id: string): Bot {
   const seat = app.bots[id];
-  const key = `${id}|${seat.personality}|${seat.difficulty}`;
+  const key = `${id}|${seat.difficulty}`;
   let b = botCache.get(key);
   if (!b) {
-    b = createBot({ personality: seat.personality, difficulty: seat.difficulty, seed: 7919 * (Number(id.replace(/\D/g, '')) || 1) });
+    b = createBot({ difficulty: seat.difficulty, seed: 7919 * (Number(id.replace(/\D/g, '')) || 1) });
     botCache.set(key, b);
   }
   return b;
+}
+
+/** The plan a computer player follows now, and why (worked out once per game state). */
+const planCache = new Map<string, { name: string; reason: string; blurb: string } | null>();
+function botPlan(id: string): { name: string; reason: string; blurb: string } | null {
+  const g = app.game;
+  if (!g || !isBot(id)) return null;
+  const key = `${id}|${g.turn}|${g.phase}|${g.log.length}`;
+  if (!planCache.has(key)) {
+    if (planCache.size > 200) planCache.clear();
+    let plan = null;
+    try { plan = botFor(id).currentPlan(g, id); } catch { plan = null; }
+    planCache.set(key, plan);
+  }
+  return planCache.get(key)!;
 }
 
 /** Let one computer player act after a short pause, so people can follow along. */
@@ -251,6 +267,12 @@ function scheduleBots() {
     }
     act(a);
   }, app.settings.anim ? 550 : 40);
+}
+
+/** A computer player's current plan, under its name in the list of chains. */
+function planLine(id: string): string {
+  const plan = botPlan(id);
+  return plan ? `<div class="planline" title="${esc(plan.blurb)}"><span class="dim">Plan:</span> <b>${esc(plan.name)}</b> <span class="dim">— ${esc(plan.reason)}</span></div>` : '';
 }
 
 // ---------------------------------------------------------------- rendering
@@ -711,13 +733,13 @@ function record(v: GameState): string {
   const d = decision();
   const players = v.turnOrder.map((id) => playerOf(v, id)).map((p, i) => {
     const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>' : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
-    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="${esc(PERSONALITIES[app.bots[p.id].personality].blurb)}">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
+    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="${esc(botPlan(p.id) ? `${botPlan(p.id)!.name}: ${botPlan(p.id)!.reason}` : 'Computer player')}">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
 <span class="chip">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
 <span class="chip">${p.cards.length + p.busy.length} staff</span>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
 <div class="bar" style="margin-top:3px">${goodsChips(p)} ${p.milestones.map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
-${lineup(v, p)}${recapBlock(v, p)}</div>`;
+${planLine(p.id)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
   }).join('');
   const ms = MILESTONE_IDS.map((m) => {
     const gone = v.milestonesGone.includes(m);
@@ -750,7 +772,9 @@ function nowPanel(v: GameState): string {
   if (tutorial.on && d.player !== ME) return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>Watch the map and the log: their moves appear as they make them.</p></div>`;
   if (isBot(d.player)) {
     const seat = app.bots[d.player];
-    return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>${esc(PERSONALITIES[seat.personality].name)}, ${esc(seat.difficulty)}. ${esc(PERSONALITIES[seat.personality].blurb)}</p>
+    const plan = botPlan(d.player);
+    return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p class="dim">Computer player, ${esc(seat.difficulty)}.</p>
+${plan ? `<p><b>Plan: ${esc(plan.name)}</b> — ${esc(plan.reason)}. <span class="dim">${esc(plan.blurb)}</span></p>` : '<p>Choosing where to open, from the map and its rivals.</p>'}
 <p class="dim">${app.botsPaused ? 'Computer players are paused.' : 'Watch the map and the log: their moves appear as they make them.'}</p>
 <div class="actions"><button data-do="toggle-bots">${app.botsPaused ? '▶ Resume' : '⏸ Pause'}</button>${app.botsPaused ? '<button data-do="bot-step">Next move</button>' : ''}</div></div>`;
   }
@@ -893,8 +917,9 @@ function finalTable(v: GameState): string {
 // ---------------------------------------------------------------- setup screen
 
 interface SeatSetup { name: string; bot?: BotSeat }
-let seats: SeatSetup[] = [{ name: 'Sam' }, { name: PERSONALITIES.adaptive.name, bot: { personality: 'adaptive', difficulty: 'normal' } }];
-const PERSONALITY_IDS = Object.keys(PERSONALITIES) as PersonalityId[];
+let seats: SeatSetup[] = [{ name: 'Sam' }, { name: 'Computer 1', bot: { difficulty: 'normal' } }];
+/** Next free "Computer N" name. */
+const computerName = () => { let n = 1; while (seats.some((x) => x.name === `Computer ${n}`)) n++; return `Computer ${n}`; };
 const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as Difficulty[];
 let variant: 'standard' | 'introductory' = 'standard';
 let modules: string[] = [];
@@ -904,16 +929,15 @@ function setupScreen(): string {
   const seatRows = seats.map((s, i) => `<div class="row seat"><span class="dot" style="background:${COLOUR_HEX[PLAYER_COLOURS[i]]}"></span>
 <input data-seat="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name of player ${i + 1}">
 <select data-seatkind="${i}" aria-label="Who plays seat ${i + 1}"><option value="human" ${s.bot ? '' : 'selected'}>Person</option><option value="bot" ${s.bot ? 'selected' : ''}>Computer</option></select>
-${s.bot ? `<select data-seatbot="${i}" aria-label="Computer player style">${PERSONALITY_IDS.map((id) => `<option value="${id}" ${s.bot!.personality === id ? 'selected' : ''}>${esc(PERSONALITIES[id].name)}</option>`).join('')}</select>
-<select data-seatlevel="${i}" aria-label="Computer player difficulty">${DIFFICULTY_IDS.map((id) => `<option value="${id}" ${s.bot!.difficulty === id ? 'selected' : ''}>${cap(id)}</option>`).join('')}</select>` : ''}
+${s.bot ? `<select data-seatlevel="${i}" aria-label="Computer player difficulty">${DIFFICULTY_IDS.map((id) => `<option value="${id}" ${s.bot!.difficulty === id ? 'selected' : ''}>${cap(id)}</option>`).join('')}</select>` : ''}
 ${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}
-${s.bot ? `<small class="dim seatblurb">${esc(PERSONALITIES[s.bot.personality].blurb)}</small>` : ''}</div>`).join('');
+</div>`).join('');
   const mods = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => `<label><input type="checkbox" data-mod="${m.id}" ${modules.includes(m.id) ? 'checked' : ''}><span>${esc(m.name)}<small class="dim">${esc(m.summary)}</small></span></label>`).join('');
   return `<div class="setup">${img('screen-title', 'hero')}<h1>Food Chain Magnate</h1>
 <p class="lead">Run a fast-food chain: hire and train staff, market burgers, pizza and drinks, and sell to the houses of the city. The richest chain when the bank runs out of money for the second time wins.</p>
 ${saved?.game ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
 <div class="row"><button data-do="tutorial">New to the game? Play the tutorial</button></div>
-<h2>Players (2–5)</h2><p class="dim">People share this screen; computer players take their own turns.</p>${seatRows}
+<h2>Players (2–5)</h2><p class="dim">People share this screen. Computer players take their own turns and pick their own strategy as the game goes, from the map and what their rivals do.</p>${seatRows}
 ${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person</button><button data-do="seat-add-bot">+ Add a computer player</button></div>' : ''}
 <h2>Game</h2><div class="row"><label><input type="radio" name="variant" data-variant="standard" ${variant === 'standard' ? 'checked' : ''}> Standard</label>
 <label><input type="radio" name="variant" data-variant="introductory" ${variant === 'introductory' ? 'checked' : ''}> Introductory <small class="dim">(no milestones, no salaries, no reserve; ends when the bank first breaks)</small></label></div>
@@ -927,7 +951,7 @@ function startGame() {
   const content = { expansion: modules.length > 0, modules: [...modules] };
   app.game = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), variant, content });
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
-  app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { ...s.bot }]] : [])));
+  app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { difficulty: s.bot.difficulty }]] : [])));
   app.botsPaused = false;
   app.history = [];
   app.seenBy = null;
@@ -1020,10 +1044,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'tutorial': return startTutorial(seats[0]?.name.trim() || 'Chef');
     case 'seat-add': seats.push({ name: `Player ${seats.length + 1}` }); return render();
     case 'seat-add-bot': {
-      // a style nobody at the table plays yet, if there is one
-      const taken = new Set(seats.map((x) => x.bot?.personality));
-      const personality = PERSONALITY_IDS.find((id) => !taken.has(id)) ?? 'adaptive';
-      seats.push({ name: PERSONALITIES[personality].name, bot: { personality, difficulty: 'normal' } });
+      seats.push({ name: computerName(), bot: { difficulty: 'normal' } });
       return render();
     }
     case 'toggle-bots': app.botsPaused = !app.botsPaused; return render();
@@ -1160,16 +1181,9 @@ document.addEventListener('change', (ev) => {
   const seat = (k: string | undefined) => (k === undefined ? null : seats[Number(k)]);
   const a = seat(t.dataset.seatkind);
   if (a) {
-    const wasDefault = a.bot ? a.name === PERSONALITIES[a.bot.personality].name : /^Player \d$/.test(a.name);
-    a.bot = t.value === 'bot' ? { personality: 'adaptive', difficulty: 'normal' } : undefined;
-    if (wasDefault) a.name = a.bot ? PERSONALITIES[a.bot.personality].name : `Player ${seats.indexOf(a) + 1}`;
-    return render();
-  }
-  const b = seat(t.dataset.seatbot);
-  if (b?.bot) {
-    const wasDefault = b.name === PERSONALITIES[b.bot.personality].name;
-    b.bot.personality = t.value as PersonalityId;
-    if (wasDefault) b.name = PERSONALITIES[b.bot.personality].name;
+    const wasDefault = a.bot ? /^Computer \d$/.test(a.name) : /^Player \d$/.test(a.name);
+    a.bot = t.value === 'bot' ? { difficulty: 'normal' } : undefined;
+    if (wasDefault) a.name = a.bot ? computerName() : `Player ${seats.indexOf(a) + 1}`;
     return render();
   }
   const c = seat(t.dataset.seatlevel);

@@ -7,7 +7,7 @@ import type { PersonalityId, Difficulty } from '../src/index.js';
 
 const games = Number(process.argv[2] ?? 20);
 const mode = process.argv[3] ?? 'all';
-const P: PersonalityId[] = ['recruiter', 'trainer', 'marketer', 'adaptive'];
+const P: PersonalityId[] = ['dynamic', 'recruiter', 'trainer', 'marketer', 'adaptive'];
 const bot = (personality: PersonalityId, difficulty: Difficulty = 'hard'): Seat => ({ kind: 'bot', personality, difficulty });
 
 function run(label: string, tables: { seats: Seat[]; names: string[] }[]) {

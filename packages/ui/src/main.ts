@@ -28,6 +28,7 @@ import type { StaffTab, HireNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
 import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
 import type { Bot, Difficulty } from '../../ai/src/index.js';
+import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, undoOnline, onlineSetupHtml, drawOnline, lobbyHtml, onlineBox, waitingHtml, leaveOnline, hostOnline, canHostOnline, rejoining, startOnline } from './online.js';
 
 // ---------------------------------------------------------------- app state
 
@@ -77,7 +78,8 @@ export interface BotSeat { difficulty: Difficulty; personality?: string }
 const SAVE = 'fcm-save-v1';
 
 function save() {
-  if (!app.game || tutorial.on) return;
+  // an online game is kept by its record in the shared store, not in this browser
+  if (!app.game || tutorial.on || isOnline()) return;
   try {
     localStorage.setItem(SAVE, JSON.stringify({ game: app.game, undo: app.undo, colours: app.colours, settings: app.settings, seenLog: app.seenLog, bots: app.bots }));
   } catch { /* storage full or blocked: play on */ }
@@ -107,15 +109,21 @@ export function decision(): Decision | null {
   const all = getPendingDecisions(app.game);
   // in the tutorial the screen always belongs to the learner; their decision comes first
   if (tutorial.on) return all.find((x) => x.player === ME) ?? all[0] ?? null;
+  // online: this screen's own choice first, whoever else is choosing at the same time
+  if (isOnline()) return all.find((x) => control(x.player) === 'local') ?? all.find((x) => !isBot(x.player)) ?? all[0] ?? null;
   // people before computer players: bots answer their own secret choices in the background
   return all.find((x) => !isBot(x.player)) ?? all[0] ?? null;
 }
 export const actor = () => decision()?.player ?? null;
+/** The decision, if it is this screen's to make: online, someone elsewhere may be the one deciding. */
+const myDecision = (): Decision | null => { const d = decision(); return d && (!isOnline() || control(d.player) === 'local') ? d : null; };
 export const isBot = (id: string | null | undefined) => !!id && !tutorial.on && !!app.bots[id];
 const humans = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => !isBot(id));
 /** The player whose eyes the screen shows. While a computer player acts, the last person to look keeps the screen. */
 const viewer = () => {
   if (tutorial.on) return ME;
+  // online, a screen only ever shows its own player's eyes (nobody's, when watching)
+  if (isOnline()) return onlineViewer();
   const a = actor();
   if (a && !isBot(a)) return a;
   const h = humans();
@@ -124,6 +132,7 @@ const viewer = () => {
 const view = () => getPlayerView(G(), viewer());
 
 function needCover(): boolean {
+  if (isOnline()) return false;
   const a = actor();
   // only needed when the screen passes between two people
   return !!a && !isBot(a) && app.settings.cover && !tutorial.on && humans().length > 1 && app.seenBy !== a;
@@ -141,7 +150,7 @@ function resetTransient() {
 
 export function act(a: Action) {
   const before = G();
-  const r = tryApplyAction(before, a);
+  const r = isOnline() ? playOnline(a) : tryApplyAction(before, a);
   if (!r.ok) {
     app.msg = r.error;
     render();
@@ -169,6 +178,7 @@ function undoer(): string | null {
 }
 
 function canUndo(): boolean {
+  if (isOnline()) return canUndoOnline();
   const who = undoer();
   if (!who || !app.game || !app.undo) return false;
   // Pass-and-play: only the person still at the screen may take their move back (not after the next player looked).
@@ -178,10 +188,13 @@ function canUndo(): boolean {
 
 function undo() {
   if (!canUndo()) return;
-  const r = undoMove(app.undo!, undoer()!, { rollBack: botIds() });
-  if (!r) return;
-  app.game = r.state;
-  app.undo = r.log;
+  if (isOnline()) app.game = undoOnline() ?? app.game;
+  else {
+    const r = undoMove(app.undo!, undoer()!, { rollBack: botIds() });
+    if (!r) return;
+    app.game = r.state;
+    app.undo = r.log;
+  }
   resetTransient();
   fxClear();
   save();
@@ -267,6 +280,8 @@ function botPlan(id: string): { name: string; reason: string; blurb: string } | 
 /** Let one computer player act after a short pause, so people can follow along. */
 function scheduleBots() {
   if (botTimer || tutorial.on || app.botsPaused || !app.game || app.screen !== 'game' || app.game.phase === 'game_over') return;
+  // online, the computer players move only on the page keeping the game
+  if (!runsBots()) return;
   const d = getPendingDecisions(app.game).find((x) => isBot(x.player));
   if (!d) return;
   // While a person is choosing (including secret choices made at the same time), the computer players
@@ -274,7 +289,7 @@ function scheduleBots() {
   if (decision() && !isBot(decision()!.player)) return;
   botTimer = window.setTimeout(() => {
     botTimer = 0;
-    if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game') return;
+    if (!app.game || app.botsPaused || tutorial.on || app.screen !== 'game' || !runsBots()) return;
     const now = getPendingDecisions(app.game).find((x) => isBot(x.player));
     if (!now) return;
     let a: Action;
@@ -301,8 +316,13 @@ const root = () => document.getElementById('app')!;
 
 export function render() {
   document.body.classList.toggle('big-text', app.settings.bigText);
+  if (isOnline() && !app.game) {
+    root().innerHTML = lobbyHtml();
+    return;
+  }
   if (app.screen === 'setup' || !app.game) {
     root().innerHTML = setupScreen();
+    drawOnline(true);
     renderCoach();
     return;
   }
@@ -338,7 +358,7 @@ export function render() {
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
-<div class="side"><div class="sidescroll">${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
+<div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
 ${app.staff && !app.choice && !app.measure ? staffBoard(v, app.staff, hire) : ''}</div>`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
@@ -388,7 +408,7 @@ function topbar(v: GameState): string {
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
 ${Object.keys(app.bots).length && !tutorial.on ? `<button class="tb" data-do="toggle-bots" title="Pause or resume the computer players">${app.botsPaused ? '▶ Computer players' : '⏸ Computer players'}</button>` : ''}
-<button class="tb" data-do="menu-new">Menu</button>
+<button class="tb" data-do="menu-new"${isOnline() ? ' title="Leave the online game: it goes on, and you can come back to it from Play online"' : ''}>${isOnline() ? 'Leave' : 'Menu'}</button>
 <span class="turn">${turn}</span>`;
 }
 
@@ -403,7 +423,7 @@ function currentStep(): Step | null {
 
 function activeChoice(): Choice | null {
   if (app.choice) return app.choice;
-  const d = decision();
+  const d = myDecision();
   if (d?.kind === 'placeInitialRestaurant') {
     const all = getLegalActions(G(), d.player).filter((a) => a.type === 'placeInitialRestaurant');
     if (all.length) return { title: 'First restaurant', all, picked: [] };
@@ -575,7 +595,7 @@ function face(card: Card | { id: string; type: EmployeeType }, opts: { cls?: str
 
 /** Cards that have something to do now (working phase), by card id -> actions. */
 function workingSources(): Map<string, Action[]> {
-  const d = decision();
+  const d = myDecision();
   const out = new Map<string, Action[]>();
   if (d?.kind !== 'working') return out;
   for (const a of getLegalActions(G(), d.player, { allDurations: true })) {
@@ -641,7 +661,7 @@ function hiresLeft(v: GameState, p: PlayerState): number {
 }
 /** Hiring the person at the screen can do right now (null if none, or a computer player is deciding). */
 function hireNow(v: GameState): HireNow | null {
-  const d = decision();
+  const d = myDecision();
   if (d?.kind !== 'working' || app.bots[d.player]) return null;
   const hires = workingSources().get('hire');
   if (!hires?.length) return null;
@@ -807,6 +827,7 @@ function nowPanel(v: GameState): string {
     if (v.phase === 'game_over') return `<div class="box now"><h3>Game over</h3><p>${who(v.ranking![0])} wins with ${money(playerOf(v, v.ranking![0]).cash)}.</p><button class="primary" data-do="menu-new">New game</button></div>`;
     return `<div class="box now">${phasePills(v)}<p>Working…</p></div>`;
   }
+  if (isOnline() && control(d.player) === 'remote') return `<div class="box now">${phasePills(v)}${waitingHtml(d.player)}</div>`;
   if (tutorial.on && d.player !== ME) return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>Watch the map and the log: their moves appear as they make them.</p></div>`;
   if (isBot(d.player)) {
     const seat = app.bots[d.player];
@@ -954,7 +975,8 @@ function finalTable(v: GameState): string {
 
 // ---------------------------------------------------------------- setup screen
 
-interface SeatSetup { name: string; bot?: BotSeat }
+/** A seat on the first screen: a person here, a computer player, or (online) someone elsewhere. */
+interface SeatSetup { name: string; bot?: BotSeat; remote?: boolean }
 let seats: SeatSetup[] = [{ name: 'Sam' }, { name: 'Computer 1', bot: { difficulty: 'normal' } }];
 /** Next free "Computer N" name. */
 const computerName = () => { let n = 1; while (seats.some((x) => x.name === `Computer ${n}`)) n++; return `Computer ${n}`; };
@@ -966,14 +988,14 @@ function setupScreen(): string {
   const saved = loadSave();
   const seatRows = seats.map((s, i) => `<div class="row seat"><span class="dot" style="background:${COLOUR_HEX[PLAYER_COLOURS[i]]}"></span>
 <input data-seat="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name of player ${i + 1}">
-<select data-seatkind="${i}" aria-label="Who plays seat ${i + 1}"><option value="human" ${s.bot ? '' : 'selected'}>Person</option><option value="bot" ${s.bot ? 'selected' : ''}>Computer</option></select>
+<select data-seatkind="${i}" aria-label="Who plays seat ${i + 1}"><option value="human" ${s.bot || s.remote ? '' : 'selected'}>Person</option><option value="bot" ${s.bot ? 'selected' : ''}>Computer</option>${canHostOnline() || s.remote ? `<option value="remote" ${s.remote ? 'selected' : ''}>Online player</option>` : ''}</select>
 ${s.bot ? `<select data-seatlevel="${i}" aria-label="Computer player difficulty">${DIFFICULTY_IDS.map((id) => `<option value="${id}" ${s.bot!.difficulty === id ? 'selected' : ''}>${cap(id)}</option>`).join('')}</select>` : ''}
 ${seats.length > 2 ? `<button data-do="seat-remove" data-i="${i}" title="Remove">✕</button>` : ''}
 </div>`).join('');
   const mods = EXPANSION_MODULES.filter((m) => m.implemented).map((m) => `<label><input type="checkbox" data-mod="${m.id}" ${modules.includes(m.id) ? 'checked' : ''}><span>${esc(m.name)}<small class="dim">${esc(m.summary)}</small></span></label>`).join('');
   return `<div class="setup">${img('screen-title', 'hero')}<h1>Food Chain Magnate</h1>
 <p class="lead">Run a fast-food chain: hire and train staff, market burgers, pizza and drinks, and sell to the houses of the city. The richest chain when the bank runs out of money for the second time wins.</p>
-${saved?.game ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
+${saved?.game && !rejoining() ? `<div class="row"><button class="primary" data-do="continue">Continue the saved game</button><span class="dim">Turn ${saved.game.turn}, ${saved.game.players.map((p) => esc(p.name)).join(', ')}</span></div>` : ''}
 <div class="row"><button data-do="tutorial">New to the game? Play the tutorial</button></div>
 <h2>Players (2–5)</h2><p class="dim">People share this screen. Computer players take their own turns and pick their own strategy as the game goes, from the map and what their rivals do.</p>${seatRows}
 ${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person</button><button data-do="seat-add-bot">+ Add a computer player</button></div>' : ''}
@@ -981,10 +1003,15 @@ ${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person
 <label><input type="radio" name="variant" data-variant="introductory" ${variant === 'introductory' ? 'checked' : ''}> Introductory <small class="dim">(no milestones, no salaries, no reserve; ends when the bank first breaks)</small></label></div>
 ${variant === 'standard' ? `<details><summary class="dim">Expansion modules</summary><div class="mods">${mods}</div></details>` : ''}
 <h2>Screen</h2><div class="row"><label><input type="checkbox" data-set="cover" ${app.settings.cover ? 'checked' : ''}> Hand-off screen between players (hides secret choices)</label></div>
-<div class="row" style="margin-top:14px"><button class="primary" data-do="start">${seats.every((x) => x.bot) ? 'Watch the computer players' : 'Start the game'}</button></div></div>`;
+<div class="row" style="margin-top:14px"><button class="primary" data-do="start">${seats.some((x) => x.remote) ? 'Open an online game' : seats.every((x) => x.bot) ? 'Watch the computer players' : 'Start the game'}</button></div>
+${app.msg && app.screen === 'setup' ? `<div class="warn">${esc(app.msg)}</div>` : ''}${onlineSetupHtml()}</div>`;
 }
 
 function startGame() {
+  if (seats.some((x) => x.remote)) {
+    // someone elsewhere plays a seat: the game opens in a lobby, where they take their seats
+    return hostOnline(seats.map((x, i) => ({ name: x.name.trim() || `Player ${i + 1}`, kind: x.remote ? 'remote' : x.bot ? 'ai' : 'local', ...(x.bot ? { bot: { difficulty: x.bot.difficulty } } : {}) })), variant, modules);
+  }
   const players = seats.map((s, i) => ({ id: `p${i + 1}`, name: s.name.trim() || `Player ${i + 1}` }));
   const content = { expansion: modules.length > 0, modules: [...modules] };
   app.game = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), variant, content });
@@ -1096,6 +1123,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'seat-remove': seats.splice(Number(el.dataset.i), 1); return render();
     case 'uncover': app.seenBy = actor(); app.trayPlayer = null; app.seenLog[app.seenBy!] = G().log.length; save(); render(); tutorialHook('uncover'); return;
     case 'menu-new':
+      if (isOnline()) return leaveOnline();
       if (app.game && app.game.phase !== 'game_over' && !tutorial.on && !confirmLeave()) return;
       tutorial.on = false;
       app.screen = 'setup';
@@ -1225,6 +1253,7 @@ document.addEventListener('change', (ev) => {
   if (a) {
     const wasDefault = a.bot ? /^Computer \d$/.test(a.name) : /^Player \d$/.test(a.name);
     a.bot = t.value === 'bot' ? { difficulty: 'normal' } : undefined;
+    a.remote = t.value === 'remote' || undefined;
     if (wasDefault) a.name = a.bot ? computerName() : `Player ${seats.indexOf(a) + 1}`;
     return render();
   }
@@ -1301,8 +1330,49 @@ function moveTip(ev: MouseEvent) {
 export { G, playerOf, viewer, nowPanel };
 void applyAction; void canFreeze; void goodWord; void campaignIcon; void remaining;
 
-(window as unknown as { __fcm: unknown }).__fcm = { app, decision, actor, isBot };
+// ---------------------------------------------------------------- online play (online.ts)
+
+/** A move made elsewhere in an online game, now played here too: shown as a computer player's move is. */
+export function showHeard(before: GameState, after: GameState, events: GameEvent[], player: string | null) {
+  app.game = after;
+  app.msg = '';
+  // a move taken back elsewhere may change what this screen is choosing
+  if (player === null) resetTransient();
+  render();
+  if (events.length) animate(before, after, events);
+}
+
+/** An online game is on screen from here on (or again, after catching up). */
+export function startOnlineScreen(g: GameState, bots: Record<string, BotSeat>) {
+  const first = app.screen !== 'game' || !app.game;
+  app.game = g;
+  app.bots = bots;
+  app.botsPaused = false;
+  app.undo = null; // online games take moves back through the shared record (undoOnline)
+  app.seenBy = null;
+  app.screen = 'game';
+  if (first) { app.focus = null; app.view = { s: 1, x: 0, y: 0 }; resetTransient(); }
+  render();
+}
+
+/** Back to the first screen after leaving an online game. */
+export function leaveToSetup() {
+  app.game = null;
+  app.screen = 'setup';
+  app.bots = {};
+  resetTransient();
+  fxClear();
+  render();
+}
+
+(window as unknown as { __fcm: unknown }).__fcm = {
+  app, decision, actor, isBot, act,
+  /** For tests: a move for this player, as an easy computer player would make it. */
+  suggest: (id: string) => createBot({ difficulty: 'easy', seed: 1 }).chooseAction(G(), id),
+  online: { isOnline, control, render },
+};
 render();
+startOnline();
 loadArt().then((ok) => {
   if (!ok) return;
   if (hasArt('screen-table')) document.body.style.setProperty('--table', `url("${artUrl('screen-table')}")`);

@@ -15,7 +15,8 @@ export {
 } from './legal.js';
 export { getPlayerView } from './view.js';
 export { IllegalActionError, unitPrice, salaryDue, atWork } from './state.js';
-export { openSlots, structureError, structureOverflows, rankChainsForHouse, housesReached } from './phases.js';
+export { openSlots, structureError, structureOverflows, rankChainsForHouse, housesReached, forecastDinnertime } from './phases.js';
+export type { DinnerForecast } from './phases.js';
 export { EMPLOYEES, initialSupply, limitedCopies } from './data/employees.js';
 export type { EmployeeDef, EmployeeRole } from './data/employees.js';
 export { MILESTONES, MILESTONE_IDS } from './data/milestones.js';

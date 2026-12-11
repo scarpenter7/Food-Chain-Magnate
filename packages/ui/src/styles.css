@@ -78,7 +78,6 @@ html.foot-sized .sidefoot { max-height: none; } html.foot-sized .sidefoot > :las
 .actions .grp { margin: 6px 0 1px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel2); font-size: 12px; white-space: nowrap; }
 .chip.big { font-size: 14px; font-weight: 600; padding: 3px 11px; } .chip.gold { border-color: var(--accent); color: #ffe2a0; } .chip.bad { border-color: #a8452f; color: #ffb4a4; }
-.planline { font-size: 12px; margin: 3px 0 1px; line-height: 1.35; }
 .chip.bot { border-color: #5a7a9a; color: #b9d4ee; }
 .chip.ms { border-color: #8a7a4a; }
 .grpnote { font-size: 12px; color: var(--muted); margin: -2px 0 4px; }
@@ -340,3 +339,7 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .onlinegame .bar .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .onlinegame select { font-size: 13px; padding: 2px 4px; }
 .onlinegame small { display: block; margin-top: 6px; line-height: 1.35; }
+/* who buys where */
+.buyerskey { position: absolute; left: 8px; top: 8px; z-index: 3; max-width: min(430px, 60%); background: #171a22ee; border: 1px solid #6a5c3e; border-radius: 9px; padding: 6px 10px; font-size: 12.5px; line-height: 1.35; }
+.buyerskey b { color: #fff3d6; } .buyerskey .see { margin-left: 4px; padding: 1px 8px; font-size: 12px; }
+.rulescard ol { margin: 8px 0 6px; padding-left: 20px; font-size: 13px; line-height: 1.45; } .rulescard li { margin: 3px 0; }

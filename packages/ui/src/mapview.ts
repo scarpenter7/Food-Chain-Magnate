@@ -20,6 +20,8 @@ export interface MapLook {
   /** Squares that answer the current question (glow, clickable). */
   go: Set<string>;
   selected?: Pos | null;
+  /** Extra drawing laid over the map but under the clickable squares (the "who buys where" lines). */
+  under?: string;
 }
 
 const isRoad = (s: GameState, r: number, c: number) => r >= 0 && c >= 0 && r < s.map.height && c < s.map.width && s.map.cells[r][c].kind === 'road';
@@ -94,7 +96,7 @@ ${hs.demand.map((g, i) => `<g data-owner="${hs.demandOwners?.[i] ?? ''}" transfo
   for (const c of s.campaigns) parts.push(campaign(s, c, look));
   // restaurants
   for (const r of s.restaurants) parts.push(restaurant(r, look));
-  return `<svg id="mapsvg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet"><g id="mapview">${parts.join('')}<g id="overlay"></g>${hits(s, look)}</g></svg>`;
+  return `<svg id="mapsvg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet"><g id="mapview">${parts.join('')}${look.under ?? ''}<g id="overlay"></g>${hits(s, look)}</g></svg>`;
 }
 
 /** A garden's two squares under one picture (a lawn with a swing set, or a pool), wide or tall as the garden lies. */

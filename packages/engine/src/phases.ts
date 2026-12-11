@@ -26,7 +26,7 @@ import {
 } from './state.js';
 import { startWorkingFor } from './working.js';
 import { GOODS } from './types.js';
-import type { Campaign, GameState, Good, House, MilestoneId, PlayerState, StructureSlot } from './types.js';
+import type { Campaign, GameState, Good, House, MilestoneId, PlayerState, Pos, StructureSlot } from './types.js';
 
 export function activePlayers(state: GameState): PlayerState[] {
   return state.turnOrder.map((id) => getPlayer(state, id)).filter((p) => !p.bankrupt);
@@ -229,19 +229,64 @@ export function rankChainsForHouse(state: GameState, house: House): SaleCandidat
   const out: SaleCandidate[] = [];
   for (const p of activePlayers(state)) {
     if (GOODS.some((g) => p.goods[g] < need[g])) continue;
-    const drive = hasDriveIn(p);
-    let best = Infinity;
-    for (const r of state.restaurants) {
-      if (r.owner !== p.id || r.status !== 'open') continue;
-      for (const e of entranceCells(r, drive)) best = Math.min(best, costInto(state.map, dist, e));
-    }
-    if (best === Infinity) continue;
+    const near = nearestRestaurant(state, p, dist);
+    if (!near) continue;
+    const best = near.distance;
     const price = unitPrice(state, p);
     const ketchup = hasMilestone(p, 'ketchup') ? 1 : 0;
     out.push({ player: p.id, price, distance: best, score: price + best - ketchup, waitresses: countAtWork(p, 'waitress'), star: starRank(p) });
   }
   const order = state.turnOrder;
   out.sort((a, b) => a.score - b.score || a.star - b.star || b.waitresses - a.waitresses || order.indexOf(a.player) - order.indexOf(b.player));
+  return out;
+}
+
+/** A chain's open restaurant nearest a house (by the distances from that house), with the entrance that counts. */
+function nearestRestaurant(state: GameState, p: PlayerState, dist: ReturnType<typeof roadDistances>): { restaurant: string; entrance: Pos; distance: number } | null {
+  const drive = hasDriveIn(p);
+  let best: { restaurant: string; entrance: Pos; distance: number } | null = null;
+  for (const r of state.restaurants) {
+    if (r.owner !== p.id || r.status !== 'open') continue;
+    for (const e of entranceCells(r, drive)) {
+      const d = costInto(state.map, dist, e);
+      if (d < (best?.distance ?? Infinity)) best = { restaurant: r.id, entrance: e, distance: d };
+    }
+  }
+  return best;
+}
+
+export interface DinnerForecast {
+  house: number;
+  /** The house's printed number: houses buy in this order. */
+  number: number;
+  /** Who sells to it, or null when no chain can serve the whole order. */
+  player: string | null;
+  /** The seller's restaurant nearest the house, and the entrance the distance is counted to. */
+  restaurant: string | null;
+  entrance: Pos | null;
+  price: number;
+  distance: number;
+  income: number;
+}
+
+/**
+ * What dinnertime would do if it started now: every house with demand, in the order houses buy, and who would sell
+ * to it. Dinnertime itself is played out on a copy, so stock runs out house by house exactly as it would. A query
+ * for the UI and the AI: the state passed in is not changed. Pass the full state, not a player's view: a bank break
+ * during dinner turns the reserve cards over, which a view hides.
+ */
+export function forecastDinnertime(state: GameState): DinnerForecast[] {
+  const s: GameState = structuredClone(state);
+  const from = s.log.length;
+  startDinnertime(s);
+  const out: DinnerForecast[] = [];
+  for (const e of s.log.slice(from)) {
+    if (e.type !== 'sale' && e.type !== 'noSale') continue;
+    const house = state.map.houses.find((h) => h.id === e.house)!;
+    if (e.type === 'noSale') { out.push({ house: house.id, number: house.number, player: null, restaurant: null, entrance: null, price: 0, distance: 0, income: 0 }); continue; }
+    const near = nearestRestaurant(state, getPlayer(state, e.player as string), roadDistances(state.map, houseSquares(house)));
+    out.push({ house: house.id, number: house.number, player: e.player as string, restaurant: near?.restaurant ?? null, entrance: near?.entrance ?? null, price: e.price as number, distance: e.distance as number, income: e.income as number });
+  }
   return out;
 }
 

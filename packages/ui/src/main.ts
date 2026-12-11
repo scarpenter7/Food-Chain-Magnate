@@ -4,11 +4,11 @@
 import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, salaryDue, unitPrice, atWork,
-  rankChainsForHouse, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  rankChainsForHouse, forecastDinnertime, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
   newUndoLog, recordMove, canUndo as engineCanUndo, undoMove,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
-import type { Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
+import type { DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
 import { paydayError, canFreeze } from '../../engine/src/phases.js';
 import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/components.js';
 import { moduleOn } from '../../engine/src/data/expansion.js';
@@ -34,7 +34,7 @@ import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, u
 
 // ---------------------------------------------------------------- app state
 
-export interface Settings { cover: boolean; anim: boolean; bigText: boolean }
+export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean }
 
 export const app = {
   game: null as GameState | null,
@@ -70,6 +70,8 @@ export const app = {
   staff: null as StaffTab | null,
   /** Turn and player the staff cards last opened by themselves for (once per Hire step). */
   staffAuto: '' as string,
+  /** <details> boxes the person opened, by name, so a redraw keeps them open. */
+  opened: {} as Record<string, boolean>,
   /** Computer players wait while this is on (to look at the board). */
   botsPaused: false,
 };
@@ -258,21 +260,6 @@ function botFor(id: string): Bot {
   return b;
 }
 
-/** The plan a computer player follows now, and why (worked out once per game state). */
-const planCache = new Map<string, { name: string; reason: string; blurb: string } | null>();
-function botPlan(id: string): { name: string; reason: string; blurb: string } | null {
-  const g = app.game;
-  if (!g || !isBot(id)) return null;
-  const key = `${id}|${g.turn}|${g.phase}|${g.log.length}`;
-  if (!planCache.has(key)) {
-    if (planCache.size > 200) planCache.clear();
-    let plan = null;
-    try { plan = botFor(id).currentPlan(g, id); } catch { plan = null; }
-    planCache.set(key, plan);
-  }
-  return planCache.get(key)!;
-}
-
 /** Let one computer player act after a short pause, so people can follow along. */
 function scheduleBots() {
   if (botTimer || tutorial.on || app.botsPaused || !app.game || app.screen !== 'game' || app.game.phase === 'game_over') return;
@@ -302,11 +289,6 @@ function scheduleBots() {
   }, app.settings.anim ? 550 : 40);
 }
 
-/** A computer player's current plan, under its name in the list of chains. */
-function planLine(id: string): string {
-  const plan = botPlan(id);
-  return plan ? `<div class="planline" title="${esc(plan.blurb)}"><span class="dim">Plan:</span> <b>${esc(plan.name)}</b> <span class="dim">— ${esc(plan.reason)}</span></div>` : '';
-}
 
 // ---------------------------------------------------------------- rendering
 
@@ -359,7 +341,7 @@ function renderInner() {
   if (app.staff === 'hire' && !hire) app.staff = null; // opened for hiring: hiring is over
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
-<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
+<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button></div>${buyersKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
 ${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>`; // stands aside while a choice or the distance tool uses the map and tray
@@ -437,7 +419,73 @@ function activeChoice(): Choice | null {
 function mapHtml(v: GameState): string {
   const st = currentStep();
   const go = st ? new Set(stepCells(st).keys()) : new Set<string>();
-  return renderMap(v, { colour: colourOf, go, selected: app.inspect });
+  return renderMap(v, { colour: colourOf, go, selected: app.inspect, under: buyersLayer(v) });
+}
+
+// ---- who buys where: what dinnertime would do now (the engine plays it out on a copy)
+
+let forecastCache: { s: GameState; f: DinnerForecast[] } | null = null;
+/** What dinner would do now. Played out on the full game (a player's view hides the rivals' reserve cards, which a
+ *  bank break during dinner turns over); only the sales are shown, and they do not depend on anything hidden. */
+function forecast(_v?: GameState): DinnerForecast[] {
+  const s = G();
+  if (forecastCache?.s !== s) {
+    let f: DinnerForecast[] = [];
+    try { f = forecastDinnertime(s); } catch { /* never let a preview break the page */ }
+    forecastCache = { s, f };
+  }
+  return forecastCache.f;
+}
+
+function buyersLayer(v: GameState): string {
+  if (!app.settings.buyers || v.phase === 'game_over' || v.phase.startsWith('setup')) return '';
+  const f = forecast(v);
+  const mid = (cells: Pos[]) => ({ x: cells.reduce((n, q) => n + sqx(q.c), 0) / cells.length + SQ / 2, y: cells.reduce((n, q) => n + sqy(q.r), 0) / cells.length + SQ / 2 });
+  const lines: string[] = [];
+  const pills: string[] = [];
+  for (const e of f) {
+    const h = v.map.houses.find((x) => x.id === e.house);
+    if (!h) continue;
+    const a = mid(h.cells);
+    if (!e.player || !e.entrance) {
+      pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="-27" y="-10" width="54" height="19" rx="9.5" fill="#2b2f38" stroke="#9aa0aa" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#d8dbe0">no sale</text></g>`);
+      continue;
+    }
+    const col = hexOf(e.player);
+    const b = { x: sqx(e.entrance.c) + SQ / 2, y: sqy(e.entrance.r) + SQ / 2 };
+    // a gentle bend, so lines to the same restaurant fan out instead of lying on top of each other
+    const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.18, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.18;
+    const d = `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`;
+    lines.push(`<path d="${d}" fill="none" stroke="#0009" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="9 5"/><circle cx="${b.x}" cy="${b.y}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="${a.x}" cy="${a.y}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`);
+    const label = `+$${e.income}`;
+    const w = 12 + label.length * 7.2;
+    pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${label}</text></g>`);
+  }
+  return `<g class="buyers" pointer-events="none">${lines.join('')}${pills.join('')}</g>`;
+}
+
+/** The note on the map while the lines are shown. */
+function buyersKey(v: GameState): string {
+  if (!app.settings.buyers || v.phase === 'game_over' || v.phase.startsWith('setup')) return '';
+  const f = forecast(v);
+  const sold = f.filter((e) => e.player);
+  return `<div class="buyerskey"><b>Who buys where</b> if dinner were now: ${f.length ? `${sold.length} of ${f.length} house${f.length > 1 ? 's' : ''} with demand would buy` : 'no house wants anything yet'}. Houses buy in number order, so stock can run out before later houses. <button class="see" data-do="house-rules">How houses choose ›</button></div>`;
+}
+
+/** The reference card: how a house picks where to eat (the engine's rules, in words). */
+function houseRulesCard(v: GameState): string {
+  const stars = moduleOn(v.content, 'movie_stars');
+  const ketchup = moduleOn(v.content, 'ketchup');
+  return `<details class="box rulescard" data-details="house-rules"${app.opened['house-rules'] ? ' open' : ''}><summary><h2 style="display:inline">How houses choose a restaurant</h2></summary>
+<ol>
+<li>At <b>dinnertime</b> houses buy one at a time, <b>lowest house number first</b>.</li>
+<li>A house buys its <b>whole <span class="kw" data-kw="demand">demand</span></b> from one chain, or nothing. Only chains with every item in <span class="kw" data-kw="stock">stock</span> can sell to it.</li>
+<li>Of those, it picks the lowest <span class="kw" data-kw="score">unit price + distance</span>. Distance counts the tile borders the road crosses from the house to the chain's nearest open restaurant entrance (with a <span class="kw" data-kw="drivein">drive-in</span>, any corner of the restaurant).${ketchup ? ' A chain with the Ketchup milestone counts 1 less.' : ''}</li>
+<li>Ties go to ${stars ? 'the better movie star, then ' : ''}the chain with <b>more waitresses</b> at work, then to the chain <b>earlier in turn order</b>.</li>
+<li>The winner is paid unit price × items (×2 for a house with a <span class="kw" data-kw="garden">garden</span>), plus $5 per item it has a "first … marketed" milestone for. The items leave its stock, so later houses may go elsewhere.</li>
+<li>A house nobody can serve keeps its demand for next turn. <span class="kw" data-kw="comingsoon">Coming soon</span> restaurants do not sell.</li>
+</ol>
+<div class="dim">Turn on <b>Who buys where</b> on the map to see what dinner would do right now.</div></details>`;
 }
 
 function drawOverlay() {
@@ -531,10 +579,17 @@ function cellInfo(v: GameState, q: Pos): { title: string; rows: string[]; kind: 
       rows.push(`<div>${h.garden ? '<span class="kw" data-kw="garden">Garden</span>: pays double, holds 5 demand.' : 'No garden: holds 3 demand.'}</div>`);
       rows.push(`<div><span class="kw" data-kw="demand">Demand</span>: ${h.demand.length ? h.demand.map((g) => goodIcon(g)).join(' ') : '<span class="dim">none yet</span>'}</div>`);
       if (h.demand.length) {
+        // what dinner would do now (stock running out house by house), and the full ranking for comparison
         const ranked = rankChainsForHouse(v, h);
-        rows.push(ranked.length
-          ? `<div>Would buy from ${who(ranked[0].player)} now: $${ranked[0].price} + ${ranked[0].distance} = <span class="kw" data-kw="score">${ranked[0].score}</span>.</div>` + ranked.slice(1).map((r) => `<div class="dim">then ${who(r.player)}: ${r.score}</div>`).join('')
-          : '<div class="dim">No chain has everything it wants yet.</div>');
+        const fc = v.phase.startsWith('setup') || v.phase === 'game_over' ? undefined : forecast(v).find((e) => e.house === h.id);
+        const win = fc?.player ? ranked.find((r) => r.player === fc.player) : ranked[0];
+        if (fc && !fc.player) rows.push(ranked.length ? `<div>Would buy nothing if dinner were now: ${ranked.map((r) => who(r.player)).join(', ')} would have sold out to earlier houses.</div>` : '<div class="dim">No chain has everything it wants yet.</div>');
+        else if (win) {
+          rows.push(`<div>Would buy from ${who(win.player)} if dinner were now: $${win.price} + ${win.distance} = <span class="kw" data-kw="score">${win.score}</span>${fc ? `, earning $${fc.income}` : ''}.</div>`);
+          const sold = ranked.filter((r) => ranked.indexOf(r) < ranked.indexOf(win));
+          if (sold.length) rows.push(`<div class="dim">${sold.map((r) => `${who(r.player)} (${r.score})`).join(', ')} would score better but will have sold out to earlier houses.</div>`);
+          rows.push(...ranked.filter((r) => ranked.indexOf(r) > ranked.indexOf(win)).map((r) => `<div class="dim">then ${who(r.player)}: ${r.score}</div>`));
+        } else rows.push('<div class="dim">No chain has everything it wants yet.</div>');
       }
     }
   } else if (cell.kind === 'restaurant') {
@@ -809,13 +864,13 @@ function record(v: GameState): string {
   const d = decision();
   const players = v.turnOrder.map((id) => playerOf(v, id)).map((p, i) => {
     const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>' : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
-    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="${esc(botPlan(p.id) ? `${botPlan(p.id)!.name}: ${botPlan(p.id)!.reason}` : 'Computer player')}">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
+    return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="Computer player: it keeps its plans to itself">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
 <span class="chip" data-tip="rest:${p.id}">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
 <button class="chip linkchip" data-tray="${p.id}" data-tip="staff:${p.id}">${p.cards.length + p.busy.length} staff</button>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
 <div class="bar" style="margin-top:3px">${goodsChips(p)} ${sortMilestones(p.milestones).map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
-${planLine(p.id)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
+${lineup(v, p)}${recapBlock(v, p)}</div>`;
   }).join('');
   const msChip = (m: MilestoneId) => {
     const gone = v.milestonesGone.includes(m);
@@ -834,7 +889,8 @@ ${planLine(p.id)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
   return `<div class="box"><h2>Chains, in turn order</h2>${players}</div>
 <div class="box"><h2 data-tip="kw:milestone">Milestones</h2>${v.variant === 'introductory' ? '<div class="bar"><span class="dim">Not used in the introductory game.</span></div>' : ms}</div>
 <div class="box"><h2>${logHead}</h2><div class="log">${log}</div></div>
-<details class="box"><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
+${houseRulesCard(v)}
+<details class="box" data-details="supply"${app.opened.supply ? ' open' : ''}><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
 }
 
 // ---- side column: what you can do now
@@ -853,9 +909,8 @@ function nowPanel(v: GameState): string {
   if (tutorial.on && d.player !== ME) return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p>Watch the map and the log: their moves appear as they make them.</p></div>`;
   if (isBot(d.player)) {
     const seat = app.bots[d.player];
-    const plan = botPlan(d.player);
+    // its plan stays a mystery: only its moves are shown
     return `<div class="box now">${phasePills(v)}<h3>${who(d.player)} is playing</h3><p class="dim">Computer player, ${esc(seat.difficulty)}.</p>
-${plan ? `<p><b>Plan: ${esc(plan.name)}</b> — ${esc(plan.reason)}. <span class="dim">${esc(plan.blurb)}</span></p>` : '<p>Choosing where to open, from the map and its rivals.</p>'}
 <p class="dim">${app.botsPaused ? 'Computer players are paused.' : 'Watch the map and the log: their moves appear as they make them.'}</p>
 <div class="actions"><button data-do="toggle-bots">${app.botsPaused ? '▶ Resume' : '⏸ Pause'}</button>${app.botsPaused ? '<button data-do="bot-step">Next move</button>' : ''}</div></div>`;
   }
@@ -1182,6 +1237,8 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'zoom-in': return zoom(1.25);
     case 'zoom-out': return zoom(0.8);
     case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
+    case 'buyers': app.settings.buyers = !app.settings.buyers; save(); return render();
+    case 'house-rules': { app.opened['house-rules'] = true; render(); document.querySelector('[data-details="house-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
     case 'close-inspect': app.inspect = null; return render();
     case 'staff-hide': app.staff = null; return render();
@@ -1219,6 +1276,12 @@ function confirmLeave(): boolean {
 }
 
 // ---- map: hover previews, pan and zoom
+
+// <details> boxes remember being opened, so the page's redraws do not close them
+document.addEventListener('toggle', (ev) => {
+  const d = ev.target as HTMLDetailsElement;
+  if (d.dataset?.details) app.opened[d.dataset.details] = d.open;
+}, true);
 
 document.addEventListener('mouseover', (ev) => {
   const t = ev.target as HTMLElement;

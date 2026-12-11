@@ -332,14 +332,14 @@ export function render() {
   }
   const v = view();
   const hire = hireNow(v);
-  if (hire && d && !tutorial.on && app.staffAuto !== `${s.turn}|${d.player}`) { app.staffAuto = `${s.turn}|${d.player}`; app.staff = 'hire'; }
+  if (hire && d && app.staffAuto !== `${s.turn}|${d.player}`) { app.staffAuto = `${s.turn}|${d.player}`; app.staff = 'hire'; }
   if (app.staff === 'hire' && !hire) app.staff = null; // opened for hiring: hiring is over
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button></div>${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}${tray(v)}</div>
 <div class="side"><div class="sidescroll">${record(v)}</div><div class="sidefoot">${nowPanel(v)}</div></div>
-${app.staff ? staffBoard(v, app.staff, hire) : ''}</div>`;
+${app.staff && !app.choice && !app.measure ? staffBoard(v, app.staff, hire) : ''}</div>`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);

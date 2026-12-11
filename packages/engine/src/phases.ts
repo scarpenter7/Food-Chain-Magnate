@@ -26,7 +26,7 @@ import {
 } from './state.js';
 import { startWorkingFor } from './working.js';
 import { GOODS } from './types.js';
-import type { Campaign, GameState, Good, House, MilestoneId, PlayerState, Pos, StructureSlot } from './types.js';
+import type { Campaign, GameState, Good, GoodCounts, House, MilestoneId, PlayerState, Pos, StructureSlot } from './types.js';
 
 export function activePlayers(state: GameState): PlayerState[] {
   return state.turnOrder.map((id) => getPlayer(state, id)).filter((p) => !p.bankrupt);
@@ -288,6 +288,37 @@ export function forecastDinnertime(state: GameState): DinnerForecast[] {
     out.push({ house: house.id, number: house.number, player: e.player as string, restaurant: near?.restaurant ?? null, entrance: near?.entrance ?? null, price: e.price as number, distance: e.distance as number, income: e.income as number });
   }
   return out;
+}
+
+export interface PaydayForecast {
+  /** What the chain would earn at dinner (sales, tips, CFO), if dinner started now. */
+  income: number;
+  /** Its cash at payday, before salaries. */
+  cash: number;
+  /** Salaries as payday counts them (salaryDue): before discounts, the discounts, and what is owed. */
+  gross: number;
+  discount: number;
+  due: number;
+  /** Stock left unsold after dinner: thrown away at cleanup, except what a freezer keeps. */
+  leftover: GoodCounts;
+}
+
+/**
+ * Where a chain would stand at the next payday if dinner started now: its cash, the salaries it would owe and the
+ * stock it would have left. Dinner is played out on a copy (as in forecastDinnertime). Null when no payday lies
+ * ahead this turn, or when the game would end at this dinner. Pass the full state, not a player's view.
+ */
+export function forecastPayday(state: GameState, playerId: string): PaydayForecast | null {
+  const before = ['restructuring', 'order_of_business', 'working', 'dinnertime'].includes(state.phase);
+  if (!before && state.phase !== 'payday') return null;
+  if (state.variant === 'introductory') return null;
+  const s: GameState = structuredClone(state);
+  const cash0 = getPlayer(s, playerId).cash;
+  if (before) startDinnertime(s);
+  if (s.phase !== 'payday') return null;
+  const p = getPlayer(s, playerId);
+  const { gross, discount, due } = salaryDue(s, p);
+  return { income: p.cash - cash0, cash: p.cash, gross, discount, due, leftover: { ...p.goods } };
 }
 
 export function startDinnertime(state: GameState): void {

@@ -3,8 +3,8 @@
 
 import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
-  EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, salaryDue, unitPrice, atWork,
-  rankChainsForHouse, forecastDinnertime, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, SALARY, salaryDue, unitPrice, atWork,
+  rankChainsForHouse, forecastDinnertime, forecastPayday, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
   newUndoLog, recordMove, canUndo as engineCanUndo, undoMove,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
@@ -25,6 +25,8 @@ import { recapFor, worldNews, turnStartIndex } from './recap.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
 import { initPanels, splitters, sideSplitter } from './panels.js';
 import { installTips, setTipContent, refreshTips, hideTips } from './tips.js';
+import { gotchasFor } from './gotchas.js';
+import type { Gotcha } from './gotchas.js';
 import { staffBoard } from './staff.js';
 import type { StaffTab, HireNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
@@ -34,7 +36,7 @@ import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, u
 
 // ---------------------------------------------------------------- app state
 
-export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean }
+export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; warn?: boolean; mute?: string[] }
 
 export const app = {
   game: null as GameState | null,
@@ -72,6 +74,8 @@ export const app = {
   staffAuto: '' as string,
   /** <details> boxes the person opened, by name, so a redraw keeps them open. */
   opened: {} as Record<string, boolean>,
+  /** A move held back by a warning, waiting for "Do it anyway" or Cancel. */
+  warning: null as { action: Action; list: Gotcha[] } | null,
   /** Computer players wait while this is on (to look at the board). */
   botsPaused: false,
 };
@@ -152,7 +156,29 @@ function resetTransient() {
 
 // ---------------------------------------------------------------- acting
 
-export function act(a: Action) {
+function warningModal(): string {
+  const w = app.warning;
+  if (!w) return '';
+  return `<div class="warnback"><div class="warnmodal" role="alertdialog" aria-labelledby="warnhead"><h3 id="warnhead">Before you do that</h3>
+${w.list.map((g) => `<div class="warnitem"><h4>${esc(g.title)}</h4>${g.html}<label class="mute"><input type="checkbox" data-mute="${g.kind}"> Don't warn me about this again</label></div>`).join('')}
+<div class="actions row"><button data-do="warn-cancel" class="primary">Cancel</button><button data-do="warn-go">Do it anyway</button></div></div></div>`;
+}
+
+/** Moves worth a second look before they are made (see gotchas.ts): people's own moves, outside the tutorial. */
+function warningsFor(a: Action): Gotcha[] {
+  if (app.settings.warn === false || tutorial.on || isBot(a.player) || !app.game) return [];
+  if (['payday', 'freezer', 'chooseReserve', 'chooseTurnOrder', 'placeInitialRestaurant', 'passInitialRestaurant', 'endStep'].includes(a.type)) return [];
+  try {
+    const mute = new Set(app.settings.mute ?? []);
+    return gotchasFor(G(), a, { emp: empName, good: goodWord, milestone: milestoneName, esc }).filter((g) => !mute.has(g.kind));
+  } catch { return []; } // a check that fails never blocks a move
+}
+
+export function act(a: Action, checked = false) {
+  if (!checked) {
+    const list = warningsFor(a);
+    if (list.length) { app.warning = { action: a, list }; render(); return; }
+  }
   const before = G();
   const r = isOnline() ? playOnline(a) : tryApplyAction(before, a);
   if (!r.ok) {
@@ -344,7 +370,7 @@ function renderInner() {
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button></div>${buyersKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
-${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>`; // stands aside while a choice or the distance tool uses the map and tray
+${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -392,6 +418,7 @@ function topbar(v: GameState): string {
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
+<button class="tb" data-do="toggle-warn" title="Ask before a move that would quietly cost you: staff you could not pay, stock thrown away, a campaign that reaches nobody, staff left unused">${app.settings.warn === false ? 'Warnings off' : (app.settings.mute ?? []).length ? 'Warnings: some' : 'Warnings on'}</button>
 ${Object.keys(app.bots).length && !tutorial.on ? `<button class="tb" data-do="toggle-bots" title="Pause or resume the computer players">${app.botsPaused ? '▶ Computer players' : '⏸ Computer players'}</button>` : ''}
 <button class="tb" data-do="menu-new"${isOnline() ? ' title="Leave the online game: it goes on, and you can come back to it from Play online"' : ''}>${isOnline() ? 'Leave' : 'Menu'}</button>
 <span class="turn">${turn}</span>`;
@@ -713,7 +740,7 @@ function tray(v: GameState): string {
   const hireBtn = sources.has('hire') ? `<button class="primary" data-src="hire">Hire (${hiresLeft(v, p)} left)</button>` : '';
   return `<div class="trayhead"><span class="dot" style="background:${hexOf(id)}"></span><b class="t">${esc(possessive(p.name))} company</b>
 <span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
-<span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>
+<span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>${payChip(v, p, true)}
 <span class="chip">${ICONS.restaurant(hexOf(id), colourOf(id))} ${p.restaurantsLeft} to open</span>
 ${stockBlock(p)}${hireBtn}
 ${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
@@ -770,6 +797,34 @@ function recapBlock(v: GameState, p: PlayerState): string {
   }
   if (!lines.length) return '';
   return `<div class="recap"><span class="lbl">${label}</span>${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
+}
+
+/** A chain's salaries: what it would pay at payday (public: everyone's staff is on the table). */
+function payChip(v: GameState, p: PlayerState, long = false): string {
+  if (v.variant === 'introductory') return '';
+  const { due } = salaryDue(v, p);
+  return `<span class="chip pay${due > p.cash ? ' short' : ''}" data-tip="pay:${p.id}">${long ? 'Salaries' : 'Pay'} $${due}</span>`;
+}
+
+function payTip(v: GameState, p: PlayerState): string {
+  const { gross, discount, due, salaried } = salaryDue(v, p);
+  const byType = new Map<EmployeeType, number>();
+  for (const c of salaried) byType.set(c.type, (byType.get(c.type) ?? 0) + 1);
+  const list = [...byType].map(([t, n]) => `<span class="orgname f-${familyOf(t)}" data-tip="emp:${t}">${n > 1 ? `${n}× ` : ''}${esc(empName(t))}</span>`).join(' ');
+  const f = due > 0 && app.game && app.game.phase !== 'payday' ? forecastPaydayCached(p.id) : null;
+  const ahead = f ? `<div class="tline">If dinner were now: about <b>$${f.cash}</b> at payday ($${p.cash} now + $${f.income} from dinner), against $${f.due} owed.${f.due > f.cash ? ' <b class="bad">Short: someone would have to be fired.</b>' : ''}</div>` : '';
+  return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} <span class="kw" data-kw="salary">salaries</span></div>
+<div class="tline">${salaried.length} paid employee${salaried.length === 1 ? '' : 's'} × $${SALARY} = $${gross}${discount ? `, less $${discount} in discounts` : ''}: <b>$${due}</b> at each payday.</div>
+${list ? `<div class="tline">${list}</div>` : '<div class="tline dim">Nobody on a salary: trainees and the CEO are free.</div>'}${ahead}
+<div class="tline dim">Everyone with a salary is paid, on the beach or at work. Whoever cannot be paid is fired.</div></div>`;
+}
+
+let paydayCache: { s: GameState; f: Map<string, ReturnType<typeof forecastPayday>> } | null = null;
+function forecastPaydayCached(id: string) {
+  const s = G();
+  if (paydayCache?.s !== s) paydayCache = { s, f: new Map() };
+  if (!paydayCache.f.has(id)) { let f = null; try { f = forecastPayday(s, id); } catch { /* preview only */ } paydayCache.f.set(id, f); }
+  return paydayCache.f.get(id)!;
 }
 
 /** The company's food and drinks, big, for the tray header. */
@@ -866,7 +921,7 @@ function record(v: GameState): string {
     const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>' : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
     return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="Computer player: it keeps its plans to itself">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
-<div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>
+<div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>${payChip(v, p)}
 <span class="chip" data-tip="rest:${p.id}">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
 <button class="chip linkchip" data-tray="${p.id}" data-tip="staff:${p.id}">${p.cards.length + p.busy.length} staff</button>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
 <div class="bar" style="margin-top:3px">${goodsChips(p)} ${sortMilestones(p.milestones).map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
@@ -1237,6 +1292,15 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'zoom-in': return zoom(1.25);
     case 'zoom-out': return zoom(0.8);
     case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
+    case 'warn-go': case 'warn-cancel': {
+      const w = app.warning;
+      const muted = [...document.querySelectorAll<HTMLInputElement>('.warnmodal [data-mute]')].filter((x) => x.checked).map((x) => x.dataset.mute!);
+      if (muted.length) { app.settings.mute = [...new Set([...(app.settings.mute ?? []), ...muted])]; save(); }
+      app.warning = null;
+      if (cmd === 'warn-go' && w) return act(w.action, true);
+      return render();
+    }
+    case 'toggle-warn': app.settings.warn = app.settings.warn === false; if (app.settings.warn) app.settings.mute = []; save(); return render();
     case 'buyers': app.settings.buyers = !app.settings.buyers; save(); return render();
     case 'house-rules': { app.opened['house-rules'] = true; render(); document.querySelector('[data-details="house-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
@@ -1377,6 +1441,7 @@ document.addEventListener('change', (ev) => {
   if (t.dataset.set === 'cover') { app.settings.cover = t.checked; save(); }
 });
 document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && app.warning) { app.warning = null; render(); return; }
   if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
   if (ev.key === 'Escape' && app.staff && !app.choice) { app.staff = null; render(); return; }
   if (ev.key === 'Escape') { if (app.choice) doCommand('choice-cancel', document.body); else if (app.inspect) doCommand('close-inspect', document.body); }
@@ -1403,6 +1468,7 @@ function tipContent(key: string): string | null {
   if (!app.game) return null;
   const v = view();
   if (kind === 'staff') return staffTip(v, playerOf(v, id));
+  if (kind === 'pay') return payTip(v, playerOf(v, id));
   if (kind === 'rest') {
     const p = playerOf(v, id);
     const mine = v.restaurants.filter((r) => r.owner === id);

@@ -30,7 +30,7 @@ for (let g = 0; g < games; g++) {
   await page.click('[data-do="start"]');
   await page.evaluate(() => { window.__fcm.app.settings.anim = false; });
 
-  let clicks = 0, stuck = 0, lastKey = '', refusals = 0;
+  let clicks = 0, stuck = 0, lastKey = '', refusals = 0, warnings = 0;
   const log = [];
   while (clicks < maxClicks) {
     const info = await page.evaluate(() => {
@@ -58,6 +58,9 @@ for (let g = 0; g < games; g++) {
       return true;
     };
     if (await pick('[data-do="uncover"]')) continue;
+    // a warning before a costly move: usually go ahead, sometimes think better of it
+    if (r() < 0.15 && await pick('[data-do="warn-cancel"]')) { warnings++; continue; }
+    if (await pick('[data-do="warn-go"]')) { warnings++; continue; }
     if (process.env.STOPAT && info.turn >= Number(process.env.STOPAT) && info.kind === 'working' && !info.choice) break;
     if (info.kind === 'submitStructure') {
       if (r() < 0.5) await pick('[data-do="draft-auto"]');
@@ -90,7 +93,7 @@ for (let g = 0; g < games; g++) {
   if (process.env.VERBOSE) console.log(JSON.stringify(end));
   if (shots) await page.screenshot({ path: `${shots}/game${g}.png` });
   const ok = !errors.length;
-  console.log(`game ${g + 1} (seed ${seed}, ${players} players${g % 2 ? ', introductory' : ''}): ${!ok ? 'FAILED' : end.phase === 'game_over' ? 'finished' : 'no errors (click budget used up before the end)'} on turn ${end.turn}, ${clicks} clicks, ${refusals} refused actions`);
+  console.log(`game ${g + 1} (seed ${seed}, ${players} players${g % 2 ? ', introductory' : ''}): ${!ok ? 'FAILED' : end.phase === 'game_over' ? 'finished' : 'no errors (click budget used up before the end)'} on turn ${end.turn}, ${clicks} clicks, ${refusals} refused actions, ${warnings} warnings answered`);
   if (!ok) { failed = true; console.log(errors.slice(0, 5).join('\n')); console.log(log.slice(-10).join('\n')); }
   await page.close();
 }

@@ -120,10 +120,10 @@ function restaurant(r: Restaurant, look: MapLook): string {
   const colour = look.colour(r.owner);
   const pic = soon ? 'restaurant-coming-soon' : 'restaurant-' + colour;
   if (hasArt(pic)) {
-    // the chain's building on a plate of its colour; the entrance marked as before
+    // the chain's building centred inside a plate of its colour (never over the road), the entrance marked as before
     return `<g data-rest="${r.id}" data-owner="${r.owner}">
 <rect x="${x + 3}" y="${y + 3}" width="${2 * S - 6}" height="${2 * S - 6}" rx="9" fill="${hex}" fill-opacity="${soon ? .35 : .55}" stroke="${hex}" stroke-width="2.5"/>
-<image href="${artUrl(pic)}" x="${x - 4}" y="${y - 9}" width="${2 * S + 8}" height="${2 * S + 8}" preserveAspectRatio="xMidYMax meet"/>
+<image href="${artUrl(pic)}" x="${x + 5}" y="${y + 5}" width="${2 * S - 10}" height="${2 * S - 10}" preserveAspectRatio="xMidYMid meet"/>
 <circle cx="${ex}" cy="${ey}" r="7" fill="#fff" stroke="#000a" stroke-width="1.5"/><path d="M${ex - 3} ${ey + 4}v-6a3 3 0 0 1 6 0v6z" fill="${hex}"/>
 ${soon ? `<rect x="${x + 6}" y="${y + 2 * S - 15}" width="${2 * S - 12}" height="12" rx="3" fill="#000c"/><text x="${x + S}" y="${y + 2 * S - 6}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff">SOON</text>` : ''}
 </g>`;

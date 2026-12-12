@@ -179,6 +179,30 @@ export function breakBank(state: GameState): void {
   log(state, { type: 'reserveRevealed', reserves: Object.fromEntries(state.players.map((p) => [p.id, p.reserve])), ceoSlots: bestSlots, bankAdded: values.reduce((a, b) => a + b, 0) });
 }
 
+export interface BankBreakForecast {
+  /** Money the reserve cards would add to the bank. */
+  bankAdded: number;
+  /** CEO slots from the following turn (base game), or the base unit price (Reserve Prices module). */
+  ceoSlots?: number;
+  basePrice?: number;
+}
+
+/**
+ * What the first bank break would do with the reserve cards as they lie now: null when it would not reveal them (they
+ * are already revealed, or the introductory game ends at the break). Pass only a state whose reserve cards are known
+ * (the full game, or the view of a player who may look at them): a hidden card (-1) gives null.
+ */
+export function forecastBankBreak(state: GameState): BankBreakForecast | null {
+  if (state.reserveRevealed || state.variant === 'introductory' || state.bankBreaks > 0) return null;
+  if (state.players.some((p) => p.reserve === -1)) return null;
+  const s: GameState = structuredClone(state);
+  const at = s.log.length;
+  breakBank(s);
+  const e = s.log.slice(at).find((x) => x.type === 'reserveRevealed') as { bankAdded?: number; ceoSlots?: number; basePrice?: number } | undefined;
+  if (!e) return null;
+  return { bankAdded: e.bankAdded ?? 0, ...(e.ceoSlots !== undefined ? { ceoSlots: e.ceoSlots } : {}), ...(e.basePrice !== undefined ? { basePrice: e.basePrice } : {}) };
+}
+
 // ---------------------------------------------------------------- pricing and income rules
 
 export function hasDriveIn(p: PlayerState): boolean {

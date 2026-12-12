@@ -455,3 +455,6 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .mktboard .mrules { color: #d9d2c0; max-width: 900px; }
 .mktboard .mrules ol { padding-left: 20px; line-height: 1.5; }
 @media (max-width: 900px) { .mktboard .mrow { flex-direction: column; } .mktboard .mwhat { flex: none; } }
+
+/* reserve cards seen through "First to have $20" */
+.chip.peek { border-color: #c9a24a; color: #f3d48a; background: #2b2414; }

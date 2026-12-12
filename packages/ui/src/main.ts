@@ -5,7 +5,7 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
-  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, availableCampaignNumbers,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, availableCampaignNumbers, forecastBankBreak, hasMilestone,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
 import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
@@ -456,7 +456,7 @@ function topbar(v: GameState): string {
   const turn = d ? `<span class="dot" style="background:${hexOf(d.player)}"></span>${esc(playerOf(v, d.player).name)}${d.simultaneous && v.waitingFor.length > 1 ? ` <small class="dim">(+${v.waitingFor.length - 1} more)</small>` : ''}` : '';
   return `<span class="round">${v.phase.startsWith('setup') ? 'Setting up' : `Turn ${v.turn}`}</span>
 <span class="chip" data-tip="phase:${v.phase}">${esc(phaseName(v.phase))}</span>
-<span class="chip" data-tip="kw:bank">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>
+<span class="chip" data-tip="kw:bank">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>${reserveForecastChip(v)}
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
 <button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
@@ -1172,10 +1172,29 @@ function unplace(id: string) {
 
 // ---- side column: the record of play
 
+/** The chain at the screen has "First to have $20" and the reserve cards are still face down: it may look at them. */
+function peeksReserves(v: GameState): boolean {
+  const me = viewer();
+  const p = me ? v.players.find((x) => x.id === me) : undefined;
+  return !!p && !v.reserveRevealed && v.variant !== 'introductory' && hasMilestone(p, 'first_cash_20');
+}
+
+/** Top bar: what the reserve cards would do at the first bank break, for a chain that may look at them. */
+function reserveForecastChip(v: GameState): string {
+  if (!peeksReserves(v)) return '';
+  const f = forecastBankBreak(v);
+  if (!f) return '';
+  const then = f.ceoSlots !== undefined ? `CEO slots ${f.ceoSlots}` : f.basePrice !== undefined ? `base price $${f.basePrice}` : '';
+  return `<span class="chip peek" data-tip="ms:first_cash_20">👁 Reserves: +${money(f.bankAdded)} at the break${then ? `, then ${then}` : ''}</span>`;
+}
+
 function record(v: GameState): string {
   const d = decision();
   const players = v.turnOrder.map((id) => playerOf(v, id)).map((p, i) => {
-    const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>' : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
+    // a rival's card you see only through "First to have $20" is marked, and its tip says why you can see it
+    const peeked = p.id !== viewer() && peeksReserves(v);
+    const reserve = p.reserve === null ? '' : p.reserve === -1 ? '<span class="chip" data-tip="kw:reserve">reserve ?</span>'
+      : peeked ? `<span class="chip peek" data-tip="ms:first_cash_20">👁 reserve $${p.reserve}</span>` : `<span class="chip" data-tip="kw:reserve">reserve $${p.reserve}</span>`;
     return `<div class="player${d?.player === p.id ? ' cur' : ''}${app.focus === p.id ? ' focus' : ''}" data-hoverp="${p.id}"><div class="phead"><span class="dim">${i + 1}.</span><span class="dot" style="background:${hexOf(p.id)}"></span><button class="pname" data-focus="${p.id}" title="Show only ${esc(p.name)} on the map and in the log"><b>${esc(p.name)}</b></button>${isBot(p.id) ? `<span class="chip bot" title="Computer player: it keeps its plans to itself">Computer · ${esc(app.bots[p.id].difficulty)}</span>` : ''}${d?.player === p.id ? '<span class="chip now">deciding</span>' : ''}${p.bankrupt ? '<span class="chip bad">bankrupt</span>' : ''}
 <button class="see" data-tray="${p.id}">Company</button></div>
 <div class="bar"><span class="chip big">${ICONS.cash} ${money(p.cash)}</span><span class="chip" data-tip="kw:unitprice">$${unitPrice(v, p)}</span>${payChip(v, p)}

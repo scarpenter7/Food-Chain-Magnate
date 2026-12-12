@@ -92,3 +92,22 @@ describe('nearestRestaurants', () => {
   });
 });
 
+
+describe('forecastBankBreak', () => {
+  it('says what the first break would add and the CEO slots it would set, and changes nothing', async () => {
+    const { forecastBankBreak, getPlayerView } = await import('../src/index.js');
+    const s = twoPlayerGame();
+    pl(s, 'a').reserve = 100;
+    pl(s, 'b').reserve = 300;
+    const before = JSON.stringify(s);
+    // a tie between 4 and 2 slots goes to the larger
+    expect(forecastBankBreak(s)).toEqual({ bankAdded: 400, ceoSlots: 4 });
+    expect(JSON.stringify(s)).toBe(before);
+    // a player who may not look at the cards gets nothing; one with "First to have $20" does
+    expect(forecastBankBreak(getPlayerView(s, 'a'))).toBeNull();
+    pl(s, 'a').milestones.push('first_cash_20');
+    expect(forecastBankBreak(getPlayerView(s, 'a'))).toEqual({ bankAdded: 400, ceoSlots: 4 });
+    s.reserveRevealed = true;
+    expect(forecastBankBreak(s)).toBeNull();
+  });
+});

@@ -321,6 +321,28 @@ img.victory { display: block; width: 100%; max-height: 130px; object-fit: cover;
 .actions .grp .see { margin-left: 8px; padding: 1px 9px; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .topbar .tb.on { color: #ffe2a0; border-color: var(--accent); }
 @media (max-width: 900px) { .staffboard { position: fixed; inset: 8px; } }
+/* openings guide (reuses the staff board frame) */
+.openingsboard .sscroll { padding: 10px 16px 20px; }
+.openingsboard a { color: #f3cf80; }
+.ogtable { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0 14px; }
+.ogtable th { text-align: left; font-weight: 600; color: #f6e7c4; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+.ogtable td { text-align: left; vertical-align: top; border-bottom: 1px solid #ffffff14; padding: 6px 8px; }
+.ogms { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ogms b { font-weight: 600; }
+.ogtable .ogms { white-space: normal; align-items: flex-start; }
+.ogopen { color: #9fe0a6; font-weight: 600; } .ogtaken { color: #f3cf80; font-weight: 600; }
+.oggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 14px; margin-bottom: 18px; }
+.ogcard { background: #1d2129; border: 1px solid #3a3528; border-radius: 10px; padding: 12px 14px; scroll-margin-top: 8px; }
+.ogcard h3 { font: 700 18px var(--serif); color: #fff3d6; margin: 0 0 4px; }
+.ogcard h4 { font-size: 13px; color: #f6e7c4; margin: 12px 0 4px; }
+.ogcard ol, .ogcard ul { margin: 0; padding-left: 20px; } .ogcard li { margin: 3px 0; }
+.ogcard p { margin: 8px 0 0; }
+.oggist { color: #d9d2c0; margin-top: 0 !important; }
+.ogfacts { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0 0; font-size: 13px; }
+.ogfacts dt { color: #b9ae94; } .ogfacts dd { margin: 0; }
+.ogms-list { list-style: none; padding-left: 0 !important; } .ogms-list li { margin: 5px 0; }
+.ogwatch { color: #f0c2a0; } .ogsrc { font-size: 12px; }
+@media (max-width: 700px) { .ogtable td:nth-child(3), .ogtable th:nth-child(3) { display: none; } }
 
 /* Online play (online.ts): the Play online box, its list of games, invite codes and the in-game panel */
 .onlinebox { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 6px; }

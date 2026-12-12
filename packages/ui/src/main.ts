@@ -14,6 +14,7 @@ import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/com
 import { moduleOn } from '../../engine/src/data/expansion.js';
 import { isManager } from '../../engine/src/data/employees.js';
 import { GOODS, WORKING_STEPS } from '../../engine/src/types.js';
+import { openingsBoard } from './openingsGuide.js';
 import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon, hasArt, artUrl, img, PHASE_ART, employeeArtName, milestoneArtName } from './art.js';
 import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, PHASE_HELP, kwify, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
 import { renderMap, renderOverlay, mapSize, S as SQ, cx as sqx, cy as sqy } from './mapview.js';
@@ -70,6 +71,8 @@ export const app = {
   bots: {} as Record<string, BotSeat>,
   /** The staff cards pop-up: which tab is showing, or null when hidden. */
   staff: null as StaffTab | null,
+  /** The common-openings guide (top bar) is open. */
+  openings: false,
   /** Turn and player the staff cards last opened by themselves for (once per Hire step). */
   staffAuto: '' as string,
   /** <details> boxes the person opened, by name, so a redraw keeps them open. */
@@ -370,7 +373,7 @@ function renderInner() {
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button></div>${buyersKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
-${app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
+${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -416,6 +419,7 @@ function topbar(v: GameState): string {
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
 <button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
+<button class="tb${app.openings ? ' on' : ''}" data-do="openings-toggle" title="The common ways to start a game, and the milestones each one goes for">Openings</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
 <button class="tb" data-do="toggle-warn" title="Ask before a move that would quietly cost you: staff you could not pay, stock thrown away, a campaign that reaches nobody, staff left unused">${app.settings.warn === false ? 'Warnings off' : (app.settings.mute ?? []).length ? 'Warnings: some' : 'Warnings on'}</button>
@@ -1207,6 +1211,9 @@ export function startCustomGame(g: GameState, colours: Record<string, string>) {
 document.addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement;
   if (dragMoved) { dragMoved = false; return; }
+  // openings guide: its table of contents scrolls within the panel (no change to the page address)
+  const og = t.closest('[data-og]') as HTMLElement | null;
+  if (og) { ev.preventDefault(); document.getElementById(`og-${og.dataset.og}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const el = t.closest('[data-do],[data-opt],[data-src],[data-hire],[data-reserve],[data-order],[data-fire],[data-keep],[data-tray],[data-focus],[data-drop],[data-pick],[data-unplace],[data-cell],[data-card]') as HTMLElement | null;
   if (!el) return;
   const ds = el.dataset;
@@ -1306,7 +1313,9 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
     case 'close-inspect': app.inspect = null; return render();
     case 'staff-hide': app.staff = null; return render();
-    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : 'all'; return render();
+    case 'openings-toggle': app.openings = !app.openings; if (app.openings) app.staff = null; return render();
+    case 'openings-hide': app.openings = false; return render();
+    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : 'all'; app.openings = false; return render();
     case 'staff-hire': app.staff = 'hire'; return render();
     case 'staff-tab': app.staff = el.dataset.tab as StaffTab; return render();
     case 'clear-msg': app.msg = ''; return render();
@@ -1443,6 +1452,7 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && app.warning) { app.warning = null; render(); return; }
   if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
+  if (ev.key === 'Escape' && app.openings) { app.openings = false; render(); return; }
   if (ev.key === 'Escape' && app.staff && !app.choice) { app.staff = null; render(); return; }
   if (ev.key === 'Escape') { if (app.choice) doCommand('choice-cancel', document.body); else if (app.inspect) doCommand('close-inspect', document.body); }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); undo(); }

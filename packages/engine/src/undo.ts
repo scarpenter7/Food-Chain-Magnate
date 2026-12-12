@@ -27,6 +27,17 @@ export interface UndoLog {
   checkpoint: GameState;
   /** Moves made since, oldest first: all by the player whose turn it is. */
   moves: UndoMove[];
+  /**
+   * Practice mode (one person against computer players): nothing is ever locked in. The log keeps every
+   * move since the start, and a player may take back any of their moves, with every later move of the
+   * computer players (see UndoOptions.rollBack), however many turns ago it was.
+   */
+  unlimited?: boolean;
+}
+
+export interface UndoOptions {
+  /** Practice mode: players whose later moves are taken back with yours (the computer players). */
+  rollBack?: PlayerId[];
 }
 
 export interface UndoResult {
@@ -39,8 +50,8 @@ export interface UndoResult {
 /** Choices that are a player's whole turn in a simultaneous phase: submitting them ends the turn. */
 const COMMIT_ACTIONS: Action['type'][] = ['endTurn', 'submitStructure', 'chooseReserve', 'payday', 'freezer'];
 
-export function newUndoLog(state: GameState): UndoLog {
-  return { checkpoint: state, moves: [] };
+export function newUndoLog(state: GameState, opts: { unlimited?: boolean } = {}): UndoLog {
+  return opts.unlimited ? { checkpoint: state, moves: [], unlimited: true } : { checkpoint: state, moves: [] };
 }
 
 /** Did this move bring out information that was hidden (from anyone) before it? */
@@ -63,21 +74,36 @@ export function endsTurn(action: Action, after: GameState): boolean {
 
 /** Add a move to the log. A move that ends a turn or reveals information starts a fresh log. */
 export function recordMove(log: UndoLog, before: GameState, action: Action, result: ApplyResult): UndoLog {
+  const move = { player: action.player, action };
+  if (log.unlimited) return { checkpoint: log.checkpoint, moves: [...log.moves, move], unlimited: true };
   if (endsTurn(action, result.state) || revealsInformation(before, result.state, result.events)) return newUndoLog(result.state);
-  return { checkpoint: log.checkpoint, moves: [...log.moves, { player: action.player, action }] };
+  return { checkpoint: log.checkpoint, moves: [...log.moves, move] };
 }
 
-/** Can this player take back their last move now? (Only during their own turn.) */
-export function canUndo(log: UndoLog | null | undefined, player: PlayerId): boolean {
+/** Index of the move that undo would take back, or -1. */
+function undoTarget(log: UndoLog, player: PlayerId, opts: UndoOptions): number {
+  if (!log.unlimited) return log.moves.length && log.moves[log.moves.length - 1].player === player ? log.moves.length - 1 : -1;
+  const rollBack = new Set(opts.rollBack ?? []);
+  for (let i = log.moves.length - 1; i >= 0; i--) {
+    const m = log.moves[i];
+    if (m.player === player) return i;
+    if (!rollBack.has(m.player)) return -1; // someone else (not a computer player) moved since
+  }
+  return -1;
+}
+
+/** Can this player take back their last move now? (Normally only during their own turn; in practice mode, any.) */
+export function canUndo(log: UndoLog | null | undefined, player: PlayerId, opts: UndoOptions = {}): boolean {
   if (!log || !log.moves.length) return false;
-  return log.moves[log.moves.length - 1].player === player;
+  return undoTarget(log, player, opts) >= 0;
 }
 
-/** Take back the player's last move. Returns null when that is not allowed. */
-export function undoMove(log: UndoLog, player: PlayerId): UndoResult | null {
-  if (!canUndo(log, player)) return null;
+/** Take back the player's last move (and, in practice mode, the computer players' moves after it). */
+export function undoMove(log: UndoLog, player: PlayerId, opts: UndoOptions = {}): UndoResult | null {
+  const t = undoTarget(log, player, opts);
+  if (t < 0) return null;
   let state = log.checkpoint;
-  const moves = log.moves.slice(0, -1);
+  const moves = log.moves.slice(0, t);
   for (const m of moves) state = applyAction(state, m.action).state;
-  return { state, log: { checkpoint: log.checkpoint, moves }, undone: log.moves[log.moves.length - 1] };
+  return { state, log: { ...log, moves }, undone: log.moves[t] };
 }

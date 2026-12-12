@@ -55,6 +55,11 @@ state = r.state;
 if (canUndo(log, 'sam')) ({ state, log } = undoMove(log, 'sam')!);
 ```
 
+**Practice mode** (one person against computer players): `newUndoLog(state, { unlimited: true })` never
+locks anything in. `canUndo` / `undoMove(log, me, { rollBack: computerIds })` take back your last move
+from any earlier turn, together with every computer move made after it; the computer players then
+decide again. The log keeps the start state and every move (a whole game replays in well under a second).
+
 The log holds a full state with every secret in it: keep it where the full state lives (host/server),
 never in one player's view.
 

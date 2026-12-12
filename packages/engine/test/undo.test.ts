@@ -149,3 +149,53 @@ describe('undo within your turn', () => {
     expect(t.can('b')).toBe(false);
   });
 });
+
+describe('practice mode: undo any move against computer players', () => {
+  function practice(): Table {
+    const t = new Table(twoPlayerGame());
+    t.log = newUndoLog(t.state, { unlimited: true });
+    return t;
+  }
+
+  it("takes back moves past the end of the turn, with the computer player's moves after them", () => {
+    const t = practice();
+    const start = JSON.stringify(t.state);
+    t.do({ type: 'chooseTurnOrder', player: 'a', position: 0 });
+    t.do({ type: 'endTurn', player: 'a' }); // b (computer) places automatically, then a works
+    const beforeRecruit = JSON.stringify(t.state);
+    t.do({ type: 'recruit', player: 'a', employee: 'waitress' });
+    t.do({ type: 'endTurn', player: 'a' });
+    t.do({ type: 'recruit', player: 'b', employee: 'trainer' });
+    t.do({ type: 'endTurn', player: 'b' }); // dinner, payday...
+    expect(t.state.phase).toBe('payday');
+    expect(canUndo(t.log, 'a')).toBe(false); // b's moves came after: only with rollBack
+    expect(canUndo(t.log, 'a', { rollBack: ['b'] })).toBe(true);
+    let r = undoMove(t.log, 'a', { rollBack: ['b'] })!;
+    expect(r.undone.action.type).toBe('endTurn');
+    expect(r.state.working!.player).toBe('a');
+    r = undoMove(r.log, 'a', { rollBack: ['b'] })!;
+    expect(JSON.stringify(r.state)).toBe(beforeRecruit);
+    r = undoMove(r.log, 'a', { rollBack: ['b'] })!;
+    r = undoMove(r.log, 'a', { rollBack: ['b'] })!;
+    expect(JSON.stringify(r.state)).toBe(start);
+    expect(canUndo(r.log, 'a', { rollBack: ['b'] })).toBe(false);
+  });
+
+  it('can take back moves after hidden information came out (the restructuring reveal, game over)', () => {
+    const t = practice();
+    t.state.bankBreaks = 1;
+    t.state.reserveRevealed = true;
+    t.state.bank = 1;
+    t.state.map.houses[0].demand = ['burger'];
+    pl(t.state, 'a').goods.burger = 1;
+    t.log = newUndoLog(t.state, { unlimited: true });
+    t.do({ type: 'chooseTurnOrder', player: 'a', position: 0 });
+    t.do({ type: 'endTurn', player: 'a' });
+    t.do({ type: 'endTurn', player: 'a' });
+    t.do({ type: 'endTurn', player: 'b' });
+    expect(t.state.phase).toBe('game_over');
+    const r = undoMove(t.log, 'a', { rollBack: ['b'] })!;
+    expect(r.state.phase).toBe('working');
+    expect(r.state.working!.player).toBe('a');
+  });
+});

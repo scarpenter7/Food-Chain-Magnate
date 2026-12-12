@@ -77,6 +77,11 @@ Play passes to the next player only when the current player ends their turn (Sam
 - A move that reveals hidden information also locks everything before it (in practice these only
   happen as a result of ending a turn). Implemented in `src/undo.ts`.
 
+Practice mode (Sam, 2026-12-12): in a local game of one person against computer players, the person
+may undo any of their moves from any earlier turn; every computer move after it is taken back and the
+computers decide again. It can be chosen at setup or switched on mid-game (moves already locked in
+before that stay locked).
+
 ## Expansion: The Ketchup Mechanism & Other Ideas
 
 Choose content with `content: { expansion: true, modules: [...] }` or `presetContent(id)`.

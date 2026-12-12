@@ -140,6 +140,11 @@ export const actor = () => decision()?.player ?? null;
 const myDecision = (): Decision | null => { const d = decision(); return d && (!isOnline() || control(d.player) === 'local') ? d : null; };
 export const isBot = (id: string | null | undefined) => !!id && !tutorial.on && !!app.bots[id];
 const humans = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => !isBot(id));
+const botIds = () => (app.game?.players ?? []).map((p) => p.id).filter((id) => isBot(id));
+/** Practice mode fits a local game of one person against computer players. */
+const practiceFits = () => !!app.game && !isOnline() && !tutorial.on && humans().length === 1 && botIds().length > 0;
+/** Practice mode: undo any of your moves, past the end of your turn; the computer players' later moves go with it. */
+const practiceOn = () => !!app.undo?.unlimited && practiceFits();
 /** The player whose eyes the screen shows. While a computer player acts, the last person to look keeps the screen. */
 const viewer = () => {
   if (tutorial.on) return ME;
@@ -215,6 +220,7 @@ export function act(a: Action, checked = false) {
 /** Undo works only inside your own turn: once you end your turn, play passes on and it is locked in. */
 function canUndo(): boolean {
   if (isOnline()) return canUndoOnline();
+  if (practiceOn()) return !!app.undo && engineCanUndo(app.undo, humans()[0], { rollBack: botIds() });
   const who = actor();
   if (!who || isBot(who) || !app.game || !app.undo) return false;
   if (!engineCanUndo(app.undo, who)) return false;
@@ -241,7 +247,7 @@ function undoOnce() {
     if (!st) return;
     app.game = st;
   } else {
-    const r = undoMove(app.undo!, actor()!);
+    const r = practiceOn() ? undoMove(app.undo!, humans()[0], { rollBack: botIds() }) : undoMove(app.undo!, actor()!);
     if (!r) return;
     app.game = r.state;
     app.undo = r.log;
@@ -460,7 +466,8 @@ function topbar(v: GameState): string {
 <span class="chip" data-tip="phase:${v.phase}">${esc(phaseName(v.phase))}</span>
 <span class="chip" data-tip="kw:bank">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>${reserveForecastChip(v)}
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
-<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
+<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="${practiceOn() ? 'Practice: take back your last move, even from earlier turns (the computer players decide again)' : 'Take back your last move this turn (ending your turn locks your moves in)'}">↶ Undo</button>
+${practiceFits() ? `<button class="tb${practiceOn() ? ' on' : ''}" data-do="toggle-practice" title="${practiceOn() ? 'Practice is on: Undo can go back past the end of your turn, into earlier turns. Click to turn it off (everything so far is then locked in).' : 'Turn on practice: Undo can go back past the end of your turn, into earlier turns; the computer players then decide again. Moves already locked in before now stay locked.'}">${practiceOn() ? 'Practice on' : 'Practice off'}</button>` : ''}
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb${app.campaigns ? ' on' : ''}" data-do="campaigns-toggle" title="Every marketing tile: which are free, what each kind does, and how campaigns work">Campaigns</button>
 <button class="tb${app.openings ? ' on' : ''}" data-do="openings-toggle" title="The common ways to start a game, and the milestones each one goes for">Openings</button>
@@ -1467,6 +1474,7 @@ const computerName = () => { let n = 1; while (seats.some((x) => x.name === `Com
 const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as Difficulty[];
 let variant: 'standard' | 'introductory' = 'standard';
 let modules: string[] = [];
+let practice = false;
 
 function setupScreen(): string {
   const saved = loadSave();
@@ -1486,9 +1494,15 @@ ${seats.length < 5 ? '<div class="row"><button data-do="seat-add">+ Add a person
 <h2>Game</h2><div class="row"><label><input type="radio" name="variant" data-variant="standard" ${variant === 'standard' ? 'checked' : ''}> Standard</label>
 <label><input type="radio" name="variant" data-variant="introductory" ${variant === 'introductory' ? 'checked' : ''}> Introductory <small class="dim">(no milestones, no salaries, no reserve; ends when the bank first breaks)</small></label></div>
 ${variant === 'standard' ? `<details><summary class="dim">Expansion modules</summary><div class="mods">${mods}</div></details>` : ''}
+${setupPracticeFits() ? `<h2>Practice</h2><div class="row"><label><input type="checkbox" data-set="practice" ${practice ? 'checked' : ''}> Undo any move <small class="dim">(also past the end of your turn and into earlier turns; the computer players' moves after it are taken back and they decide again)</small></label></div>` : ''}
 <h2>Screen</h2><div class="row"><label><input type="checkbox" data-set="cover" ${app.settings.cover ? 'checked' : ''}> Hand-off screen between players (hides secret choices)</label></div>
 <div class="row" style="margin-top:14px"><button class="primary" data-do="start">${seats.some((x) => x.remote) ? 'Open an online game' : seats.every((x) => x.bot) ? 'Watch the computer players' : 'Start the game'}</button></div>
 ${app.msg && app.screen === 'setup' ? `<div class="warn">${esc(app.msg)}</div>` : ''}${onlineSetupHtml()}</div>`;
+}
+
+/** Practice fits one person (on this screen) against computer players. */
+function setupPracticeFits(): boolean {
+  return !seats.some((x) => x.remote) && seats.filter((x) => !x.bot).length === 1 && seats.some((x) => x.bot);
 }
 
 function startGame() {
@@ -1505,7 +1519,7 @@ function startGame() {
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
   app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { difficulty: s.bot.difficulty }]] : [])));
   app.botsPaused = false;
-  app.undo = newUndoLog(app.game!);
+  app.undo = newUndoLog(app.game!, { unlimited: practice && setupPracticeFits() });
   app.seenBy = null;
   app.seenLog = {};
   app.focus = null;
@@ -1606,6 +1620,13 @@ function doCommand(cmd: string, el: HTMLElement) {
       return render();
     }
     case 'toggle-bots': app.botsPaused = !app.botsPaused; return render();
+    case 'toggle-practice': {
+      if (!practiceFits() || !app.undo) return;
+      // on: keep what can still be undone and stop locking turns in; off: lock in everything so far
+      app.undo = practiceOn() ? newUndoLog(G()) : { ...app.undo, unlimited: true };
+      save();
+      return render();
+    }
     case 'bot-step': {
       // one computer move while paused
       const g = app.game;
@@ -1782,6 +1803,7 @@ document.addEventListener('change', (ev) => {
   if (t.dataset.variant) { variant = t.dataset.variant as typeof variant; render(); }
   if (t.dataset.mod) { modules = t.checked ? [...modules, t.dataset.mod] : modules.filter((m) => m !== t.dataset.mod); }
   if (t.dataset.set === 'cover') { app.settings.cover = t.checked; save(); }
+  if (t.dataset.set === 'practice') { practice = t.checked; }
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && app.warning) { app.warning = null; render(); return; }

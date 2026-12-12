@@ -255,6 +255,29 @@ function nearestRestaurant(state: GameState, p: PlayerState, dist: ReturnType<ty
   return best;
 }
 
+export interface NearestRestaurant {
+  house: number;
+  number: number;
+  /** Road distance (tile borders crossed, as dinnertime counts it) to the nearest open restaurant; null: none reachable. */
+  distance: number | null;
+  /** Every chain with an open restaurant at that distance (more than one on a tie), with its restaurant and entrance. */
+  nearest: { player: string; restaurant: string; entrance: Pos }[];
+}
+
+/** For every house, the open restaurant it is nearest by road, measured as dinnertime measures distance. Price and
+ *  stock play no part (forecastDinnertime is for who would actually sell). */
+export function nearestRestaurants(state: GameState): NearestRestaurant[] {
+  return state.map.houses.map((h) => {
+    const dist = roadDistances(state.map, houseSquares(h));
+    const near = activePlayers(state).map((p) => ({ p, n: nearestRestaurant(state, p, dist) })).filter((x) => x.n && x.n.distance !== Infinity);
+    const best = near.length ? Math.min(...near.map((x) => x.n!.distance)) : null;
+    return {
+      house: h.id, number: h.number, distance: best,
+      nearest: best === null ? [] : near.filter((x) => x.n!.distance === best).map((x) => ({ player: x.p.id, restaurant: x.n!.restaurant, entrance: x.n!.entrance })),
+    };
+  });
+}
+
 export interface DinnerForecast {
   house: number;
   /** The house's printed number: houses buy in this order. */

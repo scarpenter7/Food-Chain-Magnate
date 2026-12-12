@@ -4,7 +4,7 @@
 import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
-  rankChainsForHouse, forecastDinnertime, forecastPayday, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  rankChainsForHouse, forecastDinnertime, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
   newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
@@ -37,7 +37,7 @@ import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, u
 
 // ---------------------------------------------------------------- app state
 
-export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; warn?: boolean; mute?: string[] }
+export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; nearest?: boolean; warn?: boolean; mute?: string[] }
 
 export const app = {
   game: null as GameState | null,
@@ -392,7 +392,7 @@ function renderInner() {
   if (app.staff === 'train' && !train) app.staff = hire ? 'hire' : null;
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
-<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button></div>${buyersKey(v)}${inspectPanel(v)}${caption(v)}</div>
+<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button></div>${buyersKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
 ${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
@@ -472,7 +472,7 @@ function activeChoice(): Choice | null {
 function mapHtml(v: GameState): string {
   const st = currentStep();
   const go = st ? new Set(stepCells(st).keys()) : new Set<string>();
-  return renderMap(v, { colour: colourOf, go, selected: app.inspect, under: buyersLayer(v) });
+  return renderMap(v, { colour: colourOf, go, selected: app.inspect, under: buyersLayer(v) + nearestLayer(v) });
 }
 
 // ---- who buys where: what dinnertime would do now (the engine plays it out on a copy)
@@ -515,6 +515,47 @@ function buyersLayer(v: GameState): string {
     pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${label}</text></g>`);
   }
   return `<g class="buyers" pointer-events="none">${lines.join('')}${pills.join('')}</g>`;
+}
+
+// ---- nearest restaurant: which open restaurant each house is closest to by road (the engine measures it)
+
+const houseMid = (cells: Pos[]) => ({ x: cells.reduce((n, q) => n + sqx(q.c), 0) / cells.length + SQ / 2, y: cells.reduce((n, q) => n + sqy(q.r), 0) / cells.length + SQ / 2 });
+function mapLine(a: { x: number; y: number }, b: { x: number; y: number }, col: string, dash = '9 5'): string {
+  const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.18, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.18;
+  const d = `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`;
+  return `<path d="${d}" fill="none" stroke="#0009" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${dash}"/><circle cx="${b.x}" cy="${b.y}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="${a.x}" cy="${a.y}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+}
+function mapPill(a: { x: number; y: number }, label: string, fill: string, stroke = '#fff'): string {
+  const w = 14 + label.length * 7;
+  return `<g transform="translate(${a.x},${a.y - 22})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(label)}</text></g>`;
+}
+
+let nearestCache: { s: GameState; n: ReturnType<typeof nearestRestaurants> } | null = null;
+function nearest(v: GameState) {
+  if (nearestCache?.s !== v) { let n: ReturnType<typeof nearestRestaurants> = []; try { n = nearestRestaurants(v); } catch { /* preview only */ } nearestCache = { s: v, n }; }
+  return nearestCache.n;
+}
+
+function nearestLayer(v: GameState): string {
+  if (!app.settings.nearest || v.phase.startsWith('setup') && !v.restaurants.length) return '';
+  const lines: string[] = [];
+  const pills: string[] = [];
+  for (const n of nearest(v)) {
+    const h = v.map.houses.find((x) => x.id === n.house);
+    if (!h) continue;
+    const a = houseMid(h.cells);
+    if (n.distance === null) { pills.push(mapPill(a, 'no road', '#2b2f38', '#9aa0aa')); continue; }
+    for (const x of n.nearest) lines.push(mapLine(a, { x: sqx(x.entrance.c) + SQ / 2, y: sqy(x.entrance.r) + SQ / 2 }, hexOf(x.player), n.nearest.length > 1 ? '4 4' : '9 5'));
+    pills.push(mapPill(a, `${n.distance}${n.nearest.length > 1 ? ' · tie' : ''}`, n.nearest.length > 1 ? '#555b66' : hexOf(n.nearest[0].player)));
+  }
+  return `<g class="buyers" pointer-events="none">${lines.join('')}${pills.join('')}</g>`;
+}
+
+function nearestKey(v: GameState): string {
+  if (!app.settings.nearest) return '';
+  const n = nearest(v);
+  const ties = n.filter((x) => x.nearest.length > 1).length;
+  return `<div class="buyerskey"><b>Nearest restaurant</b>: each house's line goes to the open restaurant fewest tile borders away by road, as dinnertime counts distance; the number is that distance${ties ? `, and ${ties} house${ties > 1 ? 's are' : ' is'} tied (a line to each)` : ''}. Price and stock are not counted here: <button class="see" data-do="buyers">Who buys where</button> shows who would actually sell.</div>`;
 }
 
 /** The note on the map while the lines are shown. */
@@ -1465,7 +1506,8 @@ function doCommand(cmd: string, el: HTMLElement) {
       return render();
     }
     case 'toggle-warn': app.settings.warn = app.settings.warn === false; if (app.settings.warn) app.settings.mute = []; save(); return render();
-    case 'buyers': app.settings.buyers = !app.settings.buyers; save(); return render();
+    case 'buyers': app.settings.buyers = !app.settings.buyers; if (app.settings.buyers) app.settings.nearest = false; save(); return render();
+    case 'nearest': app.settings.nearest = !app.settings.nearest; if (app.settings.nearest) app.settings.buyers = false; save(); return render();
     case 'marketing-rules': { app.opened['marketing-rules'] = true; render(); document.querySelector('[data-details="marketing-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'house-rules': { app.opened['house-rules'] = true; render(); document.querySelector('[data-details="house-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();

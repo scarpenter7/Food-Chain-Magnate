@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forecastDinnertime, forecastPayday } from '../src/index.js';
+import { forecastDinnertime, forecastPayday, nearestRestaurants, rankChainsForHouse } from '../src/index.js';
 import type { GameState } from '../src/index.js';
 import { act, chooseOrders, finishWorking, give, pl, twoPlayerGame } from './helpers.js';
 
@@ -67,6 +67,28 @@ describe('forecastPayday', () => {
   it('is null when no payday lies ahead this turn', () => {
     const s = twoPlayerGame({ variant: 'introductory' });
     expect(forecastPayday(s, 'a')).toBeNull();
+  });
+});
+
+describe('nearestRestaurants', () => {
+  it('gives each house the chain whose open restaurant is fewest borders away, as dinnertime measures it', () => {
+    const s = chooseOrders(twoPlayerGame());
+    for (const p of s.players) p.goods.burger = 9; // so dinner's ranking lists every chain for every house
+    const near = nearestRestaurants(s);
+    expect(near.length).toBe(s.map.houses.length);
+    for (const n of near) {
+      const h = house(s, n.house);
+      h.demand = ['burger'];
+      const ranked = rankChainsForHouse(s, h);
+      h.demand = [];
+      if (n.distance === null) { expect(ranked.length).toBe(0); continue; }
+      const best = Math.min(...ranked.map((r) => r.distance));
+      expect(n.distance).toBe(best);
+      expect(n.nearest.map((x) => x.player).sort()).toEqual(ranked.filter((r) => r.distance === best).map((r) => r.player).sort());
+      for (const x of n.nearest) expect(s.restaurants.find((r) => r.id === x.restaurant)?.owner).toBe(x.player);
+    }
+    // houses #1 and #2 are nearer chain A in this setup
+    expect(near.find((n) => n.number === 1)!.nearest.map((x) => x.player)).toContain('a');
   });
 });
 

@@ -4,11 +4,11 @@
 import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
-  rankChainsForHouse, forecastDinnertime, forecastDinnerEvents, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  rankChainsForHouse, forecastDinnertime, forecastDinnerEvents, forecastContests, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
   newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, rebuildHistory, whyCardCannotAct, stepOfAction, initialPlacementsBlockedByTile, availableCampaignNumbers, forecastBankBreak, hasMilestone,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
-import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
+import type { CampaignType, DinnerForecast, ContestForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
 import { paydayError, canFreeze } from '../../engine/src/phases.js';
 import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/components.js';
 import { moduleOn } from '../../engine/src/data/expansion.js';
@@ -40,7 +40,7 @@ import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, u
 
 // ---------------------------------------------------------------- app state
 
-export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; nearest?: boolean; warn?: boolean; mute?: string[] }
+export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; contests?: boolean; nearest?: boolean; warn?: boolean; mute?: string[] }
 
 export const app = {
   game: null as GameState | null,
@@ -467,7 +467,7 @@ function renderInner() {
   if (app.staff === 'train' && !train) app.staff = hire ? 'hire' : null;
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
-<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button></div>${buyersKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
+<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="contests" class="${app.settings.contests ? 'on' : ''}" title="Show who each house would buy from if every chain had plenty of stock: price + distance alone">Who wins where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button></div>${buyersKey(v)}${contestsKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
 ${app.openings ? openingsBoard(v) : app.campaigns && !activeChoice() && !app.measure ? campaignBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}${dinnerModal(v)}`; // stands aside while a choice or the distance tool uses the map and tray
@@ -556,7 +556,7 @@ function mapHtml(v: GameState): string {
       const e = cornerCell(x.topLeft, x.entrance);
       blocked.set(`${e.r},${e.c}`, 'kw:sharedtile');
     }
-  return renderMap(v, { colour: colourOf, go, blocked, selected: app.inspect, under: buyersLayer(v) + nearestLayer(v) });
+  return renderMap(v, { colour: colourOf, go, blocked, selected: app.inspect, under: buyersLayer(v) + contestsLayer(v) + nearestLayer(v) });
 }
 
 // ---- who buys where: what dinnertime would do now (the engine plays it out on a copy)
@@ -576,7 +576,33 @@ function forecast(_v?: GameState): DinnerForecast[] {
 
 function buyersLayer(v: GameState): string {
   if (!app.settings.buyers || v.phase === 'game_over' || v.phase.startsWith('setup')) return '';
-  const f = forecast(v);
+  return houseLines(v, forecast(v).map((e) => ({ house: e.house, player: e.player, entrance: e.entrance, label: e.player ? `+$${e.income}` : 'no sale' })));
+}
+
+let contestCache: { s: GameState; f: ContestForecast[] } | null = null;
+/** Who each house with demand would buy from if every chain had plenty of stock (the engine's forecastContests). */
+function contests(): ContestForecast[] {
+  const s = G();
+  if (contestCache?.s !== s) {
+    let f: ContestForecast[] = [];
+    try { f = forecastContests(s); } catch { /* never let a preview break the page */ }
+    contestCache = { s, f };
+  }
+  return contestCache.f;
+}
+
+function contestsLayer(v: GameState): string {
+  if (!app.settings.contests || v.phase === 'game_over' || v.phase.startsWith('setup')) return '';
+  return houseLines(v, contests().map((e) => {
+    const w = e.ranked[0];
+    // a close call is worth seeing: how far ahead the winner is of the next chain (price + distance)
+    const lead = e.ranked[1] ? e.ranked[1].score - w.score : null;
+    return { house: e.house, player: w?.player ?? null, entrance: e.entrance, label: w ? `$${e.income}${lead === 0 ? ' · tie' : lead !== null && lead <= 2 ? ` · by ${lead}` : ''}` : 'nobody reaches' };
+  }));
+}
+
+/** A line from each house to the restaurant entrance it goes to, with a pill over the house (its number and a label). */
+function houseLines(v: GameState, f: { house: number; player: string | null; entrance: Pos | null; label: string }[]): string {
   const mid = (cells: Pos[]) => ({ x: cells.reduce((n, q) => n + sqx(q.c), 0) / cells.length + SQ / 2, y: cells.reduce((n, q) => n + sqy(q.r), 0) / cells.length + SQ / 2 });
   const lines: string[] = [];
   const pills: string[] = [];
@@ -586,7 +612,7 @@ function buyersLayer(v: GameState): string {
     const a = mid(h.cells);
     if (!e.player || !e.entrance) {
       // the pill sits over the house's number tag, so it carries the number itself
-      const nl = `#${h.number} · no sale`;
+      const nl = `#${h.number} · ${e.label}`;
       const nw = 14 + nl.length * 6.6;
       pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="${-nw / 2}" y="-10" width="${nw}" height="19" rx="9.5" fill="#2b2f38" stroke="#9aa0aa" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#d8dbe0">${nl}</text></g>`);
       continue;
@@ -597,7 +623,7 @@ function buyersLayer(v: GameState): string {
     const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.18, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.18;
     const d = `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`;
     lines.push(`<path d="${d}" fill="none" stroke="#0009" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="9 5"/><circle cx="${b.x}" cy="${b.y}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="${a.x}" cy="${a.y}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`);
-    const label = `#${h.number} · +$${e.income}`;
+    const label = `#${h.number} · ${e.label}`;
     const w = 14 + label.length * 6.9;
     pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${label}</text></g>`);
   }
@@ -651,6 +677,15 @@ function buyersKey(v: GameState): string {
   const f = forecast(v);
   const sold = f.filter((e) => e.player);
   return `<div class="buyerskey"><b>Who buys where</b> if dinner were now: ${f.length ? `${sold.length} of ${f.length} house${f.length > 1 ? 's' : ''} with demand would buy` : 'no house wants anything yet'}. Houses buy in number order, so stock can run out before later houses. <button class="see" data-do="house-rules">How houses choose ›</button></div>`;
+}
+
+function contestsKey(v: GameState): string {
+  if (!app.settings.contests || v.phase === 'game_over' || v.phase.startsWith('setup')) return '';
+  const f = contests();
+  const wins = new Map<string, number>();
+  for (const e of f) if (e.ranked[0]) wins.set(e.ranked[0].player, (wins.get(e.ranked[0].player) ?? 0) + 1);
+  const tally = [...wins].map(([id, n]) => `<span class="dot" style="background:${hexOf(id)}"></span> ${esc(playerOf(v, id).name)} ${n}`).join(' · ');
+  return `<div class="buyerskey"><b>Who wins where</b> if every chain had plenty of stock: the lowest unit price + distance wins each house, nothing runs out. ${f.length ? `${tally || 'No chain reaches a house with demand.'}. The pill shows what the house would pay; "by N" marks a close call, "tie" one settled by the tie-breaks` : 'No house wants anything yet'}. <button class="see" data-do="house-rules">How houses choose ›</button></div>`;
 }
 
 /** How marketing campaigns work (on the campaigns board). The marketeer table is written from the engine's data, the
@@ -1750,8 +1785,13 @@ function doCommand(cmd: string, el: HTMLElement) {
       return render();
     }
     case 'toggle-warn': app.settings.warn = app.settings.warn === false; if (app.settings.warn) app.settings.mute = []; save(); return render();
-    case 'buyers': app.settings.buyers = !app.settings.buyers; if (app.settings.buyers) app.settings.nearest = false; save(); return render();
-    case 'nearest': app.settings.nearest = !app.settings.nearest; if (app.settings.nearest) app.settings.buyers = false; save(); return render();
+    case 'buyers': case 'contests': case 'nearest': {
+      // one map tool at a time
+      const on = !app.settings[cmd as 'buyers' | 'contests' | 'nearest'];
+      app.settings.buyers = app.settings.contests = app.settings.nearest = false;
+      app.settings[cmd as 'buyers' | 'contests' | 'nearest'] = on;
+      save(); return render();
+    }
     case 'marketing-rules': case 'campaigns-toggle': app.campaigns = cmd === 'marketing-rules' ? true : !app.campaigns; if (app.campaigns) { app.staff = null; app.openings = false; } return render();
     case 'campaigns-hide': app.campaigns = false; return render();
     case 'house-rules': { app.opened['house-rules'] = true; render(); document.querySelector('[data-details="house-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }

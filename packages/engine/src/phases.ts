@@ -222,13 +222,14 @@ export function demandCounts(goods: Good[]): Record<Good, number> {
   return c;
 }
 
-/** Chains that could serve a house right now, best first. */
-export function rankChainsForHouse(state: GameState, house: House): SaleCandidate[] {
+/** Chains that could serve a house right now, best first. With ignoreStock, every chain with a restaurant the house
+ *  can reach, as if each had the whole order in stock. */
+export function rankChainsForHouse(state: GameState, house: House, opts: { ignoreStock?: boolean } = {}): SaleCandidate[] {
   const need = demandCounts(house.demand);
   const dist = roadDistances(state.map, houseSquares(house));
   const out: SaleCandidate[] = [];
   for (const p of activePlayers(state)) {
-    if (GOODS.some((g) => p.goods[g] < need[g])) continue;
+    if (!opts.ignoreStock && GOODS.some((g) => p.goods[g] < need[g])) continue;
     const near = nearestRestaurant(state, p, dist);
     if (!near) continue;
     const best = near.distance;
@@ -356,6 +357,58 @@ export function forecastPayday(state: GameState, playerId: string): PaydayForeca
   return { income: p.cash - cash0, cash: p.cash, gross, discount, due, leftover: { ...p.goods } };
 }
 
+/** What a chain is paid for serving a house's whole order at a unit price: price × items (doubled by a garden), the
+ *  "First … marketed" bonuses, and $10 per fry chef at work. */
+function saleParts(p: PlayerState, house: House, price: number) {
+  const need = demandCounts(house.demand);
+  let base = 0;
+  let bonus = 0;
+  for (const g of GOODS) {
+    if (!need[g]) continue;
+    base += need[g] * price * (house.garden ? 2 : 1);
+    bonus += need[g] * milestoneBonus(p, g);
+  }
+  // Fry Chefs: $10 per house served, per fry chef at work.
+  const fryChefs = 10 * countAtWork(p, 'fry_chef');
+  return { need, base, bonus, fryChefs, income: base + bonus + fryChefs };
+}
+
+export interface ContestForecast {
+  house: number;
+  number: number;
+  /** What the house wants. */
+  demand: GoodCounts;
+  /** Every chain the house can reach, best first, as if each had the whole order in stock (rankChainsForHouse). */
+  ranked: SaleCandidate[];
+  /** The winner's nearest restaurant and the entrance the distance counts to, and what it would be paid. */
+  restaurant: string | null;
+  entrance: Pos | null;
+  income: number;
+  base: number;
+  bonus: number;
+  fryChefs: number;
+}
+
+/**
+ * Who each house with demand would buy from if every chain had plenty of stock: price + distance alone decide (with
+ * the usual tie-breaks). Houses in buying order. Unlike forecastDinnertime nothing runs out, so a chain can win any
+ * number of houses. A query: the state is not changed.
+ */
+export function forecastContests(state: GameState): ContestForecast[] {
+  const out: ContestForecast[] = [];
+  for (const house of [...state.map.houses].sort((a, b) => a.number - b.number)) {
+    if (!house.demand.length) continue;
+    const ranked = rankChainsForHouse(state, house, { ignoreStock: true });
+    const win = ranked[0];
+    const p = win ? getPlayer(state, win.player) : null;
+    const near = p ? nearestRestaurant(state, p, roadDistances(state.map, houseSquares(house))) : null;
+    const parts = p ? saleParts(p, house, win.price) : { base: 0, bonus: 0, fryChefs: 0, income: 0 };
+    out.push({ house: house.id, number: house.number, demand: demandCounts(house.demand), ranked, restaurant: near?.restaurant ?? null, entrance: near?.entrance ?? null,
+      income: parts.income, base: parts.base, bonus: parts.bonus, fryChefs: parts.fryChefs });
+  }
+  return out;
+}
+
 export function startDinnertime(state: GameState): void {
   state.phase = 'dinnertime';
   const earned = new Map<string, number>(state.players.map((p) => [p.id, 0]));
@@ -370,19 +423,9 @@ export function startDinnertime(state: GameState): void {
     }
     const win = ranked[0];
     const p = getPlayer(state, win.player);
-    const need = demandCounts(house.demand);
     // the parts are logged too, so a page can say how the money was made
-    let base = 0;
-    let bonus = 0;
-    for (const g of GOODS) {
-      if (!need[g]) continue;
-      p.goods[g] -= need[g];
-      base += need[g] * win.price * (house.garden ? 2 : 1);
-      bonus += need[g] * milestoneBonus(p, g);
-    }
-    // Fry Chefs: $10 per house served, per fry chef at work.
-    const fryChefs = 10 * countAtWork(p, 'fry_chef');
-    const income = base + bonus + fryChefs;
+    const { need, base, bonus, fryChefs, income } = saleParts(p, house, win.price);
+    for (const g of GOODS) p.goods[g] -= need[g];
     log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income, base, bonus, fryChefs });
     // Ketchup: chains whose campaigns created this demand, when someone else sells it.
     for (const owner of house.demandOwners ?? []) if (owner !== p.id) ketchupOwed.add(owner);

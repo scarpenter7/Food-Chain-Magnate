@@ -149,3 +149,24 @@ describe('forecastDinnerEvents', () => {
     expect(forecastDinnerEvents(s)).toEqual([]);
   });
 });
+
+describe('forecastContests', () => {
+  it('says who each house would buy from if every chain had plenty of stock', async () => {
+    const { forecastContests, forecastDinnertime } = await import('../src/index.js');
+    const s = chooseOrders(twoPlayerGame());
+    house(s, 1).demand = ['burger', 'burger'];
+    // nobody has burgers: dinner would sell nothing, but the contest still has a winner
+    expect(forecastDinnertime(s).find((f) => f.number === 1)!.player).toBeNull();
+    const before = JSON.stringify(s);
+    const c = forecastContests(s).find((f) => f.number === 1)!;
+    expect(JSON.stringify(s)).toBe(before);
+    expect(c.ranked.length).toBe(2);
+    const win = c.ranked[0];
+    expect(win.score).toBeLessThanOrEqual(c.ranked[1].score);
+    expect(c.income).toBe(2 * win.price * (house(s, 1).garden ? 2 : 1));
+    // with the stock, dinner agrees with the contest's winner
+    pl(s, 'a').goods.burger = 2;
+    pl(s, 'b').goods.burger = 2;
+    expect(forecastDinnertime(s).find((f) => f.number === 1)!.player).toBe(win.player);
+  });
+});

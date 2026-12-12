@@ -758,9 +758,10 @@ function choiceBar(v: GameState): string {
   const button = (o: (typeof st.options)[number]) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; };
   const buttons = (onMap.size ? `<span class="dim">${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.</span>` : '')
     + st.options.filter((o) => !onMap.has(o.val)).map(button).join('');
-  const help = c.all[0]?.type === 'placeCampaign' ? ' <button class="see" data-do="marketing-rules">How campaigns work ›</button>'
-    + (st.facet.key === 'number' ? '<div class="dim chint">Tiles of one kind and size work the same: the number is the order campaigns run in at Marketing, lowest first. A lower number puts its demand on a house before the others fill it up, so take the lowest free one.</div>' : '') : '';
-  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${help}${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
+  const camp = c.all[0]?.type === 'placeCampaign';
+  const helpBtn = camp ? ' <button class="see" data-do="marketing-rules">How campaigns work ›</button>' : '';
+  const help = camp && st.facet.key === 'number' ? '<div class="dim chint">Tiles of one kind and size work the same: the number is the order campaigns run in at Marketing, lowest first. A lower number puts its demand on a house before the others fill it up, so take the lowest free one.</div>' : '';
+  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}${helpBtn}</b>${help}${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
 ${c.picked.length ? '<button data-do="choice-back">‹ Back</button>' : ''}${app.choice ? '<button data-do="choice-cancel">Cancel</button>' : ''}${app.msg ? `<span class="warn">${esc(app.msg)}</span>` : ''}</div>`;
 }
 

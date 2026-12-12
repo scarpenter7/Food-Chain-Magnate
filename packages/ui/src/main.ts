@@ -23,7 +23,8 @@ import { distanceBetween, houseSquares as houseSqs, entranceCells as entrances }
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
 import type { Choice, Step, Preview } from './choices.js';
 import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
-import { recapFor, worldNews, turnStartIndex } from './recap.js';
+import { recapFor, worldNews, turnStartIndex, latestTakings, MONEY_REASON } from './recap.js';
+import type { Takings } from './recap.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
 import { initPanels, splitters, sideSplitter } from './panels.js';
 import { installTips, setTipContent, refreshTips, hideTips } from './tips.js';
@@ -1045,14 +1046,49 @@ function lineup(v: GameState, p: PlayerState): string {
 /** What this chain did this turn (or last turn, before they have done anything this turn). */
 function recapBlock(v: GameState, p: PlayerState): string {
   if (v.turn < 1) return '';
-  let lines = recapFor(v, p.id, turnStartIndex(v, v.turn));
+  // money in and out is shown by the takings line above
+  const notMoney = (ls: string[]) => ls.filter((l) => !/^(Sold|Earned|Paid) /.test(l));
+  let lines = notMoney(recapFor(v, p.id, turnStartIndex(v, v.turn)));
   let label = 'This turn';
   if (!lines.length && v.turn > 1) {
-    lines = recapFor(v, p.id, turnStartIndex(v, v.turn - 1), turnStartIndex(v, v.turn));
+    lines = notMoney(recapFor(v, p.id, turnStartIndex(v, v.turn - 1), turnStartIndex(v, v.turn)));
     label = 'Last turn';
   }
   if (!lines.length) return '';
   return `<div class="recap"><span class="lbl">${label}</span>${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
+}
+
+const goodsWords = (g: Record<string, number>) => Object.entries(g).filter(([, n]) => n).map(([k, n]) => `${n} ${goodWord(k as Good, n)}`).join(' and ');
+
+/** Players panel: what a chain made at the latest dinner and how (each house, tips, CFO), less what it paid. */
+function takingsBlock(v: GameState, p: PlayerState): string {
+  const t = latestTakings(v, p.id);
+  if (!t) return '';
+  const parts = [
+    ...t.sales.map((x) => `house ${x.number} $${x.income}`),
+    ...t.extras.map((x) => `${MONEY_REASON[x.reason] ?? x.reason} $${x.amount}`),
+  ];
+  const out = t.costs.map((x) => `${MONEY_REASON[x.reason] ?? x.reason} −$${x.amount}`);
+  const net = t.earned - t.paid;
+  const head = `<span class="lbl">Turn ${t.turn} dinner &amp; payday</span>`;
+  if (!parts.length && !out.length) return `<div class="takings" data-tip="earn:${p.id}">${head}<span class="dim">Sold nothing, paid nothing.</span></div>`;
+  return `<div class="takings" data-tip="earn:${p.id}">${head}<b class="${net >= 0 ? 'up' : 'down'}">${net >= 0 ? '+' : '−'}$${Math.abs(net)}</b> ${parts.length ? `made $${t.earned}: ${parts.join(', ')}` : '<span class="dim">sold nothing</span>'}${out.length ? `; ${out.join(', ')}` : ''}</div>`;
+}
+
+function takingsTip(v: GameState, p: PlayerState): string {
+  const t = latestTakings(v, p.id);
+  if (!t) return '';
+  const sale = (x: Takings['sales'][number]) => {
+    const bits = [`${goodsWords(x.goods)} at $${x.price}${x.garden ? ' ×2 (<span class="kw" data-kw="garden">garden</span>)' : ''} = $${x.base}`];
+    if (x.bonus) bits.push(`+$${x.bonus} "first … marketed" milestone bonus`);
+    if (x.fryChefs) bits.push(`+$${x.fryChefs} fry chefs`);
+    return `<div class="tline">House ${x.number}: ${bits.join(', ')}${x.bonus || x.fryChefs ? ` → <b>$${x.income}</b>` : ''}</div>`;
+  };
+  const extra = (x: { reason: string; amount: number }) => `<div class="tline">${x.reason === 'cfo' ? `<span class="orgname f-${familyOf('cfo')}" data-tip="emp:cfo">CFO</span>: +50% of the rest` : x.reason === 'waitresses' ? 'Waitress tips' : esc(MONEY_REASON[x.reason] ?? x.reason)}: <b>$${x.amount}</b></div>`;
+  const cost = (x: { reason: string; amount: number }) => `<div class="tline">${esc(cap(MONEY_REASON[x.reason] ?? x.reason))}: <b>−$${x.amount}</b></div>`;
+  return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} money, turn ${t.turn}</div>
+${t.sales.length ? t.sales.map(sale).join('') : '<div class="tline dim">No house bought from this chain.</div>'}${t.extras.map(extra).join('')}
+<div class="tline">Made <b>$${t.earned}</b>${t.paid ? `, paid <b>$${t.paid}</b>` : ''}: net <b>${t.earned - t.paid >= 0 ? '+' : '−'}$${Math.abs(t.earned - t.paid)}</b>.</div>${t.costs.map(cost).join('')}</div>`;
 }
 
 /** A chain's salaries: what it would pay at payday (public: everyone's staff is on the table). */
@@ -1201,7 +1237,7 @@ function record(v: GameState): string {
 <span class="chip" data-tip="rest:${p.id}">${ICONS.restaurant(hexOf(p.id), colourOf(p.id))} ${v.restaurants.filter((r) => r.owner === p.id).length}</span>
 <button class="chip linkchip" data-tray="${p.id}" data-tip="staff:${p.id}">${p.cards.length + p.busy.length} staff</button>${v.phase === 'order_of_business' || v.phase === 'restructuring' ? '' : `<span class="chip" data-tip="kw:slots">${openSlots(v, p)} open slots</span>`}${reserve}</div>
 <div class="bar" style="margin-top:3px">${goodsChips(p)} ${sortMilestones(p.milestones).map((m) => `<span data-tip="ms:${m}">${milestoneBadge(m)}</span>`).join('')}</div>
-${lineup(v, p)}${recapBlock(v, p)}</div>`;
+${takingsBlock(v, p)}${lineup(v, p)}${recapBlock(v, p)}</div>`;
   }).join('');
   const msChip = (m: MilestoneId) => {
     const gone = v.milestonesGone.includes(m);
@@ -1766,6 +1802,7 @@ function tipContent(key: string): string | null {
   const v = view();
   if (kind === 'staff') return staffTip(v, playerOf(v, id));
   if (kind === 'pay') return payTip(v, playerOf(v, id));
+  if (kind === 'earn') return takingsTip(v, playerOf(v, id));
   if (kind === 'rest') {
     const p = playerOf(v, id);
     const mine = v.restaurants.filter((r) => r.owner === id);

@@ -111,3 +111,21 @@ describe('forecastBankBreak', () => {
     expect(forecastBankBreak(s)).toBeNull();
   });
 });
+
+describe('sale events', () => {
+  it('log the parts of a sale: price × items (doubled by a garden), milestone bonuses and fry chefs', () => {
+    let s = chooseOrders(twoPlayerGame());
+    house(s, 1).demand = ['burger', 'burger'];
+    house(s, 1).garden = []; // a garden (its squares do not matter here)
+    pl(s, 'a').goods.burger = 2;
+    pl(s, 'a').milestones.push('first_burger_marketed');
+    const from = s.log.length;
+    s = finishWorking(s, 'a');
+    s = finishWorking(s, 'b');
+    const sale = s.log.slice(from).find((e) => e.type === 'sale' && e.number === 1)!;
+    expect(sale.base).toBe(2 * (sale.price as number) * 2);
+    expect(sale.bonus).toBe(10);
+    expect(sale.fryChefs).toBe(0);
+    expect(sale.income).toBe((sale.base as number) + 10);
+  });
+});

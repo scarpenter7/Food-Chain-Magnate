@@ -76,3 +76,43 @@ export function worldNews(s: GameState, from: number, to = s.log.length): string
   }
   return [...new Set(out)].map(esc);
 }
+
+export interface Takings {
+  turn: number;
+  sales: { number: number; goods: Record<string, number>; price: number; garden: boolean; base: number; bonus: number; fryChefs: number; income: number }[];
+  /** Other money in, by reason (tips, CFO, …), and money out (salaries, …). */
+  extras: { reason: string; amount: number }[];
+  costs: { reason: string; amount: number }[];
+  earned: number;
+  paid: number;
+}
+
+/** What one chain took in and paid out at the latest dinner and payday (this turn's once dinner is over, else last
+ *  turn's), from the engine's event log. */
+export function latestTakings(s: GameState, player: string): Takings | null {
+  const afterDinner = ['dinnertime', 'payday', 'marketing', 'cleanup', 'game_over'].includes(s.phase);
+  const turn = afterDinner ? s.turn : s.turn - 1;
+  if (turn < 1) return null;
+  const from = turnStartIndex(s, turn);
+  const to = afterDinner ? s.log.length : turnStartIndex(s, s.turn);
+  const t: Takings = { turn, sales: [], extras: [], costs: [], earned: 0, paid: 0 };
+  const add = (list: { reason: string; amount: number }[], reason: string, amount: number) => {
+    const x = list.find((y) => y.reason === reason);
+    if (x) x.amount += amount; else list.push({ reason, amount });
+  };
+  for (let i = from; i < to; i++) {
+    const e = s.log[i];
+    if (e.player !== player) continue;
+    if (e.type === 'sale') {
+      const income = e.income as number;
+      // older games logged only the total: the whole sale counts as price × items then
+      const base = (e.base as number | undefined) ?? income;
+      t.sales.push({ number: e.number as number, goods: (e.goods as Record<string, number>) ?? {}, price: e.price as number, garden: !!e.garden, base, bonus: (e.bonus as number | undefined) ?? 0, fryChefs: (e.fryChefs as number | undefined) ?? 0, income });
+      t.earned += income;
+    } else if (e.type === 'income' && e.reason !== 'sale') { add(t.extras, e.reason as string, e.amount as number); t.earned += e.amount as number; }
+    else if (e.type === 'payment') { add(t.costs, e.reason as string, e.amount as number); t.paid += e.amount as number; }
+  }
+  return t;
+}
+
+export const MONEY_REASON: Record<string, string> = { waitresses: 'waitress tips', cfo: 'CFO bonus', salaries: 'salaries' };

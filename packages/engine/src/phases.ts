@@ -359,15 +359,19 @@ export function startDinnertime(state: GameState): void {
     const win = ranked[0];
     const p = getPlayer(state, win.player);
     const need = demandCounts(house.demand);
-    let income = 0;
+    // the parts are logged too, so a page can say how the money was made
+    let base = 0;
+    let bonus = 0;
     for (const g of GOODS) {
       if (!need[g]) continue;
       p.goods[g] -= need[g];
-      income += need[g] * (win.price * (house.garden ? 2 : 1) + milestoneBonus(p, g));
+      base += need[g] * win.price * (house.garden ? 2 : 1);
+      bonus += need[g] * milestoneBonus(p, g);
     }
     // Fry Chefs: $10 per house served, per fry chef at work.
-    income += 10 * countAtWork(p, 'fry_chef');
-    log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income });
+    const fryChefs = 10 * countAtWork(p, 'fry_chef');
+    const income = base + bonus + fryChefs;
+    log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income, base, bonus, fryChefs });
     // Ketchup: chains whose campaigns created this demand, when someone else sells it.
     for (const owner of house.demandOwners ?? []) if (owner !== p.id) ketchupOwed.add(owner);
     house.demand = [];

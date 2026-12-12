@@ -5,7 +5,7 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
-  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, availableCampaignNumbers,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
 import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
@@ -615,8 +615,9 @@ const CAMPAIGN_WHAT: Record<CampaignType, { goes: string; reaches: string }> = {
 /** The marketing campaigns board (top bar): every tile of the game, which are still free and what each kind does,
  *  then how campaigns work. Free tiles and running campaigns are the engine's (campaignTiles, campaigns). */
 function campaignBoard(v: GameState): string {
-  const removed = PLAYER_COUNT_SETUP[v.players.length]?.removedTiles ?? [];
-  const free = new Set(v.campaignTiles);
+  // campaignTiles: the tiles in this game; the engine says which of them no campaign is using
+  const inGame = new Set(v.campaignTiles);
+  const free = new Set(availableCampaignNumbers(v));
   const running = new Map(v.campaigns.map((c) => [c.number, c]));
   const shape = (t: (typeof MARKETING_TILES)[number]) => t.type === 'airplane' ? `${t.size} row${t.size === 1 ? '' : 's'} or column${t.size === 1 ? '' : 's'} wide` : t.w * t.h > 1 ? '2 squares' : '1 square';
   const tileCard = (t: (typeof MARKETING_TILES)[number]) => {
@@ -624,8 +625,8 @@ function campaignBoard(v: GameState): string {
     let state: string; let cls: string;
     if (free.has(t.number)) { state = '<span class="mfree">Free</span>'; cls = 'free'; }
     else if (c) { state = `${who(c.owner)} · ${goodIcon(c.good, 14)} ${esc(c.good)} · ${c.eternal ? '<span class="kw" data-kw="eternal">eternal</span>' : `${c.remaining} turn${c.remaining === 1 ? '' : 's'} left`}`; cls = 'used'; }
-    else if (removed.includes(t.number)) { state = `<span class="dim">Not used with ${v.players.length} players</span>`; cls = 'out'; }
-    else { state = '<span class="dim">Not available</span>'; cls = 'out'; }
+    else if (!inGame.has(t.number)) { state = `<span class="dim">Not used with ${v.players.length} players</span>`; cls = 'out'; }
+    else { state = '<span class="dim">In use</span>'; cls = 'used'; }
     return `<div class="mtile ${cls}"><div class="mnum">#${t.number}</div><div class="micon">${campaignIcon(t.type, 34)}</div><div class="mshape">${shape(t)}</div><div class="mstate">${state}</div></div>`;
   };
   const types: CampaignType[] = ['billboard', 'mailbox', 'radio', 'airplane'];
@@ -633,10 +634,10 @@ function campaignBoard(v: GameState): string {
     const ts = MARKETING_TILES.filter((t) => t.type === type);
     const left = ts.filter((t) => free.has(t.number)).length;
     const w = CAMPAIGN_WHAT[type];
-    return `<div class="mrow"><div class="mwhat"><h3 class="sline-h">${campaignIcon(type, 18)} <span class="kw" data-kw="${type}">${cap(type)}</span> <span class="dim">· ${left} of ${ts.filter((t) => !removed.includes(t.number)).length} free</span></h3>
+    return `<div class="mrow"><div class="mwhat"><h3 class="sline-h">${campaignIcon(type, 18)} <span class="kw" data-kw="${type}">${cap(type)}</span> <span class="dim">· ${left} of ${ts.filter((t) => inGame.has(t.number)).length} free</span></h3>
 <div><b>Goes:</b> ${w.goes}.</div><div><b>Reaches:</b> ${w.reaches}.</div></div><div class="mtiles">${ts.map(tileCard).join('')}</div></div>`;
   }).join('');
-  const totalFree = v.campaignTiles.length;
+  const totalFree = free.size;
   return `<div class="staffboard mktboard" role="dialog" aria-label="Marketing campaigns">
 <div class="shead"><b>Marketing campaigns</b><span class="dim shint">${totalFree} tile${totalFree === 1 ? '' : 's'} free. Lower numbers run first at Marketing. Hover a highlighted word to see what it means.</span><button data-do="campaigns-hide" title="Hide (Esc)">Hide ✕</button></div>
 <div class="sscroll">${rows}${marketingRulesBody(v)}</div></div>`;

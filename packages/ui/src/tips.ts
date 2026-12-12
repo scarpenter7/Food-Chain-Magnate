@@ -5,7 +5,7 @@
 // highlighted; pointing at one (or clicking it) opens its definition in a tip of its own beside the first, and so on,
 // one layer per term followed.
 //
-// Tips stay up until a click lands somewhere else (or Esc). Once the pointer has rested on a tip it stays put whatever
+// Tips stay up until a click lands somewhere else (or Esc); one the pointer has left stays another 3 seconds. Once the pointer has rested on a tip it stays put whatever
 // the pointer passes over, so its words can be read and followed. Before that, pointing at something else shows that
 // instead, except while the pointer is heading for the tip, when it waits a moment in case it is only passing over.
 //
@@ -19,6 +19,22 @@ const ANCHOR = '[data-kw], [data-tip], [data-cell]';
 const DWELL_MS = 220;
 /** How long the pointer must rest on a tip for it to stay put. */
 const HOLD_MS = 250;
+/** How long a tip stays up after the pointer has left it (or its thing was redrawn away) before it goes. */
+const LINGER_MS = 3000;
+let lingerTimer: ReturnType<typeof setTimeout> | null = null;
+/** Put the tips from this level up away in a moment, unless the pointer comes back onto one of them first. */
+function linger(level: number): void {
+  if (lingerTimer) return;
+  lingerTimer = setTimeout(() => {
+    lingerTimer = null;
+    if (last && stack.slice(level).some((l) => inside(l.box, last!.x, last!.y))) return;
+    closeFrom(level);
+  }, LINGER_MS);
+}
+function stopLinger(): void {
+  if (lingerTimer) clearTimeout(lingerTimer);
+  lingerTimer = null;
+}
 
 let provider: (anchor: Element) => string | null = () => null;
 /** What to show for an element (the page decides; null for nothing). */
@@ -67,6 +83,7 @@ function cancelPending(): void {
 }
 
 function open(level: number, anchor: Element, x: number, y: number): void {
+  stopLinger();
   const html = contentFor(anchor);
   closeFrom(level);
   if (!html) return;
@@ -202,6 +219,8 @@ const inside = (el: Element, x: number, y: number): boolean => {
 /** The pointer has moved: show what it points at, without ever taking away a tip it has rested on. */
 function update(target: Element | null, x: number, y: number): void {
   const { k, anchor } = anchorAt(target);
+  // back on a tip, or on the thing one explains: it stays
+  if (k >= 0 || (anchor && stack.some((l) => l.anchor === anchor))) stopLinger();
   for (let i = 0; i <= k; i++) if (!stack[i].held) hold(stack[i]);
   for (let i = stack.length - 1; i > k; i--) {
     const l = stack[i];
@@ -226,7 +245,7 @@ function update(target: Element | null, x: number, y: number): void {
     // nothing under the pointer and the tip was never rested on: a tip for nothing goes away (map squares come and go fast)
     if (!anchor && next && !next.held && k < 0 && !pending) {
       const d = distance(next.box, x, y);
-      if (d >= next.dist + 2 || d > 240) closeFrom(k + 1); else next.dist = d;
+      if (d >= next.dist + 2 || d > 240) linger(k + 1); else next.dist = d;
     }
     return;
   }
@@ -266,6 +285,7 @@ const pointAt = (x: number, y: number): Element | null => (typeof document.eleme
 
 /** Put every tip away. */
 export function hideTips(): void {
+  stopLinger();
   cancelPending();
   closeFrom(0);
 }
@@ -275,7 +295,7 @@ export function refreshTips(): void {
   if (!last || last.touch) return;
   // a tip whose thing was redrawn away stays only while the pointer is on it (being read); otherwise it would sit over
   // the page explaining something no longer there, and catch the clicks meant for what lies under it
-  if (stack[0] && !stack[0].anchor.isConnected && !stack.some((l) => inside(l.box, last!.x, last!.y))) closeFrom(0);
+  if (stack[0] && !stack[0].anchor.isConnected && !stack.some((l) => inside(l.box, last!.x, last!.y))) linger(0);
   // a held tip keeps standing, but stops lighting a word that no longer exists
   update(pointAt(last.x, last.y), last.x, last.y);
 }

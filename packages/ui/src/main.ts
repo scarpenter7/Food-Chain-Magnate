@@ -80,6 +80,8 @@ export const app = {
   trainActs: new Map<string, Action>(),
   /** <details> boxes the person opened, by name, so a redraw keeps them open. */
   opened: {} as Record<string, boolean>,
+  /** At game over: the chain whose company the tray shows (null: the final standings). */
+  finalView: null as string | null,
   /** A move held back by a warning, waiting for "Do it anyway" or Cancel. */
   warning: null as { action: Action; list: Gotcha[] } | null,
   /** Computer players wait while this is on (to look at the board). */
@@ -785,11 +787,12 @@ function startSource(src: string) {
 
 function tray(v: GameState): string {
   const d = decision();
-  if (v.phase === 'game_over') return finalTable(v);
+  // game over: the final standings, or a chain's company opened from them (or from its Company button)
+  if (v.phase === 'game_over' && !app.finalView) return finalTable(v);
   const building = d?.kind === 'submitStructure' && d.player === viewer();
   // your line-up editor, unless you opened a rival's company to look at its staff (your draft is kept meanwhile)
   if (building && (!app.trayPlayer || app.trayPlayer === d.player)) return builder(v, playerOf(v, d.player));
-  const id = app.trayPlayer ?? viewer() ?? v.turnOrder[0];
+  const id = (v.phase === 'game_over' ? app.finalView : null) ?? app.trayPlayer ?? viewer() ?? v.turnOrder[0];
   const p = playerOf(v, id);
   const mine = d?.kind === 'working' && d.player === id;
   const sources = mine ? workingSources() : new Map<string, Action[]>();
@@ -804,7 +807,8 @@ function tray(v: GameState): string {
   const unit = (c: Card): string => (isManager(c.type) ? `<div class="unit">${face(c, { cls: cardCls(c), why: why(c) })}<div class="under">${byParent(c.id).map((x) => face(x, { cls: cardCls(x), mini: true, why: why(x) })).join('')}</div></div>` : face(c, { cls: cardCls(c), why: why(c) }));
   const beach = p.beach.map((bid) => p.cards.find((c) => c.id === bid)).filter(Boolean) as Card[];
   const hireBtn = sources.has('hire') ? `<button class="primary" data-src="hire">Hire (${hiresLeft(v, p)} left)</button>`
-    : building && id !== d.player ? `<button class="primary" data-tray="${d.player}">‹ Back to my line-up</button>` : '';
+    : building && id !== d.player ? `<button class="primary" data-tray="${d.player}">‹ Back to my line-up</button>`
+    : v.phase === 'game_over' ? '<button class="primary" data-tray="standings">‹ Final standings</button>' : '';
   return `<div class="trayhead"><span class="dot" style="background:${hexOf(id)}"></span><b class="t">${esc(possessive(p.name))} company</b>
 <span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
 <span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>${payChip(v, p, true)}
@@ -1274,8 +1278,11 @@ function freezerPanel(v: GameState, p: PlayerState): string {
 }
 
 function finalTable(v: GameState): string {
-  const rows = v.ranking!.map((id, i) => `<tr class="${i === 0 ? 'win' : ''}"><td>${i + 1}</td><td>${who(id)}</td><td>${money(playerOf(v, id).cash)}</td><td>${playerOf(v, id).milestones.length}</td></tr>`).join('');
-  return `${img('screen-victory', 'victory')}<div class="trayhead"><b class="t">Final standings</b></div><table class="final"><tr><th>#</th><th>Chain</th><th>Cash</th><th>Milestones</th></tr>${rows}</table>`;
+  const rows = v.ranking!.map((id, i) => {
+    const p = playerOf(v, id);
+    return `<tr class="${i === 0 ? 'win' : ''}" data-tray="${id}" title="See ${esc(possessive(p.name))} company"><td>${i + 1}</td><td>${who(id)}</td><td>${money(p.cash)}</td><td>${p.cards.length + p.busy.length}</td><td>${v.restaurants.filter((r) => r.owner === id).length}</td><td>${p.milestones.length}</td><td><button class="see" data-tray="${id}">Company ›</button></td></tr>`;
+  }).join('');
+  return `${img('screen-victory', 'victory')}<div class="trayhead"><b class="t">Final standings</b><span class="dim">Click a chain to see its company.</span></div><table class="final"><tr><th>#</th><th>Chain</th><th>Cash</th><th>Staff</th><th>Restaurants</th><th>Milestones</th><th></th></tr>${rows}</table>`;
 }
 
 // ---------------------------------------------------------------- setup screen
@@ -1321,6 +1328,7 @@ function startGame() {
   const content = { expansion: modules.length > 0, modules: [...modules] };
   // ?seed=123 in the page address replays the same map and turn order (used by the smoke test)
   const fixedSeed = Number(new URLSearchParams(location.search).get('seed'));
+  app.finalView = null;
   app.game = createGame({ players, seed: Number.isFinite(fixedSeed) && fixedSeed > 0 ? fixedSeed : Math.floor(Math.random() * 2 ** 31), variant, content });
   app.colours = Object.fromEntries(players.map((p, i) => [p.id, PLAYER_COLOURS[i]]));
   app.bots = Object.fromEntries(seats.flatMap((s, i) => (s.bot ? [[players[i].id, { difficulty: s.bot.difficulty }]] : [])));
@@ -1338,6 +1346,7 @@ function startGame() {
 }
 
 export function startCustomGame(g: GameState, colours: Record<string, string>) {
+  app.finalView = null;
   app.game = g;
   app.bots = {};
   app.botsPaused = false;
@@ -1379,6 +1388,7 @@ document.addEventListener('click', (ev) => {
     return render();
   }
   if (ds.focus) { app.focus = app.focus === ds.focus ? null : ds.focus; return render(); }
+  if (ds.tray && app.game?.phase === 'game_over') { app.finalView = ds.tray === 'standings' ? null : ds.tray; return render(); }
   if (ds.tray) { app.trayPlayer = ds.tray === viewer() ? null : ds.tray; return render(); }
   if (ds.drop) return placeInDraft(ds.drop);
   if (ds.pick !== undefined) { app.selCard = app.selCard === ds.card ? null : ds.card!; return render(); }

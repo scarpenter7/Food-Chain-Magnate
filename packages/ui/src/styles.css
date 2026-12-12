@@ -433,3 +433,4 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .sc .stag.have { background: #e3ad4e; color: #2a1c05; border-color: #e3ad4e; font-weight: 700; }
 .sc .stag.have.zero { background: transparent; color: inherit; border-color: inherit; font-weight: 400; opacity: .7; }
 .staffboard .sown { margin: -2px 0 12px; font-size: 13.5px; line-height: 1.9; }
+.final tr[data-tray] { cursor: pointer; } .final tr[data-tray]:hover td { background: #ffffff0d; } .final td:last-child { text-align: right; }

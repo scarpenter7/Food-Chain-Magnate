@@ -74,6 +74,8 @@ export const app = {
   staff: null as StaffTab | null,
   /** The common-openings guide (top bar) is open. */
   openings: false,
+  /** The marketing campaigns board (top bar) is open. */
+  campaigns: false,
   /** Turn and player the staff cards last opened by themselves for (once per Hire step). */
   staffAuto: '' as string,
   staffAutoTrain: '' as string,
@@ -347,7 +349,7 @@ const root = () => document.getElementById('app')!;
 const SCROLLERS = ['.sidescroll', '.sidefoot', '.trayin', '.log', '.org', '.hand', '.staffboard .sscroll', '.ptree', '.inspect', '.warnmodal'];
 function scrollKey(sel: string, i: number): string {
   const tray = sel === '.org' || sel === '.hand' || sel === '.trayin' ? `@${app.trayPlayer ?? ''}` : '';
-  const board = sel.startsWith('.staffboard') || sel === '.ptree' ? `@${app.staff ?? ''}` : '';
+  const board = sel.startsWith('.staffboard') || sel === '.ptree' ? `@${app.campaigns ? 'campaigns' : app.staff ?? ''}` : '';
   return `${sel}#${i}${tray}${board}`;
 }
 
@@ -412,7 +414,7 @@ function renderInner() {
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button></div>${buyersKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
-${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
+${app.openings ? openingsBoard(v) : app.campaigns && !activeChoice() && !app.measure ? campaignBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -458,6 +460,7 @@ function topbar(v: GameState): string {
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
 <button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="Take back your last move this turn (ending your turn locks your moves in)">↶ Undo</button>
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
+<button class="tb${app.campaigns ? ' on' : ''}" data-do="campaigns-toggle" title="Every marketing tile: which are free, what each kind does, and how campaigns work">Campaigns</button>
 <button class="tb${app.openings ? ' on' : ''}" data-do="openings-toggle" title="The common ways to start a game, and the milestones each one goes for">Openings</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
@@ -583,37 +586,60 @@ function buyersKey(v: GameState): string {
   return `<div class="buyerskey"><b>Who buys where</b> if dinner were now: ${f.length ? `${sold.length} of ${f.length} house${f.length > 1 ? 's' : ''} with demand would buy` : 'no house wants anything yet'}. Houses buy in number order, so stock can run out before later houses. <button class="see" data-do="house-rules">How houses choose ›</button></div>`;
 }
 
-/** The reference card: how marketing campaigns work. The tables are written from the engine's data (tiles in this
- *  game, what each marketeer may place), the rest from its marketing phase. */
-function marketingRulesCard(v: GameState): string {
-  const removed = PLAYER_COUNT_SETUP[v.players.length]?.removedTiles ?? [];
-  const tiles = MARKETING_TILES.filter((t) => !removed.includes(t.number));
-  const typeRow = (type: CampaignType, placed: string, reach: string) => {
-    const ts = tiles.filter((t) => t.type === type);
-    const nums = ts.map((t) => `#${t.number}${type === 'airplane' ? ` (${t.size} wide)` : t.w * t.h > 1 ? ' (2 squares)' : ''}`).join(', ');
-    return `<tr><td>${campaignIcon(type)} <span class="kw" data-kw="${type}">${cap(type)}</span></td><td>${nums || '<span class="dim">none in this game</span>'}</td><td>${placed}</td><td>${reach}</td></tr>`;
-  };
+/** How marketing campaigns work (on the campaigns board). The marketeer table is written from the engine's data, the
+ *  rest from its marketing phase. */
+function marketingRulesBody(v: GameState): string {
   const marketeers = (Object.keys(EMPLOYEES) as EmployeeType[]).filter((t) => EMPLOYEES[t].marketing && (!EMPLOYEES[t].module || moduleOn(v.content, EMPLOYEES[t].module!)));
   const mRow = (t: EmployeeType) => {
     const m = EMPLOYEES[t].marketing!;
     return `<tr><td><span class="orgname f-${familyOf(t)}" data-tip="emp:${t}">${esc(EMPLOYEES[t].name)}</span></td><td>${m.types.map((x) => `<span class="kw" data-kw="${x}">${x}</span>`).join(', ')}</td><td>${m.range === null ? 'anywhere' : `<span class="kw" data-kw="campaignrange">${m.range}</span> by road`}</td><td>${m.maxDuration} turns</td></tr>`;
   };
   const mass = moduleOn(v.content, 'mass_marketeers') ? '<li>Every <span class="orgname f-marketing" data-tip="emp:mass_marketeer">Mass Marketeer</span> at work, in any chain, adds a whole extra round of marketing.</li>' : '';
-  return `<details class="box rulescard" data-details="marketing-rules"${app.opened['marketing-rules'] ? ' open' : ''}><summary><h2 style="display:inline">How marketing campaigns work</h2></summary>
-<ol>
+  return `<h3 class="sline-h">How marketing campaigns work</h3><div class="mrules"><ol>
 <li>In the <b>Marketing</b> step of 9 to 5, a marketeer at work starts one <span class="kw" data-kw="campaign">campaign</span>: you pick a free tile, the food or drink to advertise and how many turns it runs (up to the marketeer's limit). The marketeer is <span class="kw" data-kw="busy">busy</span> until it ends.</li>
 <li>At every <b>Marketing phase</b> (after payday), campaigns go in tile-number order, #1 first (that is the only difference between tiles of one kind and size). Each puts <b>1 <span class="kw" data-kw="demand">demand</span></b> for its item on every house it reaches (radio: 2, with "First radio campaign"). A house holds at most ${HOUSE_DEMAND_LIMIT} (${GARDEN_HOUSE_DEMAND_LIMIT} with a <span class="kw" data-kw="garden">garden</span>); a full house takes no more.</li>
 ${mass}<li>Then each campaign's time drops by one turn; at none left it is taken off and its marketeer comes back. <span class="kw" data-kw="eternal">Eternal</span> campaigns never run out.</li>
 <li>Demand belongs to nobody: at dinner the house buys from whichever chain wins it. Advertising what you cannot sell feeds your rivals.</li>
 </ol>
-<table class="rtable"><thead><tr><th>Type</th><th>Tiles in this game</th><th>Goes on</th><th>Reaches</th></tr></thead><tbody>
-${typeRow('billboard', 'empty squares next to a road', 'houses touching its sides')}
-${typeRow('mailbox', '1 empty square next to a road', 'every house in its block (closed in by roads)')}
-${typeRow('airplane', 'off the board, along one edge', 'every house in the rows or columns it covers')}
-${typeRow('radio', '1 empty square next to a road', 'every house on its map tile and the 8 around it')}
-</tbody></table>
 <table class="rtable"><thead><tr><th>Marketeer</th><th>Can start</th><th>Range</th><th>Longest</th></tr></thead><tbody>${marketeers.map(mRow).join('')}</tbody></table>
-<div class="dim">Hover a campaign on the map to see the houses it reaches.</div></details>`;
+<div class="dim">Hover a campaign on the map to see the houses it reaches.</div></div>`;
+}
+
+const CAMPAIGN_WHAT: Record<CampaignType, { goes: string; reaches: string }> = {
+  billboard: { goes: 'On empty squares next to a road', reaches: 'Houses touching its sides' },
+  mailbox: { goes: 'On 1 empty square next to a road', reaches: 'Every house in its block (closed in by roads)' },
+  airplane: { goes: 'Off the board, along one edge', reaches: 'Every house in the rows or columns it covers' },
+  radio: { goes: 'On 1 empty square next to a road', reaches: 'Every house on its map tile and the 8 around it' },
+};
+
+/** The marketing campaigns board (top bar): every tile of the game, which are still free and what each kind does,
+ *  then how campaigns work. Free tiles and running campaigns are the engine's (campaignTiles, campaigns). */
+function campaignBoard(v: GameState): string {
+  const removed = PLAYER_COUNT_SETUP[v.players.length]?.removedTiles ?? [];
+  const free = new Set(v.campaignTiles);
+  const running = new Map(v.campaigns.map((c) => [c.number, c]));
+  const shape = (t: (typeof MARKETING_TILES)[number]) => t.type === 'airplane' ? `${t.size} row${t.size === 1 ? '' : 's'} or column${t.size === 1 ? '' : 's'} wide` : t.w * t.h > 1 ? '2 squares' : '1 square';
+  const tileCard = (t: (typeof MARKETING_TILES)[number]) => {
+    const c = running.get(t.number);
+    let state: string; let cls: string;
+    if (free.has(t.number)) { state = '<span class="mfree">Free</span>'; cls = 'free'; }
+    else if (c) { state = `${who(c.owner)} · ${goodIcon(c.good, 14)} ${esc(c.good)} · ${c.eternal ? '<span class="kw" data-kw="eternal">eternal</span>' : `${c.remaining} turn${c.remaining === 1 ? '' : 's'} left`}`; cls = 'used'; }
+    else if (removed.includes(t.number)) { state = `<span class="dim">Not used with ${v.players.length} players</span>`; cls = 'out'; }
+    else { state = '<span class="dim">Not available</span>'; cls = 'out'; }
+    return `<div class="mtile ${cls}"><div class="mnum">#${t.number}</div><div class="micon">${campaignIcon(t.type, 34)}</div><div class="mshape">${shape(t)}</div><div class="mstate">${state}</div></div>`;
+  };
+  const types: CampaignType[] = ['billboard', 'mailbox', 'radio', 'airplane'];
+  const rows = types.map((type) => {
+    const ts = MARKETING_TILES.filter((t) => t.type === type);
+    const left = ts.filter((t) => free.has(t.number)).length;
+    const w = CAMPAIGN_WHAT[type];
+    return `<div class="mrow"><div class="mwhat"><h3 class="sline-h">${campaignIcon(type, 18)} <span class="kw" data-kw="${type}">${cap(type)}</span> <span class="dim">· ${left} of ${ts.filter((t) => !removed.includes(t.number)).length} free</span></h3>
+<div><b>Goes:</b> ${w.goes}.</div><div><b>Reaches:</b> ${w.reaches}.</div></div><div class="mtiles">${ts.map(tileCard).join('')}</div></div>`;
+  }).join('');
+  const totalFree = v.campaignTiles.length;
+  return `<div class="staffboard mktboard" role="dialog" aria-label="Marketing campaigns">
+<div class="shead"><b>Marketing campaigns</b><span class="dim shint">${totalFree} tile${totalFree === 1 ? '' : 's'} free. Lower numbers run first at Marketing. Hover a highlighted word to see what it means.</span><button data-do="campaigns-hide" title="Hide (Esc)">Hide ✕</button></div>
+<div class="sscroll">${rows}${marketingRulesBody(v)}</div></div>`;
 }
 
 /** The reference card: how a house picks where to eat (the engine's rules, in words). */
@@ -776,9 +802,8 @@ function choiceBar(v: GameState): string {
   const buttons = (onMap.size ? `<span class="dim">${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.</span>` : '')
     + st.options.filter((o) => !onMap.has(o.val)).map(button).join('');
   const camp = c.all[0]?.type === 'placeCampaign';
-  const helpBtn = camp ? ' <button class="see" data-do="marketing-rules">How campaigns work ›</button>' : '';
   const help = camp && st.facet.key === 'number' ? '<div class="dim chint">Tiles of one kind and size work the same: the number is the order campaigns run in at Marketing, lowest first. A lower number puts its demand on a house before the others fill it up, so take the lowest free one.</div>' : '';
-  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}${helpBtn}</b>${help}${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
+  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${help}${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
 ${c.picked.length ? '<button data-do="choice-back">‹ Back</button>' : ''}${app.choice ? '<button data-do="choice-cancel">Cancel</button>' : ''}${app.msg ? `<span class="warn">${esc(app.msg)}</span>` : ''}</div>`;
 }
 
@@ -1176,7 +1201,7 @@ ${lineup(v, p)}${recapBlock(v, p)}</div>`;
   return `<div class="box"><h2>Chains, in turn order</h2>${players}</div>
 <div class="box"><h2 data-tip="kw:milestone">Milestones</h2>${v.variant === 'introductory' ? '<div class="bar"><span class="dim">Not used in the introductory game.</span></div>' : ms}</div>
 <details class="box" data-details="log"${app.opened.log === false ? '' : ' open'}><summary><h2 style="display:inline">${logHead}</h2></summary>${logFocus}<div class="log">${log}</div></details>
-${houseRulesCard(v)}${marketingRulesCard(v)}
+${houseRulesCard(v)}
 <details class="box" data-details="supply"${app.opened.supply ? ' open' : ''}><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
 }
 
@@ -1294,7 +1319,8 @@ function workingPanel(v: GameState, p: PlayerState): string {
     const open = app.staff === 'train';
     groups.push(`<div class="grp">Train</div><button data-do="${open ? 'staff-hide' : 'staff-train'}" class="${trainMs.length ? 'msbtn' : ''}">${open ? 'Hide the training cards' : `Train: ${trainees} ${trainees === 1 ? 'person' : 'people'} on the beach · show the cards`}${flag(trainMs)}</button>`);
   }
-  if (staff.length) groups.push(`<div class="grp">Your staff at work</div>${staff.join('')}`);
+  const mktBtn = w.step === 'marketing' ? ` <button class="see" data-do="campaigns-toggle">${app.campaigns ? 'Hide the campaigns' : 'Show the campaigns'}</button>` : '';
+  if (staff.length) groups.push(`<div class="grp">Your staff at work${mktBtn}</div>${staff.join('')}`);
   // Cards at work that cannot act, and why (the engine decides)
   const blocked = atWork(p).filter((c) => !sources.has(c.id)).map((c) => ({ c, why: whyCardCannotAct(G(), p.id, c.id) })).filter((x) => x.why && !/step is over/.test(x.why));
   if (blocked.length) groups.push(`<div class="grp">Can't act this turn</div>${blocked.map((x) => `<div class="blockedline" data-tip="emp:${x.c.type}"><b>${esc(empName(x.c.type))}</b>: ${esc(x.why!)}</div>`).join('')}`);
@@ -1545,14 +1571,15 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'toggle-warn': app.settings.warn = app.settings.warn === false; if (app.settings.warn) app.settings.mute = []; save(); return render();
     case 'buyers': app.settings.buyers = !app.settings.buyers; if (app.settings.buyers) app.settings.nearest = false; save(); return render();
     case 'nearest': app.settings.nearest = !app.settings.nearest; if (app.settings.nearest) app.settings.buyers = false; save(); return render();
-    case 'marketing-rules': { app.opened['marketing-rules'] = true; render(); document.querySelector('[data-details="marketing-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    case 'marketing-rules': case 'campaigns-toggle': app.campaigns = cmd === 'marketing-rules' ? true : !app.campaigns; if (app.campaigns) { app.staff = null; app.openings = false; } return render();
+    case 'campaigns-hide': app.campaigns = false; return render();
     case 'house-rules': { app.opened['house-rules'] = true; render(); document.querySelector('[data-details="house-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
     case 'close-inspect': app.inspect = null; return render();
     case 'staff-hide': app.staff = null; return render();
-    case 'openings-toggle': app.openings = !app.openings; if (app.openings) app.staff = null; return render();
+    case 'openings-toggle': app.openings = !app.openings; if (app.openings) { app.staff = null; app.campaigns = false; } return render();
     case 'openings-hide': app.openings = false; return render();
-    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : trainNow(view()) ? 'train' : 'all'; app.openings = false; return render();
+    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : trainNow(view()) ? 'train' : 'all'; app.openings = false; app.campaigns = false; return render();
     case 'staff-hire': app.staff = 'hire'; return render();
     case 'staff-train': app.staff = 'train'; return render();
     case 'staff-jump': { app.staff = 'all'; render(); document.getElementById(`sc-${el.dataset.t}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); document.getElementById(`sc-${el.dataset.t}`)?.classList.add('flash'); return; }
@@ -1692,6 +1719,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && app.warning) { app.warning = null; render(); return; }
   if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
   if (ev.key === 'Escape' && app.openings) { app.openings = false; render(); return; }
+  if (ev.key === 'Escape' && app.campaigns && !app.choice) { app.campaigns = false; render(); return; }
   if (ev.key === 'Escape' && app.staff && !app.choice) { app.staff = null; render(); return; }
   if (ev.key === 'Escape') { if (app.choice) doCommand('choice-cancel', document.body); else if (app.inspect) doCommand('close-inspect', document.body); }
   if ((ev.ctrlKey || ev.metaKey) && ev.key === 'z') { ev.preventDefault(); undo(); }

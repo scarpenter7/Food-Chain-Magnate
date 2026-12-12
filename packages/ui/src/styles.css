@@ -436,3 +436,22 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .final tr[data-tray] { cursor: pointer; } .final tr[data-tray]:hover td { background: #ffffff0d; } .final td:last-child { text-align: right; }
 .choices b.q .see { font: 500 12px system-ui, sans-serif; margin-left: 8px; vertical-align: 1px; }
 .layout:has(> .staffboard) .tray:not(:has(> .choices)) { max-height: max(150px, 34vh); } /* board open: the map row grows for it, the company stays in view below */
+
+/* marketing campaigns board (shares the staff board's frame) */
+.mktboard .mrow { display: flex; gap: 16px; align-items: flex-start; padding: 0 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.mktboard .mwhat { flex: 0 0 260px; color: #d9d2c0; font-size: 13px; line-height: 1.45; }
+.mktboard .mwhat .sline-h { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mktboard .mtiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.mktboard .mtile { position: relative; border: 1px solid #6a5c3e; border-radius: 9px; padding: 8px 10px; background: #f3e7c9; color: #2a2116; text-align: center; }
+.mktboard .mtile .mnum { position: absolute; top: 6px; left: 8px; font: 700 15px var(--serif); }
+.mktboard .mtile .micon { color: #7a3b14; margin: 2px 0 4px; }
+.mktboard .mtile .mshape { font-size: 12px; color: #5b4a33; }
+.mktboard .mtile .mstate { margin-top: 6px; font-size: 12px; min-height: 18px; display: flex; gap: 4px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.mktboard .mtile .mfree { background: #2f7d3a; color: #fff; border-radius: 10px; padding: 1px 10px; font-weight: 600; }
+.mktboard .mtile.used { background: #d9cfb6; filter: saturate(.75); }
+.mktboard .mtile.out { opacity: .45; }
+.mktboard .mtile .dim { color: #6b5d48; }
+.mktboard .mtile .kw { color: #8a4b00; border-bottom-color: #8a4b0088; }
+.mktboard .mrules { color: #d9d2c0; max-width: 900px; }
+.mktboard .mrules ol { padding-left: 20px; line-height: 1.5; }
+@media (max-width: 900px) { .mktboard .mrow { flex-direction: column; } .mktboard .mwhat { flex: none; } }

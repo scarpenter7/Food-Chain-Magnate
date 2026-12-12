@@ -83,11 +83,18 @@ restaurants, trained 2 Regional Managers and made 1 move.
 
 Computer players in the game do not have a fixed style. Each one (`src/strategy.ts`):
 
-1. **Opens** from the map and its rivals: the billboard rush if no chain ahead of it in turn
-   order hired a marketing trainee and one billboard reaches three or more houses it would win;
-   the recruiter opening if houses cluster near it; otherwise the trainer opening.
-   (The guides say two houses are enough for the rush; in bot tournaments rushing for only one or
-   two houses lost to the recruiter opening, so the bots wait for three.)
+1. **Opens** from the map and its rivals (`openingScores`, `readMap` in `src/openings.ts`). Each
+   opening gets a score for this spot: the Recruiting Girl is the strong all-rounder and better with
+   houses close by; the Trainer suits spots where early sales look hard; the billboard rush needs a
+   billboard reaching houses it would win (much better at three or more) and is ruled out once a
+   seat ahead already hired a marketing trainee. Each opening a seat ahead already took counts
+   against it (the guides: against another Recruiting Girl, play differently). The bot then picks
+   with some chance, weighted by the scores: hard bots almost always take the best, easier ones
+   vary more. The die comes from the game's starting positions, so a replayed game opens the same.
+   In 160 test games (2-5 bots) this gave 63% Recruiting Girl, 24% Trainer and 13% Marketing
+   Trainee openings, and every bot at the table opened the same way in 31 of 160 games (it was
+   148 of 160 with the earlier fixed rules). Strength was unchanged: on a fresh set of 30 games
+   against the fixed bots, old 11 wins and new 10, average cash $277 and $275.
 2. **From turn 4, re-scores five plans every turn** and plays the best one. A plan is a set of
    weights the rest of the bot reads: which employees it values, how many campaigns it runs, how
    hard it cuts prices, how long it keeps hiring hard.

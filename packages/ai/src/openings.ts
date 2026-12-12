@@ -28,23 +28,72 @@ export function openingFor(ctx: Ctx): Opening {
  * (in play-testing it needed three);
  * "Recruiting Girl when homes are clustered"; "Trainer when early sales are difficult" (eriktwice).
  */
-/** Did a rival hire a marketing trainee on turn 1 (a billboard rush)? */
-export function rivalRush(ctx: Ctx): boolean {
-  return ctx.state.log.some((e) => e.type === 'recruit' && e.turn === 1 && e.player !== ctx.me.id && e.employee === 'marketing_trainee');
+/** Turn-1 hires of the other chains so far (in turn order, so only seats ahead of us). */
+function rivalFirstHires(ctx: Ctx): { recruiter: number; trainer: number; marketer: number } {
+  const out = { recruiter: 0, trainer: 0, marketer: 0 };
+  for (const e of ctx.state.log) {
+    if (e.type !== 'recruit' || e.turn !== 1 || e.player === ctx.me.id) continue;
+    if (e.employee === 'recruiting_girl') out.recruiter++;
+    else if (e.employee === 'trainer') out.trainer++;
+    else if (e.employee === 'marketing_trainee') out.marketer++;
+  }
+  return out;
 }
 
-export function readMap(ctx: Ctx): Opening {
-  // Only one chain gets "First billboard placed" (eternal, salary-free campaigns). If a chain ahead
-  // of us in turn order already hired a marketing trainee, it will get there first.
-  const rush = rivalRush(ctx);
+/**
+ * How well each opening suits this spot (higher is better; -Infinity = not possible).
+ * - Recruiting Girl: the strongest all-rounder, better with houses close by; less attractive for
+ *   each seat ahead that already took it (the guides: against another Recruiting Girl, play
+ *   differently - act last, or sell what they cannot make).
+ * - Trainer: when early sales look hard (few houses we would win), or when the recruiters are
+ *   crowding each other.
+ * - Marketing Trainee rush: only with a billboard reaching houses we would win, and only if no
+ *   seat ahead already rushed (one chain gets "First billboard placed").
+ */
+export function openingScores(ctx: Ctx): Record<Opening, number> {
+  const taken = rivalFirstHires(ctx);
   const billboard = bestBillboardHouses(ctx);
   const won = myHouses(ctx, 3).filter(({ house }) => ranking(ctx, house)[0]?.player === ctx.me.id);
   const near = won.filter((x) => x.dist <= 1).length;
-  // Tested: rushing a billboard that reaches only one or two winnable houses loses to the
-  // recruiter opening (bot tournaments, docs/AI_STRATEGY.md); keep the rush for spots that reach 3+.
-  if (!rush && billboard >= 3) return 'marketer';
-  if (near >= 1 || won.length >= 2) return 'recruiter';
-  return 'trainer';
+  const recruiter = 1.0 + 0.35 * Math.min(near, 2) + 0.1 * Math.min(won.length, 5) - 0.8 * taken.recruiter;
+  const trainer = 0.55 + (won.length <= 1 ? 0.6 : 0) + (near === 0 ? 0.3 : 0) + (taken.recruiter >= 2 ? 0.3 : 0) - 0.6 * taken.trainer;
+  const marketer = taken.marketer || billboard === 0 ? -Infinity : billboard >= 3 ? 1.8 : billboard === 2 ? 0.9 : 0.15;
+  return { recruiter, trainer, marketer };
+}
+
+/**
+ * A number in [0, 1) fixed by the game and the seat, from where every restaurant started (maps and
+ * spots differ from game to game): the same game replays the same choices.
+ */
+function seatDie(ctx: Ctx, salt: string): number {
+  const start = ctx.state.restaurants.map((r) => `${r.owner}@${r.topLeft.r},${r.topLeft.c}${r.entrance}`).sort().join('|');
+  let h = 2166136261;
+  for (const ch of `${start}|${ctx.state.map.width}x${ctx.state.map.height}|${ctx.me.id}|${salt}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * Pick an opening: usually the best-suited one, sometimes the second (more often on easier
+ * levels), so tables do not all open the same way. Each seat's die comes from the game's seed.
+ */
+export function readMap(ctx: Ctx): Opening {
+  const scores = openingScores(ctx);
+  const temp = 0.35 + ctx.level.blunder * 2; // hard 0.35, normal ~0.47, easy 0.85
+  const ids = Object.keys(scores) as Opening[];
+  const weights = ids.map((id) => (scores[id] === -Infinity ? 0 : Math.exp(scores[id] / temp)));
+  const total = weights.reduce((a, b) => a + b, 0);
+  let roll = seatDie(ctx, 'opening') * total;
+  for (let i = 0; i < ids.length; i++) {
+    roll -= weights[i];
+    if (roll < 0) return ids[i];
+  }
+  return 'recruiter';
+}
+
+/** Did a rival hire a marketing trainee on turn 1 (a billboard rush)? */
+export function rivalRush(ctx: Ctx): boolean {
+  return rivalFirstHires(ctx).marketer > 0;
 }
 
 /** Most houses we would win that one marketing-trainee billboard could reach from our restaurant. */

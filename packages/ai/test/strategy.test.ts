@@ -3,6 +3,7 @@ import { applyAction, createGame, getPendingDecisions } from '../../engine/src/i
 import type { GameState } from '../../engine/src/index.js';
 import { createBot, PLANS } from '../src/index.js';
 import type { PlanId } from '../src/index.js';
+import { playGame } from '../scripts/play.js';
 
 /** Play a game of dynamic bots, recording each bot's plan at the start of every turn. */
 function playDynamic(n: number, seed: number) {
@@ -71,6 +72,23 @@ describe('dynamic strategy', () => {
     const { s } = playDynamic(4, 1006);
     const firstHires = s.log.filter((e) => e.type === 'recruit' && e.turn === 1).map((e) => e.employee);
     expect(firstHires.filter((t) => t === 'marketing_trainee').length).toBeLessThanOrEqual(1);
+  }, 120_000);
+
+  it('opens in different ways across games, and the same way when a game is replayed', () => {
+    const firstHires = (seed: number) => {
+      const r = playGame(Array.from({ length: 4 }, () => ({ kind: 'bot' as const, personality: 'dynamic' as const, difficulty: 'normal' as const })), seed, { maxTurns: 1 });
+      return r.state.log.filter((e) => e.type === 'recruit' && e.turn === 1).map((e) => e.employee as string);
+    };
+    const seen = new Set<string>();
+    let mixedTables = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const hires = firstHires(seed);
+      hires.forEach((h) => seen.add(h));
+      if (new Set(hires).size > 1) mixedTables++;
+    }
+    expect(seen.size).toBe(3); // recruiting girl, trainer and marketing trainee all appear
+    expect(mixedTables).toBeGreaterThanOrEqual(6);
+    expect(firstHires(5)).toEqual(firstHires(5));
   }, 120_000);
 
   it('currentPlan does not change what the bot then does', () => {

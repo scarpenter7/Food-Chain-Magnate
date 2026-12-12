@@ -115,7 +115,7 @@ table { border-collapse: collapse; width: 100%; } td, th { padding: 2px 5px; bor
 .unit .under { display: flex; gap: 6px; }
 .slot { width: 106px; height: 84px; border: 1.5px dashed #5a6070; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; text-align: center; padding: 4px; }
 .slot.drop { border-color: var(--accent); color: #ffe2a0; cursor: pointer; background: #e3ad4e10; }
-.slot.over { border-color: #d0503a; color: #ffb4a4; }
+.fulltag { align-self: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 2px 9px; border-radius: 10px; background: #ffffff0f; white-space: nowrap; }
 .rowlabel { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 2px 0; }
 .hand { display: flex; gap: 8px; overflow-x: auto; padding: 12px 4px 4px; align-items: stretch; min-height: 40px; }
 .sep { width: 1px; background: var(--line); flex: none; margin: 0 4px; }

@@ -954,7 +954,8 @@ function builder(v: GameState, p: PlayerState): string {
     const out: string[] = [];
     const droppable = sel && (parent === 'ceo' || !selManager);
     for (let i = filled; i < n; i++) out.push(`<div class="slot${droppable ? ' drop' : ''}" data-drop="${parent}">${droppable ? 'Put here' : 'Open slot'}</div>`);
-    if (droppable && filled >= n) out.push(`<div class="slot over drop" data-drop="${parent}" data-tip="kw:slots">Over the limit!</div>`);
+    // no spot past the limit (overfilling sends everyone but the CEO to the beach): just say it is full
+    if (n > 0 && filled >= n) out.push(`<span class="fulltag" data-tip="kw:slots">Full</span>`);
     return out.join('');
   };
   const ceoKids = under('ceo');

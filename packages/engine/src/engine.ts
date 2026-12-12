@@ -244,6 +244,7 @@ function dispatch(state: GameState, a: Action): void {
       const err = paydayError(state, p, a.fire);
       if (err) fail(err);
       resolvePayday(state, p, a.fire);
+      log(state, { type: 'paydayDone', player: p.id, fired: a.fire.length });
       state.waitingFor = state.waitingFor.filter((x) => x !== p.id);
       if (!state.waitingFor.length) startMarketing(state);
       return;

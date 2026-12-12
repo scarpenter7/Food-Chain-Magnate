@@ -79,8 +79,13 @@ Play passes to the next player only when the current player ends their turn (Sam
 
 Practice mode (Sam, 2026-12-12): in a local game of one person against computer players, the person
 may undo any of their moves from any earlier turn; every computer move after it is taken back and the
-computers decide again. It can be chosen at setup or switched on mid-game (moves already locked in
-before that stay locked).
+computers decide again. It can be chosen at setup or switched on mid-game. Switched on mid-game (or a
+practice game loaded from a save with a short history), the whole move history is rebuilt from the game
+log (`rebuildHistory`), so Undo reaches back to the first move of the game; if the rebuild cannot land
+exactly on the current game, Undo only reaches back to when practice was switched on, and the page says so.
+To make that possible every payday choice is now logged (`paydayDone`), even one that fired nobody and
+paid nothing; older games, which lack it, still rebuild, though the order of silent payday choices
+within one payday may come out differently (same end position).
 
 ## Expansion: The Ketchup Mechanism & Other Ideas
 

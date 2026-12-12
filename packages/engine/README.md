@@ -60,6 +60,11 @@ locks anything in. `canUndo` / `undoMove(log, me, { rollBack: computerIds })` ta
 from any earlier turn, together with every computer move made after it; the computer players then
 decide again. The log keeps the start state and every move (a whole game replays in well under a second).
 
+`rebuildHistory(state)` works out every move of a game from its log (start position from the map, players
+and opening turn order; then each move from the next log entries, checked by replaying) and returns a
+practice undo log that starts at the beginning, or `{ error }`. It only succeeds when the replay lands
+exactly on `state`. A whole game rebuilds in about a third of a second.
+
 The log holds a full state with every secret in it: keep it where the full state lives (host/server),
 never in one player's view.
 

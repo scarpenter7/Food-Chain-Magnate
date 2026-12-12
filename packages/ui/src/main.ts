@@ -5,7 +5,7 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastDinnerEvents, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
-  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, initialPlacementsBlockedByTile, availableCampaignNumbers, forecastBankBreak, hasMilestone,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, rebuildHistory, whyCardCannotAct, stepOfAction, initialPlacementsBlockedByTile, availableCampaignNumbers, forecastBankBreak, hasMilestone,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
 import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
@@ -256,6 +256,16 @@ export function act(a: Action, checked = false) {
 }
 
 /** Undo works only inside your own turn: once you end your turn, play passes on and it is locked in. */
+/** Practice mode: work out every move so far from the game's log, so Undo can go back into earlier turns
+ *  (also of a game that was not in practice mode until now). Keeps the current log if that fails. */
+function withFullHistory() {
+  const g = app.game;
+  if (!g || !app.undo?.unlimited || app.undo.checkpoint.log.length <= 1) return;
+  const r = rebuildHistory(g);
+  if ('error' in r) { app.msg = `Practice: Undo can only go back to when practice was switched on (${r.error}).`; return; }
+  app.undo = r.log;
+}
+
 function canUndo(): boolean {
   if (isOnline()) return canUndoOnline();
   if (practiceOn()) return !!app.undo && engineCanUndo(app.undo, humans()[0], { rollBack: botIds() });
@@ -1687,6 +1697,7 @@ function doCommand(cmd: string, el: HTMLElement) {
       app.game = s.game; app.undo = s.undo ?? newUndoLog(s.game); app.colours = s.colours; app.screen = 'game'; app.seenBy = null; app.seenLog = s.seenLog ?? {}; app.focus = null;
       app.bots = s.bots ?? {}; app.botsPaused = false;
       resetTransient();
+      if (practiceFits()) withFullHistory();
       return render();
     }
     case 'tutorial': return startTutorial(seats[0]?.name.trim() || 'Chef');
@@ -1699,7 +1710,11 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'toggle-practice': {
       if (!practiceFits() || !app.undo) return;
       // on: keep what can still be undone and stop locking turns in; off: lock in everything so far
-      app.undo = practiceOn() ? newUndoLog(G()) : { ...app.undo, unlimited: true };
+      if (practiceOn()) app.undo = newUndoLog(G());
+      else {
+        app.undo = { ...app.undo, unlimited: true };
+        withFullHistory();
+      }
       save();
       return render();
     }

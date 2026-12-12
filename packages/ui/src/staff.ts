@@ -67,6 +67,7 @@ function staffCard(v: GameState, t: EmployeeType, hire: HireNow | null, info: { 
     d.salary ? '<span class="stag pay">$5 salary</span>' : '<span class="stag">No salary</span>',
     d.slots ? `<span class="stag slots">${d.slots} slots</span>` : '',
     left === null ? '' : `<span class="stag${left ? '' : ' out'}">${left} left</span>`,
+    owned && t !== 'ceo' ? `<span class="stag have${owned.get(t) ? '' : ' zero'}">You have ${owned.get(t) ?? 0}</span>` : '',
   ].join('');
   if (info.btn) {
     return `<div class="sc f-${familyOf(t)} can">
@@ -109,8 +110,12 @@ function treeBody(v: GameState, types: EmployeeType[]): string {
   return `<p class="slead">Who each entry-level hire can become. Each arrow is one training step; a <span class="ppay inline">$5</span> marks a job with a salary. Hover a job to read its card, or click it to jump to the full card.</p>${lines}`;
 }
 
+/** How many of each kind the person at the screen employs (at work, on the beach or on campaigns), for the cards. */
+let owned: Map<EmployeeType, number> | null = null;
+
 /** The board's html. `hire` / `train` are null when the person at the screen cannot hire / train now. */
-export function staffBoard(v: GameState, tab: StaffTab, hire: HireNow | null, train: TrainNow | null = null): string {
+export function staffBoard(v: GameState, tab: StaffTab, hire: HireNow | null, train: TrainNow | null = null, mine: Map<EmployeeType, number> | null = null): string {
+  owned = mine;
   const types = inGame(v);
   const { depth, from } = ladder(v, types);
   const showTab: StaffTab = tab === 'hire' && !hire ? 'all' : tab === 'train' && !train ? 'all' : tab;
@@ -122,7 +127,9 @@ export function staffBoard(v: GameState, tab: StaffTab, hire: HireNow | null, tr
   else if (showTab === 'hire') {
     const entry = types.filter((t) => EMPLOYEES[t].entryLevel);
     entry.sort((a, b) => Number(hire!.options.has(b)) - Number(hire!.options.has(a)));
+    const staff = mine ? [...mine].filter(([t, n]) => t !== 'ceo' && n > 0).map(([t, n]) => `<span class="orgname f-${familyOf(t)}" data-tip="emp:${t}">${esc(EMPLOYEES[t].name)}${n > 1 ? ` ×${n}` : ''}</span>`).join(' ') : '';
     body = `<p class="slead">You can hire <b>${hire!.left}</b> more ${hire!.left === 1 ? 'person' : 'people'} this turn. New staff start on the <span class="kw" data-kw="beach">beach</span> and work from next turn.</p>
+${mine ? `<p class="sown"><b>Your staff:</b> ${staff || '<span class="dim">only your CEO so far</span>'}</p>` : ''}
 <div class="sgrid">${entry.map((t) => staffCard(v, t, hire, { depth: 0 })).join('')}</div>`;
   } else {
     body = LINES.map((line) => {

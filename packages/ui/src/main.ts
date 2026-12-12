@@ -393,7 +393,7 @@ function renderInner() {
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button></div>${buyersKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
-${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
+${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -872,6 +872,15 @@ function trainNow(v: GameState): TrainNow | null {
   const si = v.working ? WORKING_STEPS.indexOf(v.working.step) : at;
   const ends = at > si ? WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]) : [];
   return { groups: [...groups.values()], note: ends.length ? `Training now ends your ${ends.join(' and ')} step for this turn.` : '' };
+}
+
+/** How many of each kind a chain employs, counting the beach and campaigns too (null without a chain at the screen). */
+function ownedBy(v: GameState, id: string | null | undefined): Map<EmployeeType, number> | null {
+  const p = id ? v.players.find((x) => x.id === id) : undefined;
+  if (!p || app.bots[p.id]) return null;
+  const m = new Map<EmployeeType, number>();
+  for (const c of [...p.cards, ...p.busy]) m.set(c.type, (m.get(c.type) ?? 0) + 1);
+  return m;
 }
 
 /** Hiring the person at the screen can do right now (null if none, or a computer player is deciding). */

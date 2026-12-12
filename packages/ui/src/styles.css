@@ -424,3 +424,6 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .rtable td svg, .rtable td img { width: 16px; height: 16px; vertical-align: -3px; }
 .logfocus { margin: 4px 0 6px; }
 .choices .chint { flex-basis: 100%; font-size: 12.5px; margin: 0 0 2px; }
+.sc .stag.have { background: #e3ad4e; color: #2a1c05; border-color: #e3ad4e; font-weight: 700; }
+.sc .stag.have.zero { background: transparent; color: inherit; border-color: inherit; font-weight: 400; opacity: .7; }
+.staffboard .sown { margin: -2px 0 12px; font-size: 13.5px; line-height: 1.9; }

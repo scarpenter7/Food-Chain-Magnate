@@ -327,8 +327,20 @@ function scheduleBots() {
 
 const root = () => document.getElementById('app')!;
 
+/** Scrollable parts of the page, whose position a redraw keeps (the page is redrawn whole after every move, the
+ *  computer players' included). Tray rows are kept per company and the staff board per tab. */
+const SCROLLERS = ['.sidescroll', '.sidefoot', '.trayin', '.log', '.org', '.hand', '.staffboard .sscroll', '.ptree', '.inspect', '.warnmodal'];
+function scrollKey(sel: string, i: number): string {
+  const tray = sel === '.org' || sel === '.hand' || sel === '.trayin' ? `@${app.trayPlayer ?? ''}` : '';
+  const board = sel.startsWith('.staffboard') || sel === '.ptree' ? `@${app.staff ?? ''}` : '';
+  return `${sel}#${i}${tray}${board}`;
+}
+
 export function render() {
+  const kept = new Map<string, [number, number]>();
+  for (const sel of SCROLLERS) document.querySelectorAll(sel).forEach((el, i) => { if (el.scrollTop || el.scrollLeft) kept.set(scrollKey(sel, i), [el.scrollTop, el.scrollLeft]); });
   renderInner();
+  for (const sel of SCROLLERS) document.querySelectorAll(sel).forEach((el, i) => { const k = kept.get(scrollKey(sel, i)); if (k) { el.scrollTop = k[0]; el.scrollLeft = k[1]; } });
   refreshTips(); // a tip whose thing was redrawn away gives way to what is under the pointer now
 }
 function renderInner() {

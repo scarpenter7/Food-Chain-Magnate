@@ -530,7 +530,10 @@ function buyersLayer(v: GameState): string {
     if (!h) continue;
     const a = mid(h.cells);
     if (!e.player || !e.entrance) {
-      pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="-27" y="-10" width="54" height="19" rx="9.5" fill="#2b2f38" stroke="#9aa0aa" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#d8dbe0">no sale</text></g>`);
+      // the pill sits over the house's number tag, so it carries the number itself
+      const nl = `#${h.number} · no sale`;
+      const nw = 14 + nl.length * 6.6;
+      pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="${-nw / 2}" y="-10" width="${nw}" height="19" rx="9.5" fill="#2b2f38" stroke="#9aa0aa" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#d8dbe0">${nl}</text></g>`);
       continue;
     }
     const col = hexOf(e.player);
@@ -539,8 +542,8 @@ function buyersLayer(v: GameState): string {
     const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.18, my = (a.y + b.y) / 2 + (b.x - a.x) * 0.18;
     const d = `M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`;
     lines.push(`<path d="${d}" fill="none" stroke="#0009" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="9 5"/><circle cx="${b.x}" cy="${b.y}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="${a.x}" cy="${a.y}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`);
-    const label = `+$${e.income}`;
-    const w = 12 + label.length * 7.2;
+    const label = `#${h.number} · +$${e.income}`;
+    const w = 14 + label.length * 6.9;
     pills.push(`<g transform="translate(${a.x},${a.y - 22})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${label}</text></g>`);
   }
   return `<g class="buyers" pointer-events="none">${lines.join('')}${pills.join('')}</g>`;

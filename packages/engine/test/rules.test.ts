@@ -63,7 +63,15 @@ describe('setup', () => {
     expect(two.campaignTiles).toHaveLength(13);
   });
 
-  it('places starting restaurants last-to-first, with no shared entrance tile', () => {
+  it('randomises the opening turn order (not seat order), the same way for the same seed', () => {
+    const players = ['a', 'b', 'c', 'd'].map((id) => ({ id, name: id }));
+    const first: Record<string, number> = { a: 0, b: 0, c: 0, d: 0 };
+    for (let seed = 1; seed <= 400; seed++) first[createGame({ players, seed }).turnOrder[0]]++;
+    for (const n of Object.values(first)) expect(n).toBeGreaterThan(60); // about 100 each
+    expect(createGame({ players, seed: 9 }).turnOrder).toEqual(createGame({ players, seed: 9 }).turnOrder);
+  });
+
+    it('places starting restaurants last-to-first, with no shared entrance tile', () => {
     let s = createGame({ players: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], seed: 1, turnOrder: ['a', 'b'], map: twoPlayerGame().map.tiles });
     expect(s.setup!.queue[0]).toBe('b');
     s = act(s, { type: 'placeInitialRestaurant', player: 'b', topLeft: { r: 3, c: 0 }, entrance: 'NE' });

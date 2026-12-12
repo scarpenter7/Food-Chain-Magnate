@@ -1247,13 +1247,27 @@ function onTrackChip(v: GameState, p: PlayerState): string {
   const t = onTrack(v, p);
   if (!t) return '';
   const n = t.sales.length;
-  return `<span class="chip ontrack${n ? '' : ' none'}" data-tip="ontrack:${p.id}"><span class="lbl">On track</span>${n ? `${n} house${n === 1 ? '' : 's'} · <b>${money(t.earned)}</b>` : 'no sales'}</span>`;
+  const sold = soldGoods(t);
+  // each good it would sell, out of what it has
+  const goods = GOODS.filter((g) => sold[g]).map((g) => `<span class="otg">${goodIcon(g, 18)}<b>${sold[g]}</b><i>/${p.goods[g]}</i></span>`).join('');
+  return `<span class="chip ontrack${n ? '' : ' none'}" data-tip="ontrack:${p.id}"><span class="lbl">On track</span>${n ? `${n} house${n === 1 ? '' : 's'}${goods ? ` · ${goods}` : ''} · <b>${money(t.earned)}</b>` : 'no sales'}</span>`;
+}
+
+/** Food and drinks a chain's sales take out of its stock. */
+function soldGoods(t: Takings): Record<Good, number> {
+  const out = Object.fromEntries(GOODS.map((g) => [g, 0])) as Record<Good, number>;
+  for (const x of t.sales) for (const [g, k] of Object.entries(x.goods)) out[g as Good] += k;
+  return out;
 }
 
 function onTrackTip(v: GameState, p: PlayerState): string {
   const t = onTrack(v, p);
   if (!t) return '';
+  const sold = soldGoods(t);
+  const left = GOODS.filter((g) => p.goods[g] - sold[g] > 0).map((g) => `${p.goods[g] - sold[g]} ${goodWord(g, p.goods[g] - sold[g])}`);
+  const used = GOODS.filter((g) => sold[g]).map((g) => `${sold[g]} of ${p.goods[g]} ${goodWord(g, p.goods[g])}`);
   return `<div class="tipmain"><div class="ttitle">If dinner started now</div>${takingsLines(t, true)}
+${used.length ? `<div class="tline">From ${p.id === viewer() ? "your" : "its"} stock: ${used.join(', ')}.${left.length ? ` Left over: ${left.join(', ')}.` : ' Nothing left over.'}</div>` : ''}
 <div class="tline dim">Changes as chains make food, fetch drinks, market and set prices before dinner. Turn on "Who buys where" to see it on the map.</div></div>`;
 }
 

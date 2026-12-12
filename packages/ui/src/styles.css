@@ -484,3 +484,6 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .edgehit { fill: #ffe9a026; stroke: #ffe08a; stroke-width: 1.4; stroke-dasharray: 4 3; cursor: pointer; animation: glow 1.6s ease-in-out infinite; }
 .edgehit:hover { fill: #ffe9a080; stroke-dasharray: none; }
 .choices .msnote { margin-left: 8px; font-size: 12.5px; }
+
+.chip.ontrack .otg { display: inline-flex; align-items: center; gap: 2px; margin: 0 3px; }
+.chip.ontrack .otg b { color: #fff3d6; } .chip.ontrack .otg i { font-style: normal; opacity: .6; font-size: 11px; }

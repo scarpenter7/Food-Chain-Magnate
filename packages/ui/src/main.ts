@@ -556,7 +556,7 @@ function mapHtml(v: GameState): string {
       const e = cornerCell(x.topLeft, x.entrance);
       blocked.set(`${e.r},${e.c}`, 'kw:sharedtile');
     }
-  return renderMap(v, { colour: colourOf, go, blocked, selected: app.inspect, under: buyersLayer(v) + contestsLayer(v) + nearestLayer(v) });
+  return renderMap(v, { colour: colourOf, go, blocked, edges: st ? edgeOptions(st) : [], selected: app.inspect, under: buyersLayer(v) + contestsLayer(v) + nearestLayer(v) });
 }
 
 // ---- who buys where: what dinnertime would do now (the engine plays it out on a copy)
@@ -893,6 +893,26 @@ function cellInfo(v: GameState, q: Pos): { title: string; rows: string[]; kind: 
 
 // ---- choice bar
 
+/** An airplane's place is picked on the map's margin: each row or column along an edge stands for the band that has
+ *  it nearest its middle (so pointing at a row puts the plane around it). */
+function edgeOptions(st: Step): { side: string; i: number; val: string }[] {
+  const planes = st.options.filter((o) => (o.actions[0] as { airplane?: unknown }).airplane);
+  if (st.facet.key !== 'where' || !planes.length) return [];
+  const best = new Map<string, { val: string; off: number }>();
+  for (const o of planes) {
+    const a = o.actions[0] as Extract<Action, { type: 'placeCampaign' }>;
+    const { side, offset } = a.airplane!;
+    const size = MARKETING_TILES.find((t) => t.number === a.campaignNumber)!.size!;
+    const mid = offset + (size - 1) / 2;
+    for (let i = offset; i < offset + size; i++) {
+      const k = `${side}${i}`;
+      const was = best.get(k);
+      if (!was || Math.abs(mid - i) < was.off) best.set(k, { val: o.val, off: Math.abs(mid - i) });
+    }
+  }
+  return [...best].map(([k, b]) => ({ side: k[0], i: Number(k.slice(1)), val: b.val }));
+}
+
 function choiceBar(v: GameState): string {
   const c = activeChoice();
   if (!c) return app.msg ? `<div class="choices"><span class="warn">${esc(app.msg)}</span><button data-do="clear-msg">OK</button></div>` : '';
@@ -901,8 +921,15 @@ function choiceBar(v: GameState): string {
   const crumbs = c.picked.map((p) => `<span>${p.label}</span>`).join('<i>›</i>');
   // Choices with a place on the map are picked there (the squares glow); only the rest (an airplane's edge) get buttons.
   const onMap = new Set(stepCells(st).values());
-  const button = (o: (typeof st.options)[number]) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; };
-  const buttons = (onMap.size ? `<span class="dim">${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.</span>` : '')
+  const edges = edgeOptions(st);
+  for (const e of edges) onMap.add(e.val);
+  // a milestone every option would claim is said once, not on every button
+  const msOf = new Map(st.options.map((o) => [o.val, claims(G(), o.actions)]));
+  const common = [...(msOf.get(st.options[0]?.val) ?? [])].filter((m) => st.options.every((o) => msOf.get(o.val)!.includes(m)));
+  const button = (o: (typeof st.options)[number]) => { const ms = msOf.get(o.val)!.filter((m) => !common.includes(m)); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; };
+  const where = edges.length ? 'Point along an edge of the board (the glowing strips around it) to see the rows or columns the plane covers; click to place it.'
+    : onMap.size ? `${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.` : '';
+  const buttons = (where ? `<span class="dim">${where}</span>` : '') + (common.length ? `<span class="msnote">Any choice here claims ${flag(common)}</span>` : '')
     + st.options.filter((o) => !onMap.has(o.val)).map(button).join('');
   const camp = c.all[0]?.type === 'placeCampaign';
   const help = camp && st.facet.key === 'number' ? '<div class="dim chint">Tiles of one kind and size work the same: the number is the order campaigns run in at Marketing, lowest first. A lower number puts its demand on a house before the others fill it up, so take the lowest free one.</div>' : '';

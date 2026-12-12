@@ -479,3 +479,8 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .dinnermodal .tline { margin: 3px 0; }
 .dinnermodal .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 .buyerskey .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 2px; }
+
+/* airplane: the board's margin strips pick its place */
+.edgehit { fill: #ffe9a026; stroke: #ffe08a; stroke-width: 1.4; stroke-dasharray: 4 3; cursor: pointer; animation: glow 1.6s ease-in-out infinite; }
+.edgehit:hover { fill: #ffe9a080; stroke-dasharray: none; }
+.choices .msnote { margin-left: 8px; font-size: 12.5px; }

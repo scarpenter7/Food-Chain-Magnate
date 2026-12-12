@@ -21,6 +21,8 @@ export interface MapLook {
   go: Set<string>;
   /** Squares that would answer it but for a rule shown in their tip (drawn crossed out, not clickable). */
   blocked?: Map<string, string>;
+  /** Strips of the margin that pick an edge choice (an airplane's place): each row or column along a side. */
+  edges?: { side: string; i: number; val: string }[];
   selected?: Pos | null;
   /** Extra drawing laid over the map but under the clickable squares (the "who buys where" lines). */
   under?: string;
@@ -193,6 +195,12 @@ function hits(s: GameState, look: MapLook): string {
       }
       out.push(`<rect class="cellhit${go ? ' go' : ''}" data-cell="${r},${c}" x="${cx(c) + (go ? 1.5 : 0)}" y="${cy(r) + (go ? 1.5 : 0)}" width="${go ? S - 3 : S}" height="${go ? S - 3 : S}" rx="${go ? 4 : 0}"/>`);
     }
+  for (const e of look.edges ?? []) {
+    const W = s.map.width * S, H = s.map.height * S;
+    const [x, y, w, h] = e.side === 'N' ? [cx(e.i), 1, S, M - 4] : e.side === 'S' ? [cx(e.i), M + H + 3, S, M - 4]
+      : e.side === 'W' ? [1, cy(e.i), M - 4, S] : [M + W + 3, cy(e.i), M - 4, S];
+    out.push(`<rect class="edgehit" data-opt="${e.val.replace(/"/g, '&quot;')}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`);
+  }
   if (look.selected) out.push(`<rect class="selcell" x="${cx(look.selected.c)}" y="${cy(look.selected.r)}" width="${S}" height="${S}"/>`);
   return out.join('');
 }
@@ -214,8 +222,8 @@ export function renderOverlay(s: GameState, p: Preview | null): string {
   }
   if (p.band) {
     const b = p.band;
-    if (b.side === 'N' || b.side === 'S') out.push(`<rect x="${cx(b.offset)}" y="${M}" width="${b.size * S}" height="${s.map.height * S}" fill="#ffe9a022" stroke="#ffe08a" stroke-dasharray="6 4"/>`);
-    else out.push(`<rect x="${M}" y="${cy(b.offset)}" width="${s.map.width * S}" height="${b.size * S}" fill="#ffe9a022" stroke="#ffe08a" stroke-dasharray="6 4"/>`);
+    if (b.side === 'N' || b.side === 'S') out.push(`<rect x="${cx(b.offset)}" y="${M}" width="${b.size * S}" height="${s.map.height * S}" fill="#ffe9a04a" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="6 4"/>`);
+    else out.push(`<rect x="${M}" y="${cy(b.offset)}" width="${s.map.width * S}" height="${b.size * S}" fill="#ffe9a04a" stroke="#ffe08a" stroke-width="2.5" stroke-dasharray="6 4"/>`);
   }
   for (const id of p.houses ?? []) {
     const h = s.map.houses.find((x) => x.id === id);

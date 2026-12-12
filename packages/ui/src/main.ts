@@ -542,7 +542,7 @@ function marketingRulesCard(v: GameState): string {
   return `<details class="box rulescard" data-details="marketing-rules"${app.opened['marketing-rules'] ? ' open' : ''}><summary><h2 style="display:inline">How marketing campaigns work</h2></summary>
 <ol>
 <li>In the <b>Marketing</b> step of 9 to 5, a marketeer at work starts one <span class="kw" data-kw="campaign">campaign</span>: you pick a free tile, the food or drink to advertise and how many turns it runs (up to the marketeer's limit). The marketeer is <span class="kw" data-kw="busy">busy</span> until it ends.</li>
-<li>At every <b>Marketing phase</b> (after payday), campaigns go in tile-number order, #1 first. Each puts <b>1 <span class="kw" data-kw="demand">demand</span></b> for its item on every house it reaches (radio: 2, with "First radio campaign"). A house holds at most ${HOUSE_DEMAND_LIMIT} (${GARDEN_HOUSE_DEMAND_LIMIT} with a <span class="kw" data-kw="garden">garden</span>); a full house takes no more.</li>
+<li>At every <b>Marketing phase</b> (after payday), campaigns go in tile-number order, #1 first (that is the only difference between tiles of one kind and size). Each puts <b>1 <span class="kw" data-kw="demand">demand</span></b> for its item on every house it reaches (radio: 2, with "First radio campaign"). A house holds at most ${HOUSE_DEMAND_LIMIT} (${GARDEN_HOUSE_DEMAND_LIMIT} with a <span class="kw" data-kw="garden">garden</span>); a full house takes no more.</li>
 ${mass}<li>Then each campaign's time drops by one turn; at none left it is taken off and its marketeer comes back. <span class="kw" data-kw="eternal">Eternal</span> campaigns never run out.</li>
 <li>Demand belongs to nobody: at dinner the house buys from whichever chain wins it. Advertising what you cannot sell feeds your rivals.</li>
 </ol>
@@ -715,7 +715,8 @@ function choiceBar(v: GameState): string {
   const button = (o: (typeof st.options)[number]) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; };
   const buttons = (onMap.size ? `<span class="dim">${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.</span>` : '')
     + st.options.filter((o) => !onMap.has(o.val)).map(button).join('');
-  const help = c.all[0]?.type === 'placeCampaign' ? ' <button class="see" data-do="marketing-rules">How campaigns work ›</button>' : '';
+  const help = c.all[0]?.type === 'placeCampaign' ? ' <button class="see" data-do="marketing-rules">How campaigns work ›</button>'
+    + (st.facet.key === 'number' ? '<div class="dim chint">Tiles of one kind and size work the same: the number is the order campaigns run in at Marketing, lowest first. A lower number puts its demand on a house before the others fill it up, so take the lowest free one.</div>' : '') : '';
   return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${help}${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
 ${c.picked.length ? '<button data-do="choice-back">‹ Back</button>' : ''}${app.choice ? '<button data-do="choice-cancel">Cancel</button>' : ''}${app.msg ? `<span class="warn">${esc(app.msg)}</span>` : ''}</div>`;
 }

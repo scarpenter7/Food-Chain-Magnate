@@ -93,7 +93,7 @@ const OPENINGS: Opening[] = [
     first: 'trainer',
     gist: 'Trainer first, but upgrade a marketeer on turn 2 so money comes in early.',
     bestWhen: 'You expect a short game, or you want income and early milestones from a training start.',
-    reserve: '$200 or $300.',
+    reserve: '$100 (or $200 to hedge if the others are training): a small reserve keeps the game short.',
     length: 'Good in short games, weaker in long ones.',
     turns: [
       ['Turn 1', `Hire a ${emp('trainer')}.`],
@@ -196,7 +196,7 @@ function openingCard(o: Opening): string {
 
 export function openingsBoard(v: GameState): string {
   const pick = `<table class="ogtable ogpick"><thead><tr><th>Opening</th><th>Turn 1 hire</th><th>Pick it when</th><th>Reserve</th><th>Key milestone</th></tr></thead><tbody>${OPENINGS.map(
-    (o) => `<tr><td><a href="#og-${o.id}" data-og="${o.id}">${esc(o.name)}</a></td><td>${emp(o.first)}</td><td>${esc(o.bestWhen)}</td><td>${esc(o.reserve.replace(/ \(.*\)\.?$/, ''))}</td><td>${ms(o.goesFor[0].m)}</td></tr>`,
+    (o) => `<tr><td><a href="#og-${o.id}" data-og="${o.id}">${esc(o.name)}</a></td><td>${emp(o.first)}</td><td>${esc(o.bestWhen)}</td><td>${esc(o.reserve.replace(/ \(.*$/, ''))}</td><td>${ms(o.goesFor[0].m)}</td></tr>`,
   ).join('')}</tbody></table>`;
   return `<div class="staffboard openingsboard" role="dialog" aria-label="Common openings">
 <div class="shead"><b>Common openings</b><span class="dim shint">How strong players usually start, and the milestones each start goes for. Hover a name to see the card.</span><button data-do="openings-hide" title="Hide (Esc)">Hide ✕</button></div>

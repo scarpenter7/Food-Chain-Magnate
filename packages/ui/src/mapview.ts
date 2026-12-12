@@ -156,9 +156,12 @@ function campaign(s: GameState, c: Campaign, look: MapLook): string {
     if (a.side === 'N' || a.side === 'S') { x = cx(a.offset); w = size * S; h = M - 8; y = a.side === 'N' ? 4 : M + s.map.height * S + 4; }
     else { y = cy(a.offset); h = size * S; w = M - 8; x = a.side === 'W' ? 4 : M + s.map.width * S + 4; }
     return `<g data-campaign="${c.number}" data-owner="${c.owner}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#f3ead2" stroke="${hex}" stroke-width="2.5"/>
-${hasArt('marketing-airplane') ? `<image href="${artUrl('marketing-airplane')}" x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" preserveAspectRatio="xMidYMid meet"/>`
+${hasArt('marketing-airplane') ? planeArt(x, y, w, h)
   : `<g transform="translate(${x + w / 2 - 12},${y + h / 2 - 12})"><svg width="24" height="24" viewBox="0 0 20 20" style="color:#334">${campaignIcon('airplane', 20).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`}
-${badge(x + w - 12, y + 3, c.number, left, c.good)}</g>`;
+${h > w
+  // a tall strip: what it advertises at the top, its number and turns left at the bottom, all inside the strip
+  ? `${goodSvg(c.good as never, 16, x + w / 2 - 8, y + 5)}<text x="${x + w / 2}" y="${y + h - 16}" font-size="9" font-weight="700" text-anchor="middle" fill="#334">#${c.number}</text><text x="${x + w / 2}" y="${y + h - 6}" font-size="9" font-weight="700" text-anchor="middle" fill="${hex}">${left}</text>`
+  : badge(x + w - 12, y + 3, c.number, left, c.good)}</g>`;
   }
   const r0 = Math.min(...c.cells.map((q) => q.r)), c0 = Math.min(...c.cells.map((q) => q.c));
   const r1 = Math.max(...c.cells.map((q) => q.r)), c1 = Math.max(...c.cells.map((q) => q.c));
@@ -176,6 +179,17 @@ ${badge(x + w - 12, y + 3, c.number, left, c.good)}</g>`;
 <g transform="translate(${x + w - 17},${y + h - 17})">${goodSvg(c.good, 14, 0, 0)}</g>
 <text x="${x + 5}" y="${y + h - 5}" font-size="9" font-weight="700" fill="#334">#${c.number}</text>
 <text x="${x + w - 5}" y="${y + 11}" font-size="9" font-weight="700" text-anchor="end" fill="${hex}">${left}</text></g>`;
+}
+
+/** The airplane picture in its strip: only the plane (the picture is mostly its banner, too thin to read at strip
+ *  size), as big as the strip is thick, in the middle; turned a quarter turn in a tall strip (east or west edge), so it
+ *  flies along it. */
+function planeArt(x: number, y: number, w: number, h: number): string {
+  const tall = h > w;
+  const t = (tall ? w : h) - 4; // the strip's thickness
+  const pw = t * 1.15, ph = t; // the plane's part of the picture is a little wider than tall
+  const mx = x + w / 2, my = y + h / 2;
+  return `<g transform="rotate(${tall ? 90 : 0} ${mx} ${my})"><svg x="${mx - pw / 2}" y="${my - ph / 2}" width="${pw}" height="${ph}" viewBox="325 225 187 163" preserveAspectRatio="xMidYMid meet"><image href="${artUrl('marketing-airplane')}" width="512" height="392"/></svg></g>`;
 }
 
 function badge(x: number, y: number, n: number, left: string, good: string): string {

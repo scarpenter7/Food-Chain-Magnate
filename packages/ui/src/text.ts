@@ -49,8 +49,8 @@ export function cardText(t: EmployeeType): string[] {
   if (d.buyer?.kind === 'road') out.push(`Drives up to ${d.buyer.range} tiles along roads from your restaurant (<span class="kw" data-kw="range">range</span>) and takes ${d.buyer.perSource} drinks from every drink source passed.`);
   if (d.buyer?.kind === 'zeppelin') out.push(`Flies over up to ${d.buyer.range} tiles, ignoring roads, and takes ${d.buyer.perSource} drinks from every source on them.`);
   if (d.marketing) {
-    const range = d.marketing.range === null ? 'anywhere on the map' : `within ${d.marketing.range} tiles of your restaurant`;
-    out.push(`Starts one campaign (${d.marketing.types.join(', ')}) ${range}, for up to ${d.marketing.maxDuration} turns. Away on the campaign until it ends (<span class="kw" data-kw="busy">busy</span>).`);
+    const range = d.marketing.range === null ? 'anywhere on the map' : `within <span class="kw" data-kw="campaignrange">range ${d.marketing.range}</span> of your restaurants`;
+    out.push(`Starts one <span class="kw" data-kw="campaign">campaign</span> (${d.marketing.types.map((x) => `<span class="kw" data-kw="${x}">${x}</span>`).join(', ')}) ${range}, for up to ${d.marketing.maxDuration} turns. Away on the campaign until it ends (<span class="kw" data-kw="busy">busy</span>).`);
   }
   if (d.priceModifier) out.push(`Changes your <span class="kw" data-kw="unitprice">unit price</span> by ${d.priceModifier > 0 ? '+' : '−'}$${Math.abs(d.priceModifier)}.`);
   switch (t) {
@@ -81,7 +81,13 @@ export const KEYWORDS: Record<string, [string, string]> = {
   garden: ['Garden', 'A house with a garden pays double and holds up to 5 demand instead of 3.'],
   demand: ['Demand', 'What a house wants to eat or drink. At dinnertime a house buys all of it from one chain that has everything, or nothing.'],
   milestone: ['Milestone', 'A one-off reward for being first to do something. Everyone who does it in the same turn gets it; after that it is gone.'],
-  eternal: ['Eternal', 'A campaign that never runs out.'],
+  eternal: ['Eternal', 'A campaign that never runs out: its time does not count down, and its marketeer stays busy on it for good. All of a chain\'s campaigns become eternal once it reaches "First billboard placed".'],
+  campaign: ['Campaign', 'An advert for one food or drink, started by a marketeer in the Marketing step of 9 to 5. At every Marketing phase (after payday) it puts demand for its item on each house it reaches, then its time runs down by a turn. While it runs, its marketeer is busy. Demand does not belong to anyone: the houses buy from whichever chain wins them at dinner.'],
+  billboard: ['Billboard', 'A campaign on 1 or 2 empty squares next to a road. It reaches the houses touching its sides. Every marketeer can start one.'],
+  mailbox: ['Mailbox', 'A campaign on 1 empty square next to a road. It reaches every house in its block: the area closed in by roads around it. Campaign Managers and up.'],
+  airplane: ['Airplane', 'A campaign flown along one edge of the map, off the board, covering 1, 3 or 5 rows or columns. It reaches every house in them. Brand Managers and up, any distance from your restaurants.'],
+  radio: ['Radio', 'A campaign on 1 empty square next to a road. It reaches every house on its map tile and on the 8 tiles around it, and puts 2 demand on each once its chain has "First radio campaign". Brand Directors only.'],
+  campaignrange: ['Campaign range', 'How far from your restaurants a marketeer may put a campaign: the road distance from an entrance of one of your open restaurants to the campaign, counted like dinnertime distance (tile borders crossed). Brand Managers and Brand Directors may place anywhere.'],
   reserve: ['Bank reserve', 'Each chain secretly picks $100, $200 or $300. When the bank runs out, the cards are revealed: the money refills the bank and the most popular card sets CEO slots.'],
   cash: ['Cash', 'Your money. It comes from the bank at dinnertime and goes back at payday. The richest chain when the bank breaks for the second time wins.'],
   bank: ['The bank', 'Pays for every sale. When it runs out the first time, the reserve cards everyone chose are revealed and refill it; the second time, the game ends after that dinner.'],

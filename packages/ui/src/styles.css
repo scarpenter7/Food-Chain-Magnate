@@ -416,3 +416,8 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .face.blocked { outline: 2px dashed #c0563f; outline-offset: -2px; }
 .blockedline { font-size: 12.5px; color: var(--muted); margin: 2px 0 4px; line-height: 1.3; }
 .blockedline b { color: inherit; }
+.rtable { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.35; margin: 8px 0 10px; }
+.rtable th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.rtable td { padding: 6px; border-bottom: 1px solid #ffffff10; vertical-align: top; text-align: left; }
+.rtable td:first-child { white-space: nowrap; }
+.rtable td svg, .rtable td img { width: 16px; height: 16px; vertical-align: -3px; }

@@ -75,7 +75,7 @@ export function facetsFor(state: GameState, type: Action['type']): Facet[] {
         { key: 'number', ask: 'Which campaign tile?', val: (a) => String((a as any).campaignNumber), label: (a) => {
           const t = MARKETING_TILES.find((m) => m.number === (a as any).campaignNumber)!;
           const size = t.type === 'airplane' ? `covers ${t.size}` : `${t.w}×${t.h}`;
-          return `${campaignIcon(t.type)} #${t.number} ${cap(t.type)} <span class="dim">${size}</span>`;
+          return `${campaignIcon(t.type)} #${t.number} <span class="kw" data-kw="${t.type}">${cap(t.type)}</span> <span class="dim">${size}</span>`;
         } },
         { key: 'good', ask: 'Advertise what?', val: (a) => (a as any).good, label: (a) => `${goodIcon((a as any).good)} ${cap((a as any).good)}` },
         { key: 'duration', ask: 'For how many turns?', val: (a) => String((a as any).duration), label: (a) => `${(a as any).duration} turn${(a as any).duration > 1 ? 's' : ''}` },

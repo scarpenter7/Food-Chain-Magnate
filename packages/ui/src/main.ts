@@ -3,12 +3,12 @@
 
 import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
-  EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, SALARY, salaryDue, unitPrice, atWork,
+  EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastPayday, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
   newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
-import type { DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
+import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
 import { paydayError, canFreeze } from '../../engine/src/phases.js';
 import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/components.js';
 import { moduleOn } from '../../engine/src/data/expansion.js';
@@ -523,6 +523,39 @@ function buyersKey(v: GameState): string {
   return `<div class="buyerskey"><b>Who buys where</b> if dinner were now: ${f.length ? `${sold.length} of ${f.length} house${f.length > 1 ? 's' : ''} with demand would buy` : 'no house wants anything yet'}. Houses buy in number order, so stock can run out before later houses. <button class="see" data-do="house-rules">How houses choose ›</button></div>`;
 }
 
+/** The reference card: how marketing campaigns work. The tables are written from the engine's data (tiles in this
+ *  game, what each marketeer may place), the rest from its marketing phase. */
+function marketingRulesCard(v: GameState): string {
+  const removed = PLAYER_COUNT_SETUP[v.players.length]?.removedTiles ?? [];
+  const tiles = MARKETING_TILES.filter((t) => !removed.includes(t.number));
+  const typeRow = (type: CampaignType, placed: string, reach: string) => {
+    const ts = tiles.filter((t) => t.type === type);
+    const nums = ts.map((t) => `#${t.number}${type === 'airplane' ? ` (${t.size} wide)` : t.w * t.h > 1 ? ' (2 squares)' : ''}`).join(', ');
+    return `<tr><td>${campaignIcon(type)} <span class="kw" data-kw="${type}">${cap(type)}</span></td><td>${nums || '<span class="dim">none in this game</span>'}</td><td>${placed}</td><td>${reach}</td></tr>`;
+  };
+  const marketeers = (Object.keys(EMPLOYEES) as EmployeeType[]).filter((t) => EMPLOYEES[t].marketing && (!EMPLOYEES[t].module || moduleOn(v.content, EMPLOYEES[t].module!)));
+  const mRow = (t: EmployeeType) => {
+    const m = EMPLOYEES[t].marketing!;
+    return `<tr><td><span class="orgname f-${familyOf(t)}" data-tip="emp:${t}">${esc(EMPLOYEES[t].name)}</span></td><td>${m.types.map((x) => `<span class="kw" data-kw="${x}">${x}</span>`).join(', ')}</td><td>${m.range === null ? 'anywhere' : `<span class="kw" data-kw="campaignrange">${m.range}</span> by road`}</td><td>${m.maxDuration} turns</td></tr>`;
+  };
+  const mass = moduleOn(v.content, 'mass_marketeers') ? '<li>Every <span class="orgname f-marketing" data-tip="emp:mass_marketeer">Mass Marketeer</span> at work, in any chain, adds a whole extra round of marketing.</li>' : '';
+  return `<details class="box rulescard" data-details="marketing-rules"${app.opened['marketing-rules'] ? ' open' : ''}><summary><h2 style="display:inline">How marketing campaigns work</h2></summary>
+<ol>
+<li>In the <b>Marketing</b> step of 9 to 5, a marketeer at work starts one <span class="kw" data-kw="campaign">campaign</span>: you pick a free tile, the food or drink to advertise and how many turns it runs (up to the marketeer's limit). The marketeer is <span class="kw" data-kw="busy">busy</span> until it ends.</li>
+<li>At every <b>Marketing phase</b> (after payday), campaigns go in tile-number order, #1 first. Each puts <b>1 <span class="kw" data-kw="demand">demand</span></b> for its item on every house it reaches (radio: 2, with "First radio campaign"). A house holds at most ${HOUSE_DEMAND_LIMIT} (${GARDEN_HOUSE_DEMAND_LIMIT} with a <span class="kw" data-kw="garden">garden</span>); a full house takes no more.</li>
+${mass}<li>Then each campaign's time drops by one turn; at none left it is taken off and its marketeer comes back. <span class="kw" data-kw="eternal">Eternal</span> campaigns never run out.</li>
+<li>Demand belongs to nobody: at dinner the house buys from whichever chain wins it. Advertising what you cannot sell feeds your rivals.</li>
+</ol>
+<table class="rtable"><thead><tr><th>Type</th><th>Tiles in this game</th><th>Goes on</th><th>Reaches</th></tr></thead><tbody>
+${typeRow('billboard', 'empty squares next to a road', 'houses touching its sides')}
+${typeRow('mailbox', '1 empty square next to a road', 'every house in its block (closed in by roads)')}
+${typeRow('airplane', 'off the board, along one edge', 'every house in the rows or columns it covers')}
+${typeRow('radio', '1 empty square next to a road', 'every house on its map tile and the 8 around it')}
+</tbody></table>
+<table class="rtable"><thead><tr><th>Marketeer</th><th>Can start</th><th>Range</th><th>Longest</th></tr></thead><tbody>${marketeers.map(mRow).join('')}</tbody></table>
+<div class="dim">Hover a campaign on the map to see the houses it reaches.</div></details>`;
+}
+
 /** The reference card: how a house picks where to eat (the engine's rules, in words). */
 function houseRulesCard(v: GameState): string {
   const stars = moduleOn(v.content, 'movie_stars');
@@ -657,7 +690,10 @@ function cellInfo(v: GameState, q: Pos): { title: string; rows: string[]; kind: 
     const c = v.campaigns.find((x) => x.number === cell.campaignNumber);
     if (c) {
       title = `${cap(c.type)} #${c.number}`;
-      rows.push(`<div>${who(c.owner)} advertises ${goodIcon(c.good)} ${c.good}; ${c.eternal ? '<span class="kw" data-kw="eternal">eternal</span>' : `${c.remaining} turn${c.remaining > 1 ? 's' : ''} left`}.</div><div class="dim">Gold outlines: houses it reaches.</div>`);
+      const reached = housesReached(G(), c);
+      const per = c.type === 'radio' && playerOf(v, c.owner).milestones.includes('first_radio') ? 2 : 1;
+      rows.push(`<div>${who(c.owner)}'s <span class="kw" data-kw="${c.type}">${c.type}</span> advertises ${goodIcon(c.good)} ${c.good}; ${c.eternal ? '<span class="kw" data-kw="eternal">eternal</span>' : `${c.remaining} turn${c.remaining > 1 ? 's' : ''} left`}.</div>`);
+      rows.push(`<div>${reached.length ? `Reaches ${reached.length} house${reached.length > 1 ? 's' : ''} (${reached.map((h) => '#' + h.number).join(', ')}): at the next Marketing phase each gets ${per} more ${c.good} <span class="kw" data-kw="demand">demand</span>, up to its limit.` : 'Reaches no house yet.'}</div><div class="dim">Gold outlines: houses it reaches. <button class="see" data-do="marketing-rules">How campaigns work ›</button></div>`);
     }
   } else if (cell.kind === 'road') {
     title = 'Road';
@@ -679,7 +715,8 @@ function choiceBar(v: GameState): string {
   const button = (o: (typeof st.options)[number]) => { const ms = claims(G(), o.actions); return `<button data-opt="${esc(o.val)}" class="${ms.length ? 'msbtn' : ''}">${o.label}${flag(ms)}</button>`; };
   const buttons = (onMap.size ? `<span class="dim">${onMap.size === 1 ? 'One place glows' : `${onMap.size} places glow`} on the map.</span>` : '')
     + st.options.filter((o) => !onMap.has(o.val)).map(button).join('');
-  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
+  const help = c.all[0]?.type === 'placeCampaign' ? ' <button class="see" data-do="marketing-rules">How campaigns work ›</button>' : '';
+  return `<div class="choices"><b class="q">${esc(c.title)}: ${st.facet.ask}</b>${help}${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${buttons}
 ${c.picked.length ? '<button data-do="choice-back">‹ Back</button>' : ''}${app.choice ? '<button data-do="choice-cancel">Cancel</button>' : ''}${app.msg ? `<span class="warn">${esc(app.msg)}</span>` : ''}</div>`;
 }
 
@@ -1034,7 +1071,7 @@ ${lineup(v, p)}${recapBlock(v, p)}</div>`;
   return `<div class="box"><h2>Chains, in turn order</h2>${players}</div>
 <div class="box"><h2 data-tip="kw:milestone">Milestones</h2>${v.variant === 'introductory' ? '<div class="bar"><span class="dim">Not used in the introductory game.</span></div>' : ms}</div>
 <div class="box"><h2>${logHead}</h2><div class="log">${log}</div></div>
-${houseRulesCard(v)}
+${houseRulesCard(v)}${marketingRulesCard(v)}
 <details class="box" data-details="supply"${app.opened.supply ? ' open' : ''}><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
 }
 
@@ -1407,6 +1444,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     }
     case 'toggle-warn': app.settings.warn = app.settings.warn === false; if (app.settings.warn) app.settings.mute = []; save(); return render();
     case 'buyers': app.settings.buyers = !app.settings.buyers; save(); return render();
+    case 'marketing-rules': { app.opened['marketing-rules'] = true; render(); document.querySelector('[data-details="marketing-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'house-rules': { app.opened['house-rules'] = true; render(); document.querySelector('[data-details="house-rules"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     case 'measure': app.measure = app.measure ? null : { a: null, b: null }; app.inspect = null; return render();
     case 'close-inspect': app.inspect = null; return render();

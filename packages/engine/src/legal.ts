@@ -72,6 +72,16 @@ export function restaurantPlacements(
   return out;
 }
 
+/**
+ * Opening restaurant spots ruled out only because another restaurant's entrance is already on that map tile: they
+ * would be fine on their own (empty squares, entrance on a road). Empty once the opening placements are over.
+ */
+export function initialPlacementsBlockedByTile(state: GameState): { topLeft: Pos; entrance: Corner }[] {
+  if (state.phase !== 'setup_restaurants') return [];
+  const open = new Set(restaurantPlacements(state, { initial: true }).map((x) => `${x.topLeft.r},${x.topLeft.c},${x.entrance}`));
+  return restaurantPlacements(state, {}).filter((x) => !open.has(`${x.topLeft.r},${x.topLeft.c},${x.entrance}`));
+}
+
 // ---------------------------------------------------------------- structures
 
 /**

@@ -463,3 +463,8 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .takings { margin-top: 5px; font-size: 12px; color: #d9d2c0; line-height: 1.4; cursor: help; }
 .takings .lbl { display: block; margin-bottom: 1px; }
 .takings b.up { color: #8fd18f; } .takings b.down { color: #ef8f7a; }
+
+/* squares that would do but for a rule (the opening restaurants' one entrance per tile) */
+.cellno rect + rect { fill: #c0392b22; stroke: #e0705f; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.cellno path { stroke: #e0705f; stroke-width: 2; stroke-linecap: round; }
+.cellno { cursor: help; }

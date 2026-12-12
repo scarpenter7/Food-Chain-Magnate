@@ -71,6 +71,7 @@ export function cardText(t: EmployeeType): string[] {
 
 export const KEYWORDS: Record<string, [string, string]> = {
   slots: ['Slots', 'How many people can report to someone. The CEO has 3 at the start (the bank reserve can change that). Fill more than you have and everyone but the CEO ends up on the beach for the turn.'],
+  sharedtile: ['Tile already taken', 'This square would do for an entrance, but another chain\'s entrance is already on this map tile. Only for the opening restaurants: two entrances may not share a map tile. Later restaurants may.'],
   beach: ['The beach', 'Cards you own that are not at work this turn. Only people on the beach can be trained.'],
   busy: ['Busy', 'A marketeer running a campaign. They come back to your hand when the campaign ends, and still draw a salary.'],
   salary: ['Salary', '$5 per paid employee every payday, including those on the beach and busy marketeers. Fire people you cannot pay.'],

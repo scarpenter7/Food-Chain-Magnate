@@ -5,7 +5,7 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
-  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, availableCampaignNumbers, forecastBankBreak, hasMilestone,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, initialPlacementsBlockedByTile, availableCampaignNumbers, forecastBankBreak, hasMilestone,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
 import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
@@ -25,6 +25,7 @@ import type { Choice, Step, Preview } from './choices.js';
 import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
 import { recapFor, worldNews, turnStartIndex, latestTakings, MONEY_REASON } from './recap.js';
 import type { Takings } from './recap.js';
+import { cornerCell } from '../../engine/src/map.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
 import { initPanels, splitters, sideSplitter } from './panels.js';
 import { installTips, setTipContent, refreshTips, hideTips } from './tips.js';
@@ -493,7 +494,14 @@ function activeChoice(): Choice | null {
 function mapHtml(v: GameState): string {
   const st = currentStep();
   const go = st ? new Set(stepCells(st).keys()) : new Set<string>();
-  return renderMap(v, { colour: colourOf, go, selected: app.inspect, under: buyersLayer(v) + nearestLayer(v) });
+  // opening restaurant: entrances ruled out only because another entrance is already on that map tile
+  const blocked = new Map<string, string>();
+  if (st?.facet.key === 'entrance' && st.options[0]?.actions[0]?.type === 'placeInitialRestaurant')
+    for (const x of initialPlacementsBlockedByTile(G())) {
+      const e = cornerCell(x.topLeft, x.entrance);
+      blocked.set(`${e.r},${e.c}`, 'kw:sharedtile');
+    }
+  return renderMap(v, { colour: colourOf, go, blocked, selected: app.inspect, under: buyersLayer(v) + nearestLayer(v) });
 }
 
 // ---- who buys where: what dinnertime would do now (the engine plays it out on a copy)

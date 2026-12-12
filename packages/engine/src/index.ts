@@ -6,6 +6,7 @@ export type { Decision, ApplyResult } from './engine.js';
 export {
   getLegalActions,
   restaurantPlacements,
+  initialPlacementsBlockedByTile,
   suggestStructures,
   trainingPaths,
   campaignPlacements,

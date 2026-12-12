@@ -19,6 +19,8 @@ export interface MapLook {
   colour: (playerId: string) => string; // colour name
   /** Squares that answer the current question (glow, clickable). */
   go: Set<string>;
+  /** Squares that would answer it but for a rule shown in their tip (drawn crossed out, not clickable). */
+  blocked?: Map<string, string>;
   selected?: Pos | null;
   /** Extra drawing laid over the map but under the clickable squares (the "who buys where" lines). */
   under?: string;
@@ -183,6 +185,12 @@ function hits(s: GameState, look: MapLook): string {
   for (let r = 0; r < s.map.height; r++)
     for (let c = 0; c < s.map.width; c++) {
       const go = look.go.has(`${r},${c}`);
+      const no = !go && look.blocked?.get(`${r},${c}`);
+      if (no) {
+        const x = cx(c) + 3, y = cy(r) + 3, w = S - 6;
+        out.push(`<g class="cellno" data-tip="${no}"><rect class="cellhit" data-cell="${r},${c}" x="${cx(c)}" y="${cy(r)}" width="${S}" height="${S}"/><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="4"/><path d="M${x + 5} ${y + 5}L${x + w - 5} ${y + w - 5}M${x + w - 5} ${y + 5}L${x + 5} ${y + w - 5}"/></g>`);
+        continue;
+      }
       out.push(`<rect class="cellhit${go ? ' go' : ''}" data-cell="${r},${c}" x="${cx(c) + (go ? 1.5 : 0)}" y="${cy(r) + (go ? 1.5 : 0)}" width="${go ? S - 3 : S}" height="${go ? S - 3 : S}" rx="${go ? 4 : 0}"/>`);
     }
   if (look.selected) out.push(`<rect class="selcell" x="${cx(look.selected.c)}" y="${cy(look.selected.r)}" width="${S}" height="${S}"/>`);

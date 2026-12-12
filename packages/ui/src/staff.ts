@@ -20,6 +20,8 @@ export interface HireNow { left: number; options: Map<EmployeeType, string> }
 export interface TrainNow {
   groups: { type: EmployeeType; count: number; options: { into: EmployeeType; path: EmployeeType[]; key: string; flag: string }[] }[];
   note: string;
+  /** Training steps the chain's trainers have left this turn (each level climbed uses one). */
+  stepsLeft: number;
 }
 
 const LINES: { name: string; families: Family[] }[] = [
@@ -73,7 +75,7 @@ function staffCard(v: GameState, t: EmployeeType, hire: HireNow | null, info: { 
     return `<div class="sc f-${familyOf(t)} can">
 <div class="scart">${employeePicture(t)}</div>
 <div class="scname">${esc(d.name)}</div>
-<div class="scbody"><div class="stags">${tags}</div>${info.via?.length ? `<div class="sline via">${info.via.length + 1} training steps at once, via ${info.via.map(empName).join(', ')}.</div>` : ''}${rules.map((l) => `<div class="sline">${l}</div>`).join('')}
+<div class="scbody"><div class="stags">${info.via ? `<span class="stag steps${info.via.length ? ' multi' : ''}">${info.via.length + 1} training step${info.via.length ? 's' : ''}</span>` : ''}${tags}</div>${info.via?.length ? `<div class="sline via">Climbs ${info.via.length + 1} levels in one go, via ${info.via.map(empName).join(' → ')}.</div>` : ''}${rules.map((l) => `<div class="sline">${l}</div>`).join('')}
 ${next.length ? `<div class="sline dim">Trains into ${next.map(empName).join(', ')}.</div>` : ''}</div>${info.btn}</div>`;
   }
   return `<div class="sc f-${familyOf(t)}${hire && d.entryLevel && !canHire ? ' off' : ''}${canHire ? ' can' : ''}" id="sc-${t}">
@@ -90,8 +92,8 @@ function trainBody(v: GameState, train: TrainNow): string {
   const rows = train.groups.map((g) => `<div class="trow">
 <div class="tfrom">${staffCard(v, g.type, null, {})}<div class="tcount">${g.count > 1 ? `${g.count} on the beach` : 'On the beach'}</div></div>
 <div class="tarrow" aria-hidden="true">→</div>
-<div class="sgrid tto">${g.options.map((o) => staffCard(v, o.into, null, { via: o.path.slice(0, -1), btn: `<button class="primary schire" data-train="${esc(o.key)}">Train into ${esc(EMPLOYEES[o.into].name)}${o.flag}</button>` })).join('')}</div></div>`).join('');
-  return `<p class="slead">Pick who to train and what they become. Training happens on the <span class="kw" data-kw="beach">beach</span>: the new job starts with next turn's line-up.${train.note ? ` <b>${train.note}</b>` : ''}</p>${rows}`;
+<div class="sgrid tto">${g.options.map((o) => staffCard(v, o.into, null, { via: o.path.slice(0, -1), btn: `<button class="primary schire" data-train="${esc(o.key)}">Train into ${esc(EMPLOYEES[o.into].name)} <span class="cost">· ${o.path.length} step${o.path.length > 1 ? 's' : ''}</span>${o.flag}</button>` })).join('')}</div></div>`).join('');
+  return `<p class="slead"><span class="stepsleft">${train.stepsLeft} training step${train.stepsLeft === 1 ? '' : 's'} left this turn</span> Each level up the promotion tree uses one step. Pick who to train and what they become. Training happens on the <span class="kw" data-kw="beach">beach</span>: the new job starts with next turn's line-up.${train.note ? ` <b>${train.note}</b>` : ''}</p>${rows}`;
 }
 
 /** Every career: from each entry-level job, what it trains into, step by step, left to right. */

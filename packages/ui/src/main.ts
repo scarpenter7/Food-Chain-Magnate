@@ -871,7 +871,8 @@ function trainNow(v: GameState): TrainNow | null {
   const at = r?.ok && r.state.working ? WORKING_STEPS.indexOf(r.state.working.step) : -1;
   const si = v.working ? WORKING_STEPS.indexOf(v.working.step) : at;
   const ends = at > si ? WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]) : [];
-  return { groups: [...groups.values()], note: ends.length ? `Training now ends your ${ends.join(' and ')} step for this turn.` : '' };
+  const stepsLeft = Object.values(v.working?.trainerCapacity ?? {}).reduce((n, x) => n + x, 0);
+  return { groups: [...groups.values()], note: ends.length ? `Training now ends your ${ends.join(' and ')} step for this turn.` : '', stepsLeft };
 }
 
 /** How many of each kind a chain employs, counting the beach and campaigns too (null without a chain at the screen). */

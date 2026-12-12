@@ -5,7 +5,7 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastPayday, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
-  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
 import type { DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
@@ -689,14 +689,14 @@ function pickOption(val: string) {
 
 // ---- cards
 
-function face(card: Card | { id: string; type: EmployeeType }, opts: { cls?: string; mini?: boolean; flag?: string; attrs?: string } = {}): string {
+function face(card: Card | { id: string; type: EmployeeType }, opts: { cls?: string; mini?: boolean; flag?: string; attrs?: string; why?: string | null } = {}): string {
   const d = EMPLOYEES[card.type];
   const fam = familyOf(card.type);
   const badge = d.slots ? `<span class="badge slots">${d.slots}</span>` : '';
   const pay = d.salary ? '<span class="badge pay" title="Salary $5">$5</span>' : '';
   return `<div class="face card f-${fam}${opts.mini ? ' mini' : ''} ${opts.cls ?? ''}" data-tip="emp:${card.type}" data-card="${card.id}" ${opts.attrs ?? ''}>
 <div class="cart">${employeePicture(card.type)}${badge}${pay}${opts.flag ? `<span class="flag">${opts.flag}</span>` : ''}</div>
-<div class="cname">${esc(d.name)}</div><div class="cfx">${esc(cardLine(card.type))}</div></div>`;
+<div class="cname">${esc(d.name)}</div><div class="cfx">${esc(cardLine(card.type))}</div>${opts.why ? `<div class="why" title="${esc(opts.why)}">Can't act: ${esc(opts.why)}</div>` : ''}</div>`;
 }
 
 /** Cards that have something to do now (working phase), by card id -> actions. */
@@ -744,12 +744,14 @@ function tray(v: GameState): string {
   const mine = d?.kind === 'working' && d.player === id;
   const sources = mine ? workingSources() : new Map<string, Action[]>();
   const used = new Set(v.working?.player === id ? v.working.used : []);
-  const cardCls = (c: Card) => (sources.has(c.id) ? (claims(G(), sources.get(c.id)!).length ? 'can msc' : 'can') : used.has(c.id) ? 'used idle' : 'idle');
+  // the engine says why a card at work has nothing to do (no billboards left, nothing in range...)
+  const why = (c: Card) => (mine && !sources.has(c.id) ? whyCardCannotAct(G(), id, c.id) : null);
+  const cardCls = (c: Card) => (sources.has(c.id) ? (claims(G(), sources.get(c.id)!).length ? 'can msc' : 'can') : used.has(c.id) ? 'used idle' : why(c) ? 'idle blocked' : 'idle');
   const ceo = p.cards.find((c) => c.type === 'ceo');
   const hidden = lineupSecret(v, p);
   const struct = p.structure;
   const byParent = (parent: string) => struct.filter((s) => s.parent === parent).map((s) => p.cards.find((c) => c.id === s.cardId)).filter(Boolean) as Card[];
-  const unit = (c: Card): string => (isManager(c.type) ? `<div class="unit">${face(c, { cls: cardCls(c) })}<div class="under">${byParent(c.id).map((x) => face(x, { cls: cardCls(x), mini: true })).join('')}</div></div>` : face(c, { cls: cardCls(c) }));
+  const unit = (c: Card): string => (isManager(c.type) ? `<div class="unit">${face(c, { cls: cardCls(c), why: why(c) })}<div class="under">${byParent(c.id).map((x) => face(x, { cls: cardCls(x), mini: true, why: why(x) })).join('')}</div></div>` : face(c, { cls: cardCls(c), why: why(c) }));
   const beach = p.beach.map((bid) => p.cards.find((c) => c.id === bid)).filter(Boolean) as Card[];
   const hireBtn = sources.has('hire') ? `<button class="primary" data-src="hire">Hire (${hiresLeft(v, p)} left)</button>`
     : building && id !== d.player ? `<button class="primary" data-tray="${d.player}">‹ Back to my line-up</button>` : '';
@@ -1152,6 +1154,9 @@ function workingPanel(v: GameState, p: PlayerState): string {
     const note = ends.length ? `<div class="grpnote">Doing one of these now ends your ${ends.join(', ').replace(/, ([^,]*)$/, ' and $1')} step${ends.length > 1 ? 's' : ''} for this turn.</div>` : '';
     groups.push(`<div class="grp">${k}</div>${note}${g.list.join('')}`);
   }
+  // Cards at work that cannot act, and why (the engine decides)
+  const blocked = atWork(p).filter((c) => !sources.has(c.id)).map((c) => ({ c, why: whyCardCannotAct(G(), p.id, c.id) })).filter((x) => x.why && !/step is over/.test(x.why));
+  if (blocked.length) groups.push(`<div class="grp">Can't act this turn</div>${blocked.map((x) => `<div class="blockedline" data-tip="emp:${x.c.type}"><b>${esc(empName(x.c.type))}</b>: ${esc(x.why!)}</div>`).join('')}`);
   const last = si === WORKING_STEPS.length - 1;
   const nextName = last ? 'End your turn' : `Done: on to ${STEP_NAMES[WORKING_STEPS[si + 1]]}`;
   const endMs = claims(G(), [{ type: 'endStep', player: p.id }]);

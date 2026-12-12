@@ -337,3 +337,82 @@ export function greedyFreezer(p: PlayerState): Partial<Record<Good, number>> {
 }
 
 export { canFreeze, hasMilestone, key };
+
+// ---------------------------------------------------------------- why a card cannot act
+
+/** The working step in which a card does its job, or null for cards that work without an action. */
+export function stepOfCard(type: EmployeeType): (typeof WORKING_STEPS)[number] | null {
+  const d = EMPLOYEES[type];
+  if (d.marketing) return 'marketing';
+  if (d.produces || d.buyer) return 'production';
+  if (d.trains) return 'train';
+  if (type === 'new_business_developer') return 'houses';
+  if (type === 'local_manager' || type === 'regional_manager') return 'restaurants';
+  return null;
+}
+
+const STEP_WORDS: Record<(typeof WORKING_STEPS)[number], string> = {
+  recruit: 'hiring', train: 'training', marketing: 'marketing', production: 'food and drinks', houses: 'houses and gardens', restaurants: 'restaurants',
+};
+
+const CAMPAIGN_PLURAL: Record<string, string> = { billboard: 'billboards', mailbox: 'mailboxes', airplane: 'airplanes', radio: 'radios' };
+
+function listWords(words: string[]): string {
+  return words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
+}
+
+/**
+ * Why a card at work has nothing to do in the working phase, in plain words (null when it can act,
+ * has already acted, or works without an action). Only answers for the player whose working turn it is.
+ */
+export function whyCardCannotAct(state: GameState, playerId: PlayerId, cardId: string): string | null {
+  const w = state.working;
+  if (state.phase !== 'working' || !w || w.player !== playerId) return null;
+  const p = getPlayer(state, playerId);
+  const card = atWork(p).find((c) => c.id === cardId);
+  if (!card || w.used.includes(cardId)) return null;
+  const step = stepOfCard(card.type);
+  if (!step) return null;
+  if (WORKING_STEPS.indexOf(step) < WORKING_STEPS.indexOf(w.step)) return `The ${STEP_WORDS[step]} step is over for this turn.`;
+  const d = EMPLOYEES[card.type];
+
+  if (d.marketing) {
+    const types = d.marketing.types;
+    const free = availableCampaignNumbers(state).filter((n) => types.includes(marketingTile(n).type));
+    if (!free.length) {
+      const inGame = state.campaignTiles.filter((n) => types.includes(marketingTile(n).type)).length;
+      const what = listWords(types.map((t) => CAMPAIGN_PLURAL[t]));
+      return `No ${what} left: all ${inGame} in this game are on the board.`;
+    }
+    if (campaignPlacements(state, p, card).length) return null;
+    return d.marketing.range !== null
+      ? `No empty square next to a road within range ${d.marketing.range} of your open restaurants.`
+      : 'No empty square next to a road for any campaign left.';
+  }
+  if (d.produces || d.buyer?.kind === 'errand') return null;
+  if (d.buyer?.kind === 'road') {
+    return enumerateRoutes(state, p, card.type).length ? null : `No drink source within range ${buyerRange(p, card.type)} along the roads from your open restaurants.`;
+  }
+  if (d.buyer?.kind === 'zeppelin') {
+    return enumerateFlights(state, p, card.type).length ? null : `No drink source within ${buyerRange(p, card.type)} tiles of your open restaurants.`;
+  }
+  if (d.trains) {
+    if ((w.trainerCapacity[cardId] ?? 0) <= 0) return null;
+    const anyone = trainingActions(state, p).some((a) => a.type === 'train' && a.trainerIds.includes(cardId));
+    return anyone ? null : 'Nobody on the beach can be trained (no career step left, or no card of that kind left).';
+  }
+  if (card.type === 'new_business_developer') {
+    const canHouse = state.houseTilesLeft.length > 0;
+    const canGarden = state.gardenTilesLeft > 0;
+    if (!canHouse && !canGarden) return 'No house or garden tiles left.';
+    const legal = workingActions(state, p, {}).some((a) => (a.type === 'placeHouse' || a.type === 'addGarden') && a.cardId === cardId);
+    return legal ? null : 'No room for a new house or a garden next to a road.';
+  }
+  if (card.type === 'local_manager' || card.type === 'regional_manager') {
+    if (card.type === 'local_manager' && p.restaurantsLeft <= 0) return 'You have no restaurants left to open.';
+    const legal = workingActions(state, p, {}).some((a) => (a.type === 'placeRestaurant' || a.type === 'moveRestaurant') && a.cardId === cardId);
+    if (legal) return null;
+    return card.type === 'local_manager' ? 'No room for a restaurant within range 3 of your open restaurants.' : 'No room to open or move a restaurant.';
+  }
+  return null;
+}

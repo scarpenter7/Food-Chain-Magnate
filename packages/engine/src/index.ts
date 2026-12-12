@@ -12,6 +12,8 @@ export {
   enumerateRoutes,
   enumerateFlights,
   paydayOptions,
+  whyCardCannotAct,
+  stepOfCard,
 } from './legal.js';
 export { getPlayerView } from './view.js';
 export { IllegalActionError, unitPrice, salaryDue, atWork } from './state.js';

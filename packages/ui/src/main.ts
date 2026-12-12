@@ -1067,10 +1067,11 @@ ${lineup(v, p)}${recapBlock(v, p)}</div>`;
     .map((t) => `<tr data-tip="emp:${t}"><td>${esc(EMPLOYEES[t].name)}</td><td class="${v.supply[t] ? '' : 'out'}">${v.supply[t]}</td></tr>`).join('');
   const f = app.focus;
   const log = v.log.slice(-240).filter((e) => !f || !e.player || e.player === f || e.type === 'turnStart').map((e) => logLine(e, who, v)).filter(Boolean).reverse().slice(0, 80).map((l) => `<div>${l}</div>`).join('');
-  const logHead = f ? `Game log: ${who(f)} only <button class="see" data-focus="${f}">Show everyone</button>` : 'Game log';
+  const logHead = f ? `Game log: ${who(f)} only` : 'Game log';
+  const logFocus = f ? `<div class="logfocus"><button class="see" data-focus="${f}">Show everyone</button></div>` : '';
   return `<div class="box"><h2>Chains, in turn order</h2>${players}</div>
 <div class="box"><h2 data-tip="kw:milestone">Milestones</h2>${v.variant === 'introductory' ? '<div class="bar"><span class="dim">Not used in the introductory game.</span></div>' : ms}</div>
-<div class="box"><h2>${logHead}</h2><div class="log">${log}</div></div>
+<details class="box" data-details="log"${app.opened.log === false ? '' : ' open'}><summary><h2 style="display:inline">${logHead}</h2></summary>${logFocus}<div class="log">${log}</div></details>
 ${houseRulesCard(v)}${marketingRulesCard(v)}
 <details class="box" data-details="supply"${app.opened.supply ? ' open' : ''}><summary><h2 style="display:inline">Employees left to hire or train</h2></summary><table class="supply">${supply}</table></details>`;
 }

@@ -1334,8 +1334,9 @@ function nowPanel(v: GameState): string {
         : mine.type === 'placeInitialRestaurant' ? 'Your first restaurant is on the map.'
         : mine.type === 'passInitialRestaurant' ? 'You chose to open after the others.'
         : `You chose to go ${ordinal((mine.position as number) + 1)}.`;
-      body = head(`${who(p.id)}: end your turn?`, `${what} Play passes to the next player when you end your turn; until then you can still undo it.`)
-        + `<div class="actions"><button class="primary" data-do="end-turn">End your turn ›</button><button data-do="undo">↶ Undo</button></div>`;
+      // a one-move turn (opening restaurant, turn order): confirming the move passes play on
+      body = head(`${who(p.id)}: confirm?`, `${what} Play passes to the next player when you confirm; until then you can still undo it.`)
+        + `<div class="actions"><button class="primary" data-do="end-turn">Confirm ›</button><button data-do="undo">↶ Undo</button></div>`;
       break;
     }
     case 'working':

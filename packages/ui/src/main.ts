@@ -728,7 +728,9 @@ function startSource(src: string) {
 function tray(v: GameState): string {
   const d = decision();
   if (v.phase === 'game_over') return finalTable(v);
-  if (d?.kind === 'submitStructure' && d.player === viewer()) return builder(v, playerOf(v, d.player));
+  const building = d?.kind === 'submitStructure' && d.player === viewer();
+  // your line-up editor, unless you opened a rival's company to look at its staff (your draft is kept meanwhile)
+  if (building && (!app.trayPlayer || app.trayPlayer === d.player)) return builder(v, playerOf(v, d.player));
   const id = app.trayPlayer ?? viewer() ?? v.turnOrder[0];
   const p = playerOf(v, id);
   const mine = d?.kind === 'working' && d.player === id;
@@ -736,22 +738,39 @@ function tray(v: GameState): string {
   const used = new Set(v.working?.player === id ? v.working.used : []);
   const cardCls = (c: Card) => (sources.has(c.id) ? (claims(G(), sources.get(c.id)!).length ? 'can msc' : 'can') : used.has(c.id) ? 'used idle' : 'idle');
   const ceo = p.cards.find((c) => c.type === 'ceo');
-  const hidden = p.pendingStructure !== null && id !== viewer();
+  const hidden = lineupSecret(v, p);
   const struct = p.structure;
   const byParent = (parent: string) => struct.filter((s) => s.parent === parent).map((s) => p.cards.find((c) => c.id === s.cardId)).filter(Boolean) as Card[];
   const unit = (c: Card): string => (isManager(c.type) ? `<div class="unit">${face(c, { cls: cardCls(c) })}<div class="under">${byParent(c.id).map((x) => face(x, { cls: cardCls(x), mini: true })).join('')}</div></div>` : face(c, { cls: cardCls(c) }));
   const beach = p.beach.map((bid) => p.cards.find((c) => c.id === bid)).filter(Boolean) as Card[];
-  const hireBtn = sources.has('hire') ? `<button class="primary" data-src="hire">Hire (${hiresLeft(v, p)} left)</button>` : '';
+  const hireBtn = sources.has('hire') ? `<button class="primary" data-src="hire">Hire (${hiresLeft(v, p)} left)</button>`
+    : building && id !== d.player ? `<button class="primary" data-tray="${d.player}">‹ Back to my line-up</button>` : '';
   return `<div class="trayhead"><span class="dot" style="background:${hexOf(id)}"></span><b class="t">${esc(possessive(p.name))} company</b>
 <span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
 <span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>${payChip(v, p, true)}
 <span class="chip">${ICONS.restaurant(hexOf(id), colourOf(id))} ${p.restaurantsLeft} to open</span>
 ${stockBlock(p)}${hireBtn}
 ${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
-${hidden ? '<div class="dim">Setting up in secret…</div>' : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
+${hidden ? secretStaff(p) : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
 ${beach.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:beach">On the beach</div><div class="hand">${beach.map((c) => face(c, { cls: sources.has(c.id) ? 'can' : 'idle', mini: true })).join('')}</div></div>` : ''}
 ${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:busy">On campaigns</div><div class="hand">${p.busy.map((c) => face(c, { cls: 'idle used', mini: true, flag: 'busy' })).join('')}</div></div>` : ''}
 ${!struct.length && !beach.length && v.phase !== 'restructuring' ? '' : ''}</div>`}`;
+}
+
+/** During restructuring every line-up is empty until all are revealed together (the engine clears them when the
+ *  turn starts): a rival's employees are public then, but who will work under whom is not. */
+function lineupSecret(v: GameState, p: PlayerState): boolean {
+  return v.phase === 'restructuring' && p.id !== viewer();
+}
+
+/** A rival choosing its line-up: everyone it employs is public, only who works under whom stays secret. */
+function secretStaff(p: PlayerState): string {
+  const staff = p.cards.filter((c) => c.type !== 'ceo');
+  const ceo = p.cards.find((c) => c.type === 'ceo');
+  return `<div class="org secret"><div class="unit">${ceo ? face(ceo, { cls: 'idle' }) : ''}</div>
+<div><div class="rowlabel">Their staff <span class="dim">· this turn's line-up stays secret until everyone has locked in</span></div>
+<div class="hand">${staff.length ? staff.map((c) => face(c, { cls: 'idle', mini: true })).join('') : '<span class="dim">Only the CEO.</span>'}</div></div>
+${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:busy">On campaigns</div><div class="hand">${p.busy.map((c) => face(c, { cls: 'idle used', mini: true, flag: 'busy' })).join('')}</div></div>` : ''}</div>`;
 }
 
 function hiresLeft(v: GameState, p: PlayerState): number {
@@ -779,6 +798,12 @@ function remainingHires(v: GameState, p: PlayerState): number {
 
 /** Who is at work for a chain this turn (public once structures are revealed). */
 function lineup(v: GameState, p: PlayerState): string {
+  if (lineupSecret(v, p)) {
+    const counts = new Map<EmployeeType, number>();
+    for (const c of p.cards) if (c.type !== 'ceo') counts.set(c.type, (counts.get(c.type) ?? 0) + 1);
+    const items = [...counts].map(([t, n]) => `<span class="mini f-${familyOf(t)}" data-tip="emp:${t}">${esc(EMPLOYEES[t].name)}${n > 1 ? ` ×${n}` : ''}</span>`).join('');
+    return `<div class="lineup"><span class="lbl" title="Their line-up is secret until everyone locks in">Staff</span>${items || '<span class="dim">only the CEO</span>'}</div>`;
+  }
   if (!p.structure.length) return '';
   const counts = new Map<EmployeeType, number>();
   for (const sl of p.structure) {
@@ -1499,7 +1524,7 @@ function tipContent(key: string): string | null {
 
 /** A chain's company at a glance, for its staff chip: who reports to whom, who waits on the beach, who is busy. Public. */
 function staffTip(v: GameState, p: PlayerState): string {
-  const hidden = p.pendingStructure !== null && p.id !== viewer();
+  const hidden = lineupSecret(v, p);
   const name = (c: Card | undefined) => (c ? `<span class="orgname f-${familyOf(c.type)}" data-tip="emp:${c.type}">${esc(empName(c.type))}</span>` : '');
   const card = (cid: string) => p.cards.find((c) => c.id === cid) ?? p.busy.find((c) => c.id === cid);
   const under = (parent: string) => p.structure.filter((sl) => sl.parent === parent).map((sl) => card(sl.cardId)).filter(Boolean) as Card[];
@@ -1509,7 +1534,8 @@ function staffTip(v: GameState, p: PlayerState): string {
     return `<li>${name(c)}${kids.length ? `<ul>${kids.map((k) => `<li>${name(k)}</li>`).join('')}</ul>` : ''}</li>`;
   };
   const beach = p.beach.map(card).filter(Boolean) as Card[];
-  const org = hidden ? `<div class="tline dim">Choosing this turn's line-up in secret; it is shown once everyone has locked in.</div>`
+  const staffList = p.cards.filter((c) => c.type !== 'ceo').map(name).join(' ');
+  const org = hidden ? `<div class="tline">${staffList || '<span class="dim">Only the CEO.</span>'}</div><div class="tline dim">This turn's line-up stays secret until everyone has locked in.</div>`
     : `<ul class="orgtree"><li>${name(ceo)}${under('ceo').length ? `<ul>${under('ceo').map(branch).join('')}</ul>` : ''}</li></ul>`;
   return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} company</div><div class="tsub">${p.cards.length + p.busy.length} staff · click to open it in the tray</div>${org}
 ${beach.length ? `<div class="tline"><span class="kw" data-kw="beach">On the beach</span>: ${beach.map(name).join(', ')}</div>` : ''}

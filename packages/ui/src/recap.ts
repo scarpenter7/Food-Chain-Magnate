@@ -95,13 +95,17 @@ export function latestTakings(s: GameState, player: string): Takings | null {
   if (turn < 1) return null;
   const from = turnStartIndex(s, turn);
   const to = afterDinner ? s.log.length : turnStartIndex(s, s.turn);
+  return takingsFrom(s.log.slice(from, to), player, turn);
+}
+
+/** Sum up one chain's money from a run of events (the log, or what dinner would log: forecastDinnerEvents). */
+export function takingsFrom(events: GameState['log'], player: string, turn: number): Takings {
   const t: Takings = { turn, sales: [], extras: [], costs: [], earned: 0, paid: 0 };
   const add = (list: { reason: string; amount: number }[], reason: string, amount: number) => {
     const x = list.find((y) => y.reason === reason);
     if (x) x.amount += amount; else list.push({ reason, amount });
   };
-  for (let i = from; i < to; i++) {
-    const e = s.log[i];
+  for (const e of events) {
     if (e.player !== player) continue;
     if (e.type === 'sale') {
       const income = e.income as number;

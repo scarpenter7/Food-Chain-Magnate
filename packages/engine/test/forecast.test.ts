@@ -129,3 +129,23 @@ describe('sale events', () => {
     expect(sale.income).toBe((sale.base as number) + 10);
   });
 });
+
+describe('forecastDinnerEvents', () => {
+  it('gives the events dinner would log, without changing the game, and the same sales dinner then makes', async () => {
+    const { forecastDinnerEvents } = await import('../src/index.js');
+    let s = chooseOrders(twoPlayerGame());
+    house(s, 1).demand = ['burger'];
+    pl(s, 'a').goods.burger = 1;
+    const before = JSON.stringify(s);
+    const ev = forecastDinnerEvents(s);
+    expect(JSON.stringify(s)).toBe(before);
+    const sales = ev.filter((e) => e.type === 'sale');
+    expect(sales.length).toBe(1);
+    const from = s.log.length;
+    s = finishWorking(s, 'a');
+    s = finishWorking(s, 'b');
+    const real = s.log.slice(from).filter((e) => e.type === 'sale');
+    expect(real.map((e) => [e.player, e.number, e.income])).toEqual(sales.map((e) => [e.player, e.number, e.income]));
+    expect(forecastDinnerEvents(s)).toEqual([]);
+  });
+});

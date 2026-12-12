@@ -4,7 +4,7 @@
 import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
-  rankChainsForHouse, forecastDinnertime, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
+  rankChainsForHouse, forecastDinnertime, forecastDinnerEvents, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
   newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction, initialPlacementsBlockedByTile, availableCampaignNumbers, forecastBankBreak, hasMilestone,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
@@ -23,7 +23,7 @@ import { distanceBetween, houseSquares as houseSqs, entranceCells as entrances }
 import { nextStep, stepCells, previewOf, remaining, ACTION_WORD } from './choices.js';
 import type { Choice, Step, Preview } from './choices.js';
 import { fxBanner, fxFloat, fxQueue, fxClear, fxMilestone, fxBusy } from './fx.js';
-import { recapFor, worldNews, turnStartIndex, latestTakings, MONEY_REASON } from './recap.js';
+import { recapFor, worldNews, turnStartIndex, latestTakings, takingsFrom, MONEY_REASON } from './recap.js';
 import type { Takings } from './recap.js';
 import { cornerCell } from '../../engine/src/map.js';
 import { claims, flag, upForGrabs, MILESTONE_GROUPS, sortMilestones } from './milestones.js';
@@ -89,6 +89,8 @@ export const app = {
   finalView: null as string | null,
   /** A move held back by a warning, waiting for "Do it anyway" or Cancel. */
   warning: null as { action: Action; list: Gotcha[] } | null,
+  /** The last dinner each person at this screen has gone over (the dinner summary waits for "Got it"). */
+  dinnerSeen: {} as Record<string, number>,
   /** Computer players wait while this is on (to look at the board). */
   botsPaused: false,
 };
@@ -180,6 +182,42 @@ function warningModal(): string {
   return `<div class="warnback"><div class="warnmodal" role="alertdialog" aria-labelledby="warnhead"><h3 id="warnhead">Before you do that</h3>
 ${w.list.map((g) => `<div class="warnitem"><h4>${esc(g.title)}</h4>${g.html}<label class="mute"><input type="checkbox" data-mute="${g.kind}"> Don't warn me about this again</label></div>`).join('')}
 <div class="actions row"><button data-do="warn-cancel" class="primary">Cancel</button><button data-do="warn-go">Do it anyway</button></div></div></div>`;
+}
+
+function doCommandDinner() { const t = dinnerToShow(view()); if (t) app.dinnerSeen[t.me.id] = t.t.turn; render(); }
+
+/** After dinner: what the chain at the screen made, house by house, and what payday takes; waits for "Got it". */
+function dinnerToShow(v: GameState): { me: PlayerState; t: Takings } | null {
+  const id = viewer();
+  if (!id || isBot(id) || tutorial.on || v.phase === 'game_over' || v.phase.startsWith('setup') || app.warning) return null;
+  const me = v.players.find((x) => x.id === id);
+  const t = me ? latestTakings(v, id) : null;
+  if (!me || !t || (app.dinnerSeen[id] ?? 0) >= t.turn) return null;
+  // nothing to go over when no chain sold anything
+  if (!v.players.some((q) => latestTakings(v, q.id)?.sales.length)) return null;
+  return { me, t };
+}
+
+function dinnerModal(v: GameState): string {
+  const d = dinnerToShow(v);
+  if (!d) return '';
+  const { me, t } = d;
+  const rivals = v.players.filter((q) => q.id !== me.id).map((q) => {
+    const r = latestTakings(v, q.id)!;
+    const n = r.sales.length;
+    return `<div class="tline"><span class="dot" style="background:${hexOf(q.id)}"></span> ${esc(q.name)}: ${n ? `${n} house${n === 1 ? '' : 's'}, <b>${money(r.earned)}</b>` : 'sold nothing'}</div>`;
+  }).join('');
+  // payday still to come this turn: what the salaries will take
+  let pay = '';
+  if (v.phase === 'payday' && v.variant !== 'introductory' && !t.costs.length) {
+    const { due } = salaryDue(v, me);
+    pay = `<div class="tline">Payday next: salaries <b>−${money(due)}</b>, leaving you <b>${money(me.cash - due)}</b>${due > me.cash ? ' (you will have to fire people)' : ''}.</div>`;
+  }
+  return `<div class="warnback"><div class="warnmodal dinnermodal" role="dialog" aria-labelledby="dinnerhead"><h3 id="dinnerhead">Dinner, turn ${t.turn}</h3>
+<div class="dinnerbig">${t.sales.length || t.earned ? `You made <b>${money(t.earned)}</b>` : 'No house bought from you tonight'}</div>
+<div class="warnitem">${takingsLines(t)}${pay}</div>
+${rivals ? `<div class="warnitem"><h4>Your rivals</h4>${rivals}</div>` : ''}
+<div class="actions row"><button data-do="dinner-ok" class="primary">Got it ›</button></div></div></div>`;
 }
 
 /** Moves worth a second look before they are made (see gotchas.ts): people's own moves, outside the tutorial. */
@@ -422,7 +460,7 @@ function renderInner() {
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button></div>${buyersKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
-${app.openings ? openingsBoard(v) : app.campaigns && !activeChoice() && !app.measure ? campaignBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
+${app.openings ? openingsBoard(v) : app.campaigns && !activeChoice() && !app.measure ? campaignBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}${dinnerModal(v)}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -951,7 +989,7 @@ function tray(v: GameState): string {
 <span class="chip big" data-tip="kw:cash">${ICONS.cash} ${money(p.cash)}</span>
 <span class="chip" data-tip="kw:unitprice">Unit price $${unitPrice(v, p)}</span>${payChip(v, p, true)}
 <span class="chip">${ICONS.restaurant(hexOf(id), colourOf(id))} ${p.restaurantsLeft} to open</span>
-${stockBlock(p)}${hireBtn}
+${stockBlock(p)}${onTrackChip(v, p)}${hireBtn}
 ${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
 ${hidden ? secretStaff(p) : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
 ${beach.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:beach">On the beach</div><div class="hand">${beach.map((c) => face(c, { cls: sources.has(c.id) ? 'can' : 'idle', mini: true })).join('')}</div></div>` : ''}
@@ -1096,17 +1134,55 @@ function takingsBlock(v: GameState, p: PlayerState): string {
 function takingsTip(v: GameState, p: PlayerState): string {
   const t = latestTakings(v, p.id);
   if (!t) return '';
+  return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} money, turn ${t.turn}</div>${takingsLines(t)}</div>`;
+}
+
+/** Each house a chain sold to (items × price, garden, milestone bonus, fry chefs), tips and CFO, and money paid out. */
+function takingsLines(t: Takings, soon = false): string {
   const sale = (x: Takings['sales'][number]) => {
     const bits = [`${goodsWords(x.goods)} at $${x.price}${x.garden ? ' ×2 (<span class="kw" data-kw="garden">garden</span>)' : ''} = $${x.base}`];
-    if (x.bonus) bits.push(`+$${x.bonus} "first … marketed" milestone bonus`);
+    if (x.bonus) bits.push(`+$${x.bonus} from a "First … marketed" milestone`);
     if (x.fryChefs) bits.push(`+$${x.fryChefs} fry chefs`);
     return `<div class="tline">House ${x.number}: ${bits.join(', ')}${x.bonus || x.fryChefs ? ` → <b>$${x.income}</b>` : ''}</div>`;
   };
   const extra = (x: { reason: string; amount: number }) => `<div class="tline">${x.reason === 'cfo' ? `<span class="orgname f-${familyOf('cfo')}" data-tip="emp:cfo">CFO</span>: +50% of the rest` : x.reason === 'waitresses' ? 'Waitress tips' : esc(MONEY_REASON[x.reason] ?? x.reason)}: <b>$${x.amount}</b></div>`;
   const cost = (x: { reason: string; amount: number }) => `<div class="tline">${esc(cap(MONEY_REASON[x.reason] ?? x.reason))}: <b>−$${x.amount}</b></div>`;
-  return `<div class="tipmain"><div class="ttitle">${esc(possessive(p.name))} money, turn ${t.turn}</div>
-${t.sales.length ? t.sales.map(sale).join('') : '<div class="tline dim">No house bought from this chain.</div>'}${t.extras.map(extra).join('')}
-<div class="tline">Made <b>$${t.earned}</b>${t.paid ? `, paid <b>$${t.paid}</b>` : ''}: net <b>${t.earned - t.paid >= 0 ? '+' : '−'}$${Math.abs(t.earned - t.paid)}</b>.</div>${t.costs.map(cost).join('')}</div>`;
+  return `${t.sales.length ? t.sales.map(sale).join('') : `<div class="tline dim">No house ${soon ? 'would buy' : 'bought'} from this chain.</div>`}${t.extras.map(extra).join('')}
+<div class="tline">${soon ? 'Would make' : 'Made'} <b>$${t.earned}</b>${t.paid ? `, paid <b>$${t.paid}</b>: net <b>${t.earned - t.paid >= 0 ? '+' : '−'}$${Math.abs(t.earned - t.paid)}</b>` : ''}.</div>${t.costs.map(cost).join('')}`;
+}
+
+// ---- on track: what tonight's dinner would bring if it started now (the engine plays it out on a copy)
+
+let dinnerEventsCache: { s: GameState; ev: GameState['log'] } | null = null;
+function dinnerEvents(): GameState['log'] {
+  const s = G();
+  if (dinnerEventsCache?.s !== s) {
+    let ev: GameState['log'] = [];
+    try { ev = forecastDinnerEvents(s); } catch { /* a preview never breaks the page */ }
+    dinnerEventsCache = { s, ev };
+  }
+  return dinnerEventsCache.ev;
+}
+
+function onTrack(v: GameState, p: PlayerState): Takings | null {
+  if (v.phase.startsWith('setup') || v.phase === 'game_over') return null;
+  const ev = dinnerEvents();
+  return ev.length ? takingsFrom(ev, p.id, v.turn) : null;
+}
+
+/** Company header, next to the stock: what this chain is on track to sell at dinner and for how much. */
+function onTrackChip(v: GameState, p: PlayerState): string {
+  const t = onTrack(v, p);
+  if (!t) return '';
+  const n = t.sales.length;
+  return `<span class="chip ontrack${n ? '' : ' none'}" data-tip="ontrack:${p.id}"><span class="lbl">On track</span>${n ? `${n} house${n === 1 ? '' : 's'} · <b>${money(t.earned)}</b>` : 'no sales'}</span>`;
+}
+
+function onTrackTip(v: GameState, p: PlayerState): string {
+  const t = onTrack(v, p);
+  if (!t) return '';
+  return `<div class="tipmain"><div class="ttitle">If dinner started now</div>${takingsLines(t, true)}
+<div class="tline dim">Changes as chains make food, fetch drinks, market and set prices before dinner. Turn on "Who buys where" to see it on the map.</div></div>`;
 }
 
 /** A chain's salaries: what it would pay at payday (public: everyone's staff is on the table). */
@@ -1649,6 +1725,7 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'zoom-in': return zoom(1.25);
     case 'zoom-out': return zoom(0.8);
     case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
+    case 'dinner-ok': { const t = dinnerToShow(view()); if (t) app.dinnerSeen[t.me.id] = t.t.turn; return render(); }
     case 'warn-go': case 'warn-cancel': {
       const w = app.warning;
       const muted = [...document.querySelectorAll<HTMLInputElement>('.warnmodal [data-mute]')].filter((x) => x.checked).map((x) => x.dataset.mute!);
@@ -1807,6 +1884,7 @@ document.addEventListener('change', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && app.warning) { app.warning = null; render(); return; }
+  if ((ev.key === 'Escape' || ev.key === 'Enter') && dinnerToShow(view())) { doCommandDinner(); return; }
   if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
   if (ev.key === 'Escape' && app.openings) { app.openings = false; render(); return; }
   if (ev.key === 'Escape' && app.campaigns && !app.choice) { app.campaigns = false; render(); return; }
@@ -1837,6 +1915,7 @@ function tipContent(key: string): string | null {
   if (kind === 'staff') return staffTip(v, playerOf(v, id));
   if (kind === 'pay') return payTip(v, playerOf(v, id));
   if (kind === 'earn') return takingsTip(v, playerOf(v, id));
+  if (kind === 'ontrack') return onTrackTip(v, playerOf(v, id));
   if (kind === 'rest') {
     const p = playerOf(v, id);
     const mine = v.restaurants.filter((r) => r.owner === id);

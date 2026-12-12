@@ -26,7 +26,7 @@ import {
 } from './state.js';
 import { startWorkingFor } from './working.js';
 import { GOODS } from './types.js';
-import type { Campaign, GameState, Good, GoodCounts, House, MilestoneId, PlayerState, Pos, StructureSlot } from './types.js';
+import type { Campaign, GameEvent, GameState, Good, GoodCounts, House, MilestoneId, PlayerState, Pos, StructureSlot } from './types.js';
 
 export function activePlayers(state: GameState): PlayerState[] {
   return state.turnOrder.map((id) => getPlayer(state, id)).filter((p) => !p.bankrupt);
@@ -311,6 +311,18 @@ export function forecastDinnertime(state: GameState): DinnerForecast[] {
     out.push({ house: house.id, number: house.number, player: e.player as string, restaurant: near?.restaurant ?? null, entrance: near?.entrance ?? null, price: e.price as number, distance: e.distance as number, income: e.income as number });
   }
   return out;
+}
+
+/**
+ * The events dinnertime would log if it started now (sales, houses left unserved, tips, CFO bonuses, a bank break),
+ * played out on a copy. Empty once dinner is over for this turn. Pass the full state, not a player's view.
+ */
+export function forecastDinnerEvents(state: GameState): GameEvent[] {
+  if (!['restructuring', 'order_of_business', 'working', 'dinnertime'].includes(state.phase)) return [];
+  const s: GameState = structuredClone(state);
+  const from = s.log.length;
+  startDinnertime(s);
+  return s.log.slice(from);
 }
 
 export interface PaydayForecast {

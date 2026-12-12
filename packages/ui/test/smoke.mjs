@@ -30,7 +30,7 @@ for (let g = 0; g < games; g++) {
   await page.click('[data-do="start"]');
   await page.evaluate(() => { window.__fcm.app.settings.anim = false; });
 
-  let clicks = 0, stuck = 0, lastKey = '', refusals = 0, warnings = 0, trained = 0;
+  let clicks = 0, stuck = 0, lastKey = '', refusals = 0, warnings = 0, trained = 0, dinners = 0;
   const log = [];
   while (clicks < maxClicks) {
     const info = await page.evaluate(() => {
@@ -61,6 +61,7 @@ for (let g = 0; g < games; g++) {
     // a warning before a costly move: usually go ahead, sometimes think better of it
     if (r() < 0.15 && await pick('[data-do="warn-cancel"]')) { warnings++; continue; }
     if (await pick('[data-do="warn-go"]')) { warnings++; continue; }
+    if (await pick('[data-do="dinner-ok"]')) { dinners++; continue; }
     if (r() < 0.5 && await pick('.staffboard [data-train]')) { trained++; continue; }
     if (process.env.STOPAT && info.turn >= Number(process.env.STOPAT) && info.kind === 'working' && !info.choice) break;
     if (info.kind === 'submitStructure') {
@@ -94,7 +95,7 @@ for (let g = 0; g < games; g++) {
   if (process.env.VERBOSE) console.log(JSON.stringify(end));
   if (shots) await page.screenshot({ path: `${shots}/game${g}.png` });
   const ok = !errors.length;
-  console.log(`game ${g + 1} (seed ${seed}, ${players} players${g % 2 ? ', introductory' : ''}): ${!ok ? 'FAILED' : end.phase === 'game_over' ? 'finished' : 'no errors (click budget used up before the end)'} on turn ${end.turn}, ${clicks} clicks, ${refusals} refused actions, ${warnings} warnings answered, ${trained} trained from the board`);
+  console.log(`game ${g + 1} (seed ${seed}, ${players} players${g % 2 ? ', introductory' : ''}): ${!ok ? 'FAILED' : end.phase === 'game_over' ? 'finished' : 'no errors (click budget used up before the end)'} on turn ${end.turn}, ${clicks} clicks, ${refusals} refused actions, ${warnings} warnings answered, ${dinners} dinners gone over, ${trained} trained from the board`);
   if (!ok) { failed = true; console.log(errors.slice(0, 5).join('\n')); console.log(log.slice(-10).join('\n')); }
   await page.close();
 }

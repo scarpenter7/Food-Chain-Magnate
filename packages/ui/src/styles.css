@@ -468,3 +468,13 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .cellno rect + rect { fill: #c0392b22; stroke: #e0705f; stroke-width: 1.6; stroke-dasharray: 4 3; }
 .cellno path { stroke: #e0705f; stroke-width: 2; stroke-linecap: round; }
 .cellno { cursor: help; }
+
+/* on track (company header) and the dinner summary */
+.chip.ontrack { border-color: #6f9f5a; background: #1d2a1a; color: #cfe6c3; }
+.chip.ontrack .lbl { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; margin-right: 6px; }
+.chip.ontrack b { color: #9fe08a; }
+.chip.ontrack.none { border-color: #555; background: transparent; color: #aaa; }
+.dinnermodal .dinnerbig { font: 600 20px var(--serif); margin: 2px 0 10px; }
+.dinnermodal .dinnerbig b { color: #9fe08a; }
+.dinnermodal .tline { margin: 3px 0; }
+.dinnermodal .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }

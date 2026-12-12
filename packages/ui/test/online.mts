@@ -164,6 +164,7 @@ for (let i = 0; i < 600 && !undone; i++) {
     await moves(A);
     await A.p.waitForTimeout(300);
     if (await A.p.isEnabled('[data-do="undo"]')) {
+      if (await A.p.$('[data-do="dinner-ok"]')) await A.p.click('[data-do="dinner-ok"]'); // the dinner summary waits for "Got it"
       await A.p.click('[data-do="undo"]');
       await wait(2500);
       undone = (await state(A)) === was && (await state(B)) === was;

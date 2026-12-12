@@ -19,7 +19,7 @@ export {
 export { getPlayerView } from './view.js';
 export { IllegalActionError, unitPrice, salaryDue, atWork, forecastBankBreak } from './state.js';
 export type { BankBreakForecast } from './state.js';
-export { openSlots, structureError, structureOverflows, rankChainsForHouse, housesReached, forecastDinnertime, forecastPayday, nearestRestaurants } from './phases.js';
+export { openSlots, structureError, structureOverflows, rankChainsForHouse, housesReached, forecastDinnertime, forecastDinnerEvents, forecastPayday, nearestRestaurants } from './phases.js';
 export type { DinnerForecast, PaydayForecast, NearestRestaurant } from './phases.js';
 export { EMPLOYEES, initialSupply, limitedCopies } from './data/employees.js';
 export type { EmployeeDef, EmployeeRole } from './data/employees.js';

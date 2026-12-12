@@ -19,6 +19,35 @@ export interface Facet {
   label: (a: Action) => string;
   /** Map squares that stand for this value; when present the map is clickable for this facet. */
   cells?: (a: Action) => Pos[];
+  /** Drinks a route brings back. Options that bring back no more of any drink than another option are not offered:
+   *  more drinks costs nothing (only stock left unsold at cleanup is lost). Of equal hauls the shortest route stays. */
+  haul?: (a: Action) => Record<string, number>;
+  size?: (a: Action) => number;
+}
+
+function haulCount(state: GameState, sources: number[], per: number): Record<string, number> {
+  const count: Record<string, number> = {};
+  for (const i of sources) {
+    const d = state.map.drinks[i].drink;
+    count[d] = (count[d] ?? 0) + per;
+  }
+  return count;
+}
+
+/** Drop options whose haul is no better than another's in any drink (keeping one of each equal haul). */
+export function bestHauls<T extends { actions: Action[] }>(facet: Facet, options: T[]): T[] {
+  const h = options.map((o) => facet.haul!(o.actions[0]));
+  const size = options.map((o) => facet.size?.(o.actions[0]) ?? 0);
+  const drinks = [...new Set(h.flatMap((x) => Object.keys(x)))];
+  const geq = (a: Record<string, number>, b: Record<string, number>) => drinks.every((d) => (a[d] ?? 0) >= (b[d] ?? 0));
+  const keep = options.filter((_, i) => !options.some((__, j) => {
+    if (j === i || !geq(h[j], h[i])) return false;
+    const same = geq(h[i], h[j]);
+    // strictly better, or the same haul by a shorter route (or the same length, listed earlier)
+    return !same || size[j] < size[i] || (size[j] === size[i] && j < i);
+  }));
+  const total = (i: number) => Object.values(h[i]).reduce((a, b) => a + b, 0);
+  return keep.sort((a, b) => total(options.indexOf(b)) - total(options.indexOf(a)));
 }
 
 export interface Preview {
@@ -100,14 +129,24 @@ export function facetsFor(state: GameState, type: Action['type']): Facet[] {
         const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
         const res = checkRoute(state, p, type, (a as any).route);
         return 'sources' in res ? `Bring back ${drinksLabel(state, res.sources, EMPLOYEES[type].buyer!.perSource)}` : 'Route';
-      } }];
+      }, haul: (a) => {
+        const p = state.players.find((x) => x.id === a.player)!;
+        const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
+        const res = checkRoute(state, p, type, (a as any).route);
+        return 'sources' in res ? haulCount(state, res.sources, EMPLOYEES[type].buyer!.perSource) : {};
+      }, size: (a) => (a as any).route.length }];
     case 'fly':
       return [{ key: 'tiles', ask: 'Which flight? Hover to see it on the map.', val: (a) => (a as any).tiles.map((t: any) => `${t.tr},${t.tc}`).join(';'), label: (a) => {
         const p = state.players.find((x) => x.id === a.player)!;
         const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
         const res = checkFlight(state, p, type, (a as any).tiles);
         return 'sources' in res ? `Bring back ${drinksLabel(state, res.sources, EMPLOYEES[type].buyer!.perSource)}` : 'Flight';
-      } }];
+      }, haul: (a) => {
+        const p = state.players.find((x) => x.id === a.player)!;
+        const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
+        const res = checkFlight(state, p, type, (a as any).tiles);
+        return 'sources' in res ? haulCount(state, res.sources, EMPLOYEES[type].buyer!.perSource) : {};
+      }, size: (a) => (a as any).tiles.length }];
     case 'placeHouse':
       return [
         { key: 'where', ask: 'Where does the house go? Click a glowing square (top-left of house and garden).', val: (a) => k((a as any).topLeft), label: (a) => `Square ${k((a as any).topLeft)}`, cells: (a) => [(a as any).topLeft] },
@@ -220,7 +259,12 @@ export function nextStep(state: GameState, c: Choice): Step | Action {
       groups.get(v)!.push(a);
     }
     if (groups.size <= 1) continue;
-    return { facet, options: [...groups.entries()].map(([val, actions]) => ({ val, label: facet.label(actions[0]), actions })) };
+    let options = [...groups.entries()].map(([val, actions]) => ({ val, label: facet.label(actions[0]), actions }));
+    if (facet.haul) {
+      options = bestHauls(facet, options);
+      if (options.length === 1 && options[0].actions.length === 1) return options[0].actions[0];
+    }
+    return { facet, options };
   }
   return rest[0];
 }

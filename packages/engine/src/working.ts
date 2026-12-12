@@ -293,7 +293,7 @@ export function doErrand(state: GameState, p: PlayerState, cardId: string, drink
   const card = usableCard(state, p, cardId);
   check(EMPLOYEES[card.type].buyer?.kind === 'errand', 'Only an errand boy fetches a drink without a route');
   check(DRINKS.includes(drink), 'Unknown drink');
-  const n = hasMilestone(p, 'first_errand_boy') ? 2 : 1;
+  const n = buyerPerSource(p, card.type); // 1, or 2 with "First errand boy played"
   p.goods[drink] += n;
   markUsed(state, card.id);
   log(state, { type: 'buy', player: p.id, card: card.id, drinks: { [drink]: n } });

@@ -4,13 +4,13 @@
 // clicking the map. Nothing here decides legality: every option comes from getLegalActions.
 
 import type { Action } from '../../engine/src/index.js';
-import { EMPLOYEES, MARKETING_TILES, housesReached } from '../../engine/src/index.js';
+import { EMPLOYEES, MARKETING_TILES, housesReached, buyerPerSource } from '../../engine/src/index.js';
 import type { Campaign, GameState, Pos, PlayerState } from '../../engine/src/index.js';
 import { cornerCell, tileOf } from '../../engine/src/map.js';
 import { newHouseCells, gardenCells, campaignCells, checkRoute, checkFlight } from '../../engine/src/working.js';
 import { TILE_SIZE } from '../../engine/src/data/tiles.js';
 import { goodIcon, campaignIcon } from './art.js';
-import { empName, esc, cap } from './text.js';
+import { empName, esc, cap, goodWord } from './text.js';
 
 export interface Facet {
   key: string;
@@ -122,30 +122,36 @@ export function facetsFor(state: GameState, type: Action['type']): Facet[] {
     case 'produce':
       return [{ key: 'food', ask: 'Make what?', val: (a) => (a as any).food ?? '-', label: (a) => `${goodIcon((a as any).food)} ${cap((a as any).food ?? '')}` }];
     case 'errand':
-      return [{ key: 'drink', ask: 'Fetch which drink?', val: (a) => (a as any).drink, label: (a) => `${goodIcon((a as any).drink)} ${cap((a as any).drink)}` }];
+      return [{ key: 'drink', ask: 'Fetch which drink?', val: (a) => (a as any).drink, label: (a) => {
+        // how many the engine's errand gives (1, or 2 with "First errand boy played")
+        const p = state.players.find((x) => x.id === a.player)!;
+        const c = [...p.cards, ...p.busy].find((x) => x.id === (a as any).cardId);
+        const n = c ? buyerPerSource(p, c.type) : 1;
+        return `${n} ${goodIcon((a as any).drink)} ${cap(goodWord((a as any).drink, n))}`;
+      } }];
     case 'drive':
       return [{ key: 'route', ask: 'Which route? Hover to see it on the map.', val: (a) => (a as any).route.map(k).join(';'), label: (a) => {
         const p = state.players.find((x) => x.id === a.player)!;
         const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
         const res = checkRoute(state, p, type, (a as any).route);
-        return 'sources' in res ? `Bring back ${drinksLabel(state, res.sources, EMPLOYEES[type].buyer!.perSource)}` : 'Route';
+        return 'sources' in res ? `Bring back ${drinksLabel(state, res.sources, buyerPerSource(p, type))}` : 'Route';
       }, haul: (a) => {
         const p = state.players.find((x) => x.id === a.player)!;
         const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
         const res = checkRoute(state, p, type, (a as any).route);
-        return 'sources' in res ? haulCount(state, res.sources, EMPLOYEES[type].buyer!.perSource) : {};
+        return 'sources' in res ? haulCount(state, res.sources, buyerPerSource(p, type)) : {};
       }, size: (a) => (a as any).route.length }];
     case 'fly':
       return [{ key: 'tiles', ask: 'Which flight? Hover to see it on the map.', val: (a) => (a as any).tiles.map((t: any) => `${t.tr},${t.tc}`).join(';'), label: (a) => {
         const p = state.players.find((x) => x.id === a.player)!;
         const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
         const res = checkFlight(state, p, type, (a as any).tiles);
-        return 'sources' in res ? `Bring back ${drinksLabel(state, res.sources, EMPLOYEES[type].buyer!.perSource)}` : 'Flight';
+        return 'sources' in res ? `Bring back ${drinksLabel(state, res.sources, buyerPerSource(p, type))}` : 'Flight';
       }, haul: (a) => {
         const p = state.players.find((x) => x.id === a.player)!;
         const type = p.cards.find((c) => c.id === (a as any).cardId)!.type;
         const res = checkFlight(state, p, type, (a as any).tiles);
-        return 'sources' in res ? haulCount(state, res.sources, EMPLOYEES[type].buyer!.perSource) : {};
+        return 'sources' in res ? haulCount(state, res.sources, buyerPerSource(p, type)) : {};
       }, size: (a) => (a as any).tiles.length }];
     case 'placeHouse':
       return [

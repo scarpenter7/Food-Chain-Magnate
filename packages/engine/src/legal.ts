@@ -412,7 +412,7 @@ export function whyCardCannotAct(state: GameState, playerId: PlayerId, cardId: s
     if (card.type === 'local_manager' && p.restaurantsLeft <= 0) return 'You have no restaurants left to open.';
     const legal = workingActions(state, p, {}).some((a) => (a.type === 'placeRestaurant' || a.type === 'moveRestaurant') && a.cardId === cardId);
     if (legal) return null;
-    return card.type === 'local_manager' ? 'No room for a restaurant within range 3 of your open restaurants.' : 'No room to open or move a restaurant.';
+    return card.type === 'local_manager' ? 'No room for a restaurant within range 3, along roads connected to your open restaurants.' : 'No room to open or move a restaurant.';
   }
   return null;
 }

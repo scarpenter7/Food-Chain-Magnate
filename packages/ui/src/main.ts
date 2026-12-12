@@ -5,7 +5,7 @@ import {
   createGame, applyAction, tryApplyAction, getPendingDecisions, getLegalActions, getPlayerView,
   EMPLOYEES, MILESTONES, MILESTONE_IDS, EXPANSION_MODULES, RESERVE_CARDS, MARKETING_TILES, PLAYER_COUNT_SETUP, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT, SALARY, salaryDue, unitPrice, atWork,
   rankChainsForHouse, forecastDinnertime, forecastPayday, nearestRestaurants, housesReached, openSlots, suggestStructures, structureError, structureOverflows,
-  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct,
+  newUndoLog, recordMove, canUndo as engineCanUndo, undoMove, whyCardCannotAct, stepOfAction,
 } from '../../engine/src/index.js';
 import type { UndoLog } from '../../engine/src/index.js';
 import type { CampaignType, DinnerForecast, Action, GameState, PlayerState, StructureSlot, Card, Good, Pos, GameEvent, Decision, MilestoneId, EmployeeType } from '../../engine/src/index.js';
@@ -14,6 +14,7 @@ import { RESERVE_PRICE_CARDS, FREEZER_CAPACITY } from '../../engine/src/data/com
 import { moduleOn } from '../../engine/src/data/expansion.js';
 import { isManager } from '../../engine/src/data/employees.js';
 import { GOODS, WORKING_STEPS } from '../../engine/src/types.js';
+import type { WorkingStep } from '../../engine/src/types.js';
 import { openingsBoard } from './openingsGuide.js';
 import { loadArt, employeePicture, familyOf, goodIcon, milestoneBadge, COLOUR_HEX, PLAYER_COLOURS, ICONS, campaignIcon, hasArt, artUrl, img, PHASE_ART, employeeArtName, milestoneArtName } from './art.js';
 import { esc, empName, cardLine, cardText, KEYWORDS, PHASES, PHASE_HELP, kwify, phaseName, STEP_NAMES, milestoneName, logLine, cap, goodWord } from './text.js';
@@ -212,11 +213,24 @@ function canUndo(): boolean {
   if (isOnline()) return canUndoOnline();
   const who = actor();
   if (!who || isBot(who) || !app.game || !app.undo) return false;
-  return engineCanUndo(app.undo, who);
+  if (!engineCanUndo(app.undo, who)) return false;
+  // only skips of empty steps since the turn began: nothing of yours to take back
+  if (app.undo.moves.every((m) => m.action.type === 'endStep')) {
+    const c = app.undo.checkpoint;
+    return !!c.working && stepsWithMoves(c, who).includes(c.working.step);
+  }
+  return true;
 }
 
 function undo() {
   if (!canUndo()) return;
+  undoOnce();
+  // a step with nothing to do is skipped by itself: take that skip back too, with the move before it
+  for (let i = 0; i < 8 && needsAdvance() && canUndo(); i++) undoOnce();
+  render();
+}
+
+function undoOnce() {
   if (isOnline()) {
     // online, the move taken back is recorded like any other, and every page takes it back the same way
     const st = undoOnline();
@@ -231,7 +245,6 @@ function undo() {
   resetTransient();
   fxClear();
   save();
-  render();
 }
 
 // ---------------------------------------------------------------- motion
@@ -339,6 +352,10 @@ function scrollKey(sel: string, i: number): string {
 }
 
 export function render() {
+  renderPage();
+  autoAdvance();
+}
+function renderPage() {
   const kept = new Map<string, [number, number]>();
   for (const sel of SCROLLERS) document.querySelectorAll(sel).forEach((el, i) => { if (el.scrollTop || el.scrollLeft) kept.set(scrollKey(sel, i), [el.scrollTop, el.scrollLeft]); });
   renderInner();
@@ -794,11 +811,45 @@ function face(card: Card | { id: string; type: EmployeeType }, opts: { cls?: str
 }
 
 /** Cards that have something to do now (working phase), by card id -> actions. */
+let legalCache: { s: GameState; player: string; acts: Action[] } | null = null;
+/** The engine's legal moves for a player now (kept for the state, since several parts of the page ask). */
+function legalNow(player: string): Action[] {
+  const s = G();
+  if (legalCache?.s !== s || legalCache.player !== player) legalCache = { s, player, acts: getLegalActions(s, player, { allDurations: true }) };
+  return legalCache.acts;
+}
+
+/** Steps of this 9 to 5 turn in which the chain at the screen still has something it can do, in order. */
+function stepsWithMoves(state: GameState = G(), player: string | undefined = myDecision()?.player): WorkingStep[] {
+  if (!player || state.phase !== 'working' || !state.working) return [];
+  const acts = state === G() ? legalNow(player) : getLegalActions(state, player);
+  const set = new Set(acts.map(stepOfAction).filter(Boolean));
+  return WORKING_STEPS.filter((x) => set.has(x));
+}
+
+/** The current step has nothing to do but a later one has: the page moves on by itself (steps with nothing to do are
+ *  never shown). Only for a person's own turn; computer players step on their own. */
+function needsAdvance(): boolean {
+  const d = myDecision();
+  if (d?.kind !== 'working' || isBot(d.player) || !app.game?.working || (isOnline() && control(d.player) !== 'local')) return false;
+  const ahead = stepsWithMoves();
+  return ahead.length > 0 && !ahead.includes(app.game.working.step);
+}
+let advancing = false;
+function autoAdvance(): void {
+  if (advancing || !needsAdvance() || app.warning || activeChoice()) return;
+  advancing = true;
+  setTimeout(() => { advancing = false; if (needsAdvance()) act({ type: 'endStep', player: myDecision()!.player }, true); }, 0);
+}
+
 function workingSources(): Map<string, Action[]> {
   const d = myDecision();
   const out = new Map<string, Action[]>();
   if (d?.kind !== 'working') return out;
-  for (const a of getLegalActions(G(), d.player, { allDurations: true })) {
+  const now = G().working?.step;
+  for (const a of legalNow(d.player)) {
+    // only the step you are in: later steps' moves are offered when you get there
+    if (stepOfAction(a) !== now) continue;
     let src = '';
     switch (a.type) {
       case 'endStep': continue;
@@ -912,13 +963,9 @@ function trainNow(v: GameState): TrainNow | null {
     groups.set(c.type, { type: c.type, count: 1, options });
   }
   if (!groups.size) return null;
-  // training from an earlier step ends the steps before Train
-  const r = first ? tryApplyAction(G(), first) : null;
-  const at = r?.ok && r.state.working ? WORKING_STEPS.indexOf(r.state.working.step) : -1;
-  const si = v.working ? WORKING_STEPS.indexOf(v.working.step) : at;
-  const ends = at > si ? WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]) : [];
+  void first;
   const stepsLeft = Object.values(v.working?.trainerCapacity ?? {}).reduce((n, x) => n + x, 0);
-  return { groups: [...groups.values()], note: ends.length ? `Training now ends your ${ends.join(' and ')} step for this turn.` : '', stepsLeft };
+  return { groups: [...groups.values()], note: '', stepsLeft };
 }
 
 /** How many of each kind a chain employs, counting the beach and campaigns too (null without a chain at the screen). */
@@ -1220,7 +1267,10 @@ const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 
 function workingPanel(v: GameState, p: PlayerState): string {
   const w = v.working!;
   const si = WORKING_STEPS.indexOf(w.step);
-  const steps = `<div class="steps">${WORKING_STEPS.map((s, i) => `<span class="${i === si ? 'on' : i < si ? 'done' : ''}">${STEP_NAMES[s]}</span>`).join('')}</div>`;
+  // only steps with something to do this turn are shown (the current one, and those ahead with moves)
+  const ahead = stepsWithMoves();
+  const shown = WORKING_STEPS.filter((x) => x === w.step || (ahead.includes(x) && WORKING_STEPS.indexOf(x) > si));
+  const steps = `<div class="steps">${shown.map((x) => `<span class="${x === w.step ? 'on' : ''}">${STEP_NAMES[x]}</span>`).join('')}</div>`;
   const sources = workingSources();
   const groups: string[] = [];
   if (sources.has('hire')) {
@@ -1228,50 +1278,37 @@ function workingPanel(v: GameState, p: PlayerState): string {
     const hires = sources.get('hire')!;
     groups.push(`<div class="grp">Hire · ${remainingHires(v, p)} left <button class="see" data-do="${app.staff ? 'staff-hide' : 'staff-hire'}">${app.staff ? 'Hide the cards' : 'Show the cards'}</button></div><div class="bar">${opts.map((t) => { const ms = claims(G(), hires.filter((a) => (a as { employee: string }).employee === t)); return `<button data-hire="${t}" data-tip="emp:${t}" class="${ms.length ? 'msbtn' : ''}">${esc(EMPLOYEES[t].name)}${flag(ms)}</button>`; }).join('')}</div>`);
   }
-  // Which step a move belongs to, asked of the engine by trying it: a move from a later step ends the steps before it,
-  // so those moves are listed under their own step with what they would end.
-  const stepOf = (a: Action): number => { const r = tryApplyAction(G(), a); return r.ok && r.state.working ? WORKING_STEPS.indexOf(r.state.working.step) : si; };
-  const byType = new Map<string, { at: number; list: string[] }>();
+  const staff: string[] = [];
   let trainees = 0;
-  let trainAt = si;
   let trainMs: MilestoneId[] = [];
   for (const [src, acts] of sources) {
     if (src === 'hire') continue;
-    if (acts[0]?.type === 'train') { trainees++; trainAt = Math.max(si, stepOf(acts[0])); trainMs = [...new Set([...trainMs, ...claims(G(), acts)])]; continue; }
+    if (acts[0]?.type === 'train') { trainees++; trainMs = [...new Set([...trainMs, ...claims(G(), acts)])]; continue; }
     const c = [...p.cards, ...p.busy].find((x) => x.id === src);
     if (!c) continue;
     const words = [...new Set(acts.map((a) => ACTION_WORD[a.type] ?? a.type))].join(' / ');
-    const label = `${empName(c.type)}: ${words.toLowerCase()}`;
-    const at = Math.max(si, stepOf(acts[0]));
-    const ends = WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]);
-    const k = at === si ? 'Your staff at work' : `Later: ${STEP_NAMES[WORKING_STEPS[at]]}`;
-    if (!byType.has(k)) byType.set(k, { at, list: [] });
     const ms = claims(G(), acts);
-    const tip = ends.length ? ` title="Doing this now ends your ${ends.join(', ')} step${ends.length > 1 ? 's' : ''} for this turn"` : '';
-    byType.get(k)!.list.push(`<button data-src="${src}" data-tip="emp:${c.type}"${tip} class="${ms.length ? 'msbtn' : ''}">${esc(label)}${flag(ms)}</button>`);
+    staff.push(`<button data-src="${src}" data-tip="emp:${c.type}" class="${ms.length ? 'msbtn' : ''}">${esc(`${empName(c.type)}: ${words.toLowerCase()}`)}${flag(ms)}</button>`);
   }
   if (trainees) {
-    const k = trainAt === si ? 'Train' : `Later: ${STEP_NAMES[WORKING_STEPS[trainAt]]}`;
-    if (!byType.has(k)) byType.set(k, { at: trainAt, list: [] });
     const open = app.staff === 'train';
-    byType.get(k)!.list.unshift(`<button data-do="${open ? 'staff-hide' : 'staff-train'}" class="${trainMs.length ? 'msbtn' : ''}">${open ? 'Hide the training cards' : `Train: ${trainees} ${trainees === 1 ? 'person' : 'people'} on the beach · show the cards`}${flag(trainMs)}</button>`);
+    groups.push(`<div class="grp">Train</div><button data-do="${open ? 'staff-hide' : 'staff-train'}" class="${trainMs.length ? 'msbtn' : ''}">${open ? 'Hide the training cards' : `Train: ${trainees} ${trainees === 1 ? 'person' : 'people'} on the beach · show the cards`}${flag(trainMs)}</button>`);
   }
-  for (const [k, g] of [...byType].sort((x, y) => x[1].at - y[1].at)) {
-    const ends = WORKING_STEPS.slice(si, g.at).map((x) => STEP_NAMES[x]);
-    const note = ends.length ? `<div class="grpnote">Doing one of these now ends your ${ends.join(', ').replace(/, ([^,]*)$/, ' and $1')} step${ends.length > 1 ? 's' : ''} for this turn.</div>` : '';
-    groups.push(`<div class="grp">${k}</div>${note}${g.list.join('')}`);
-  }
+  if (staff.length) groups.push(`<div class="grp">Your staff at work</div>${staff.join('')}`);
   // Cards at work that cannot act, and why (the engine decides)
   const blocked = atWork(p).filter((c) => !sources.has(c.id)).map((c) => ({ c, why: whyCardCannotAct(G(), p.id, c.id) })).filter((x) => x.why && !/step is over/.test(x.why));
   if (blocked.length) groups.push(`<div class="grp">Can't act this turn</div>${blocked.map((x) => `<div class="blockedline" data-tip="emp:${x.c.type}"><b>${esc(empName(x.c.type))}</b>: ${esc(x.why!)}</div>`).join('')}`);
-  const last = si === WORKING_STEPS.length - 1;
-  const nextName = last ? 'End your turn' : `Done: on to ${STEP_NAMES[WORKING_STEPS[si + 1]]}`;
-  const endMs = claims(G(), [{ type: 'endStep', player: p.id }]);
+  // the next step with something to do; with none left, the turn can only end
+  const next = ahead.find((x) => WORKING_STEPS.indexOf(x) > si);
+  const endMs = claims(G(), [{ type: next ? 'endStep' : 'endTurn', player: p.id } as Action]);
   const grabs = claims(G(), [...sources.values()].flat()).concat(endMs);
+  const doneBtn = next
+    ? `<button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">Done: on to ${STEP_NAMES[next]} ›${flag(endMs)}</button><button data-do="end-turn" title="Skip the remaining steps and pass play on">End your turn now</button>`
+    : `<button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-turn">End your turn ›${flag(endMs)}</button>`;
   return `${phasePills(v)}<h3>${who(p.id)}: working 9 to 5</h3>${steps}${upForGrabs([...new Set(grabs)], 'One of your moves right now would claim')}
-<p>Each person at work acts once, step by step. Acting in a later step closes the earlier ones.</p>
-<div class="actions">${groups.join('') || '<span class="dim">Nobody has anything left to do in this or later steps.</span>'}
-<div class="grp">&nbsp;</div><button class="primary${endMs.length ? ' msbtn' : ''}" data-do="end-step">${nextName} ›${flag(endMs)}</button>${last ? '' : '<button data-do="end-turn" title="Skip the remaining steps and pass play on">End your turn now</button>'}
+<p>Each person at work acts once. Steps where you have nothing to do are skipped.</p>
+<div class="actions">${groups.join('') || '<span class="dim">Nobody has anything left to do this turn.</span>'}
+<div class="grp">&nbsp;</div>${doneBtn}
 <p class="dim">You can undo any move until you end your turn.</p></div>`;
 }
 
@@ -1284,19 +1321,18 @@ function structureGrabs(p: PlayerState, draft: StructureSlot[], bad: boolean): s
   return upForGrabs(now, 'Locking in this company claims') + (could.length ? upForGrabs(could, 'Not in this line-up, but "Fill slots for me" would claim') : '');
 }
 
-function salaried(p: PlayerState): Card[] {
-  return [...p.cards, ...p.busy].filter((c) => EMPLOYEES[c.type].salary);
-}
-
 function paydayPanel(v: GameState, p: PlayerState): string {
   const real = playerOf(G(), p.id);
   const fire = [...app.fire];
   const due = salaryDue(G(), real, fire);
   const err = paydayError(G(), real, fire);
-  const list = salaried(real).map((c) => `<button data-fire="${c.id}" data-tip="emp:${c.type}" class="${app.fire.has(c.id) ? 'danger' : ''}">${app.fire.has(c.id) ? 'Fire' : 'Keep'}: ${esc(empName(c.type))}${real.busy.some((b) => b.id === c.id) ? ' <span class="dim">(busy)</span>' : ''}</button>`).join('');
+  // only people who draw a salary (as the engine counts it): firing someone unpaid gains nothing
+  const paid = salaryDue(G(), real).salaried;
+  const unpaidMkt = [...real.cards, ...real.busy].filter((c) => EMPLOYEES[c.type].salary && !paid.some((x) => x.id === c.id));
+  const list = paid.map((c) => `<button data-fire="${c.id}" data-tip="emp:${c.type}" class="${app.fire.has(c.id) ? 'danger' : ''}">${app.fire.has(c.id) ? 'Fire' : 'Keep'}: ${esc(empName(c.type))}${real.busy.some((b) => b.id === c.id) ? ' <span class="dim">(busy)</span>' : ''}</button>`).join('');
   const payMs = err ? [] : claims(G(), [{ type: 'payday', player: p.id, fire }]);
   return `${phasePills(v)}<h3>${who(p.id)}: payday</h3>${upForGrabs(payMs, 'Paying these salaries claims')}
-<p>Every paid employee costs <span class="kw" data-kw="salary">$5</span>, at work or not. You may fire anyone with a salary${real.busy.length ? ' (firing a busy marketeer ends their campaign)' : ''}.</p>
+<p>Every paid employee costs <span class="kw" data-kw="salary">$5</span>, at work or not. You may fire anyone with a salary${real.busy.length ? ' (firing a busy marketeer ends their campaign)' : ''}.${unpaidMkt.length ? ` Your ${unpaidMkt.length === 1 ? 'marketeer draws' : `${unpaidMkt.length} marketeers draw`} no salary (<b>${esc(MILESTONES.first_billboard.name)}</b>), so there is nothing to gain by firing them.` : ''}</p>
 <div class="bar"><span class="chip">Salaries $${due.gross}</span>${due.discount ? `<span class="chip gold">Discount −$${due.discount}</span>` : ''}<span class="chip big">You pay $${due.due}</span><span class="chip">Cash ${money(real.cash)}</span></div>
 ${err ? `<div class="warn">${esc(err)}</div>` : ''}
 <div class="actions">${list ? `<div class="grp">Tap to fire</div>${list}` : '<span class="dim">Nobody on a salary.</span>'}

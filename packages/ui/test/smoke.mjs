@@ -84,10 +84,10 @@ for (let g = 0; g < games; g++) {
       continue;
     }
     const end = info.kind === 'working' && (r() < Number(process.env.ENDP ?? 0.06) || stuck > 8);
-    if (end && await pick('[data-do="end-step"]')) continue;
+    if (end && await pick('[data-do="end-step"], [data-do="end-turn"].primary')) continue;
     if (await pick('.sidefoot [data-opt], .sidefoot [data-src], .sidefoot [data-hire], .staffboard [data-train], [data-reserve], [data-order], .can[data-src], .sidefoot [data-do="pass-restaurant"]')) continue;
     if (await pick('.cellhit.go')) continue;
-    if (await pick('[data-do="end-step"]')) continue;
+    if (await pick('[data-do="end-step"], [data-do="end-turn"].primary')) continue;
     stuck += 5;
   }
   const end = await page.evaluate(() => { const g = window.__fcm.app.game; return { phase: g.phase, turn: g.turn, ranking: g.ranking, bank: g.bank, cash: g.players.map((p) => p.cash), staff: g.players.map((p) => p.cards.length + p.busy.length), goods: g.players.map((p) => p.goods), demand: Object.values(g.map?.houses ?? g.houses ?? {}).map((h) => h.demand?.length) }; });

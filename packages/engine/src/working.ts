@@ -53,6 +53,14 @@ export function recruitCapacity(p: PlayerState): number {
   return atWork(p).reduce((n, c) => n + (EMPLOYEES[c.type].recruits ?? 0), 0);
 }
 
+/** Which step of 9 to 5 each working move belongs to (making it from an earlier step closes the steps between). */
+export const ACTION_STEP: Partial<Record<Action['type'], WorkingStep>> = {
+  recruit: 'recruit', train: 'train', placeCampaign: 'marketing',
+  produce: 'production', errand: 'production', drive: 'production', fly: 'production',
+  placeHouse: 'houses', addGarden: 'houses', placeRestaurant: 'restaurants', moveRestaurant: 'restaurants',
+};
+export const stepOfAction = (a: Action): WorkingStep | null => ACTION_STEP[a.type] ?? null;
+
 function requireStep(state: GameState, step: WorkingStep): void {
   const w = state.working!;
   const at = WORKING_STEPS.indexOf(w.step);

@@ -41,14 +41,14 @@ for (; i < 5000; i++) {
   if (info.kind === 'submitStructure' && await click('[data-do="lock-structure"]')) continue;
   if (c === '9 to 5: hire someone' && await click('[data-hire="kitchen_trainee"]')) continue;
   if (c === 'Hire a marketer' && await click('[data-hire="marketing_trainee"]')) continue;
-  if (c === 'Finish your turn' && await click('[data-do="end-step"]')) continue;
+  if (c === 'Finish your turn' && await click('[data-do="end-step"], [data-do="end-turn"].primary')) continue;
   if (info.kind === 'endTurn' && await click('[data-do="end-turn"]', false)) continue; // play passes only on End turn
   if (info.kind === 'payday' && await click('[data-do="pay"]')) continue;
   if (info.kind === 'freezer' && await click('[data-do="freeze"]')) continue;
-  if (info.kind === 'working' && r() < 0.1 && await click('[data-do="end-step"]')) continue;
+  if (info.kind === 'working' && r() < 0.1 && await click('[data-do="end-step"], [data-do="end-turn"].primary')) continue;
   if (await click('.sidefoot [data-opt], .sidefoot [data-src], .sidefoot [data-hire], [data-reserve], [data-order], .can[data-src]')) continue;
   if (await click('.cellhit.go')) continue;
-  await click('[data-do="end-step"]');
+  await click('[data-do="end-step"], [data-do="end-turn"].primary');
 }
 const end = await page.evaluate(() => ({ phase: window.__fcm.app.game?.phase, turn: window.__fcm.app.game?.turn, ranking: window.__fcm.app.game?.ranking, coach: document.querySelector('.coach h3')?.textContent }));
 if (shots) await page.screenshot({ path: `${shots}/tut-end.png` });

@@ -4,7 +4,7 @@
 
 import {
   tryApplyAction, forecastPayday, housesReached, getLegalActions, canFreeze, structureError, structureOverflows,
-  EMPLOYEES, GOODS, SALARY,
+  EMPLOYEES, GOODS, SALARY, salaryDue,
 } from '../../engine/src/index.js';
 import type { Action, GameState, PlayerState, Card, EmployeeType, Good, MilestoneId } from '../../engine/src/index.js';
 
@@ -18,7 +18,6 @@ export interface Words {
   esc: (s: string) => string;
 }
 
-const salaried = (c: Card) => !!EMPLOYEES[c.type].salary;
 const staffOf = (p: PlayerState) => [...p.cards, ...p.busy];
 
 export function gotchasFor(s: GameState, a: Action, w: Words): Gotcha[] {
@@ -37,8 +36,9 @@ export function gotchasFor(s: GameState, a: Action, w: Words): Gotcha[] {
   if (f && f.due > f.cash && (!b || f.due - f.cash > Math.max(0, b.due - b.cash))) {
     const why: string[] = [];
     const was = new Map(staffOf(me).map((c) => [c.id, c.type]));
+    const paidAfter = new Set(salaryDue(after, me2).salaried.map((c) => c.id));
     for (const c of staffOf(me2)) {
-      if (!salaried(c)) continue;
+      if (!paidAfter.has(c.id)) continue;
       const gain = newLog.find((e) => e.type === 'gainCard' && e.card === c.id);
       if (gain) why.push(`${w.esc(w.emp(c.type))} joins you from <b>${w.esc(w.milestone(gain.reason as MilestoneId))}</b>, and is paid like anyone else.`);
       else if (!was.has(c.id)) why.push(`The new ${w.esc(w.emp(c.type))} is paid a salary.`);
@@ -108,7 +108,8 @@ export function gotchasFor(s: GameState, a: Action, w: Words): Gotcha[] {
   // ---- beach: a line-up that leaves paid staff idle while there is room for them
   if (a.type === 'submitStructure') {
     const inLineup = new Set(a.structure.map((x) => x.cardId));
-    const idle = me.cards.filter((c) => c.type !== 'ceo' && salaried(c) && !inLineup.has(c.id));
+    const paidNow = new Set(salaryDue(s, me).salaried.map((c) => c.id));
+    const idle = me.cards.filter((c) => c.type !== 'ceo' && paidNow.has(c.id) && !inLineup.has(c.id));
     const fits = (c: Card) => {
       const parents = ['ceo', ...a.structure.filter((x) => { const k = me.cards.find((y) => y.id === x.cardId); return k && EMPLOYEES[k.type].slots; }).map((x) => x.cardId)];
       return parents.some((parent) => {

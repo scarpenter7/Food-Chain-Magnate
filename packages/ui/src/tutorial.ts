@@ -87,8 +87,8 @@ const STEPS: CoachStep[] = [
     id: 'endturn', title: 'Finish your turn', spot: '.sidefoot',
     when: (s) => myKind(s) === 'working' && s.turn === 1,
     done: (s) => s.turn > 1 || myKind(s) !== 'working',
-    text: 'New hires start on the beach, so they work from next turn. Nobody else is at work for you yet, so you are done for this turn. The coloured pills show the steps; "Done" moves to the next step and finally ends your turn.',
-    todo: 'Press "Done" until your turn ends.',
+    text: 'New hires start on the beach, so they work from next turn. Nobody else is at work for you yet, so you are done for this turn. The coloured pills show the steps you still have something to do in (steps with nothing to do are skipped); "Done" moves on, and "End your turn" passes play on.',
+    todo: 'Press "End your turn".',
   },
   {
     id: 'dinner', title: 'Dinner time',

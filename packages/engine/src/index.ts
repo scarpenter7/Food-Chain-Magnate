@@ -45,6 +45,8 @@ export {
   placeHouseError,
   newHouseCells,
   campaignPlacementError,
+  ACTION_STEP,
+  stepOfAction,
 } from './working.js';
 export { marketingTile, SALARY, FREEZER_CAPACITY, BASE_UNIT_PRICE, HOUSE_DEMAND_LIMIT, GARDEN_HOUSE_DEMAND_LIMIT } from './data/components.js';
 export { isManager, trainsInto } from './data/employees.js';

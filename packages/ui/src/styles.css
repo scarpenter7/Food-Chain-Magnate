@@ -293,7 +293,7 @@ img.victory { display: block; width: 100%; max-height: 130px; object-fit: cover;
 .caption.measure b.big { font: 700 20px var(--serif); color: #ffd76a; margin: 0 2px; }
 
 /* ---- staff cards pop-up (staff.ts): covers the map and the tray, leaves the side panel free */
-.staffboard { grid-column: 1; grid-row: 2 / 4; z-index: 20; display: flex; flex-direction: column; min-height: 0; background: #171a21; border: 1px solid #6a5c3e; border-radius: 10px; box-shadow: 0 12px 40px #000c; }
+.staffboard { grid-column: 1; grid-row: 2 / 3; /* the map only: the company below stays in view */ z-index: 20; display: flex; flex-direction: column; min-height: 0; background: #171a21; border: 1px solid #6a5c3e; border-radius: 10px; box-shadow: 0 12px 40px #000c; }
 .staffboard .shead { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .staffboard .shead > b { font: 700 19px var(--serif); color: #fff3d6; }
 .staffboard .shead > button { margin-left: auto; }
@@ -435,3 +435,4 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .staffboard .sown { margin: -2px 0 12px; font-size: 13.5px; line-height: 1.9; }
 .final tr[data-tray] { cursor: pointer; } .final tr[data-tray]:hover td { background: #ffffff0d; } .final td:last-child { text-align: right; }
 .choices b.q .see { font: 500 12px system-ui, sans-serif; margin-left: 8px; vertical-align: 1px; }
+.layout:has(> .staffboard) .tray:not(:has(> .choices)) { max-height: max(150px, 34vh); } /* board open: the map row grows for it, the company stays in view below */

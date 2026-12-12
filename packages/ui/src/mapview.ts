@@ -62,10 +62,13 @@ export function renderMap(s: GameState, look: MapLook): string {
     }
   parts.push(...roads, ...lanes);
   }
-  // tile borders (distance is counted in tile borders crossed): faint over painted ground, so tiles still read as one city
-  const tb = hasArt('ground-asphalt') ? 'stroke="#fff" stroke-opacity=".22" stroke-width="1" stroke-dasharray="6 5"' : 'stroke="#0005" stroke-width="1.5"';
-  for (let tr = 0; tr <= s.map.rows; tr++) parts.push(`<line x1="${M}" y1="${cy(tr * TILE_SIZE)}" x2="${M + s.map.width * S}" y2="${cy(tr * TILE_SIZE)}" ${tb}/>`);
-  for (let tc = 0; tc <= s.map.cols; tc++) parts.push(`<line x1="${cx(tc * TILE_SIZE)}" y1="${M}" x2="${cx(tc * TILE_SIZE)}" y2="${M + s.map.height * S}" ${tb}/>`);
+  // tile borders (distance is counted in tile borders crossed): a dark band under a light dashed line, so they read
+  // on grass and on road alike
+  const tbUnder = 'stroke="#000" stroke-opacity=".38" stroke-width="3.2"';
+  const tbOver = hasArt('ground-asphalt') ? 'stroke="#fff6da" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="8 5"' : 'stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="8 5"';
+  const tileLine = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${tbUnder}/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${tbOver}/>`;
+  for (let tr = 0; tr <= s.map.rows; tr++) parts.push(tileLine(M, cy(tr * TILE_SIZE), M + s.map.width * S, cy(tr * TILE_SIZE)));
+  for (let tc = 0; tc <= s.map.cols; tc++) parts.push(tileLine(cx(tc * TILE_SIZE), M, cx(tc * TILE_SIZE), M + s.map.height * S));
   // drink sources
   for (const d of s.map.drinks) {
     if (hasArt('drinks-' + d.drink)) {

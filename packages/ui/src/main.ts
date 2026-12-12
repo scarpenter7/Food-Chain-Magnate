@@ -603,7 +603,7 @@ function applyView() {
 function caption(v: GameState): string {
   if (app.measure) return `<div class="caption measure">${measureText(v)}</div>`;
   const st = currentStep();
-  if (st) return `<div class="caption"><b>${esc(app.choice?.title ?? 'Choose')}</b> ${st.facet.ask}</div>`;
+  if (st) return ''; // the choice bar above the tray asks the question; saying it twice only covers the map
   const d = decision();
   if (d?.kind === 'working' && v.working) return `<div class="caption"><b>${esc(STEP_NAMES[v.working.step])}</b> Click a glowing card in your company, or a button on the right.</div>`;
   return '';

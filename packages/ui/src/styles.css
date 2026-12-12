@@ -43,7 +43,9 @@ input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); 
 .mapwrap { grid-column: 1; grid-row: 2; position: relative; background: radial-gradient(circle at 30% 20%, #3a4a35, #1b241b); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-height: 300px; touch-action: none; }
 .mapwrap > svg { display: block; width: 100%; height: 100%; min-height: 300px; }
 .mapctl { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; z-index: 3; } .mapctl button { padding: 3px 9px; background: #1f232cd9; font-size: 12.5px; }
-.tray { position: relative; grid-column: 1; grid-row: 3; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.tray { position: relative; grid-column: 1; grid-row: 3; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; max-height: max(150px, min(60vh, calc(100vh - 460px))); }
+/* the company scrolls inside the tray; its header (cash, price, salaries, stock) stays pinned at the top */
+.trayin { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .side { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .sidescroll { flex: 1 1 auto; min-height: 56px; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
 /* the action panel comes first: it takes the height it needs and the record above gives way (down to a strip) */
@@ -61,13 +63,13 @@ html.resizing, html.resizing * { user-select: none; }
 html.resizing-side, html.resizing-side * { cursor: col-resize !important; }
 html.resizing-tray, html.resizing-tray *, html.resizing-foot, html.resizing-foot * { cursor: row-resize !important; }
 /* a tray given a height scrolls inside (the choice bar above it stays outside the scroll) */
-html.tray-sized .tray { height: var(--tray-h); display: flex; flex-direction: column; padding-top: 0; }
-html.tray-sized .trayin { flex: 1; min-height: 0; overflow: auto; padding-top: 12px; }
+html.tray-sized .tray { height: var(--tray-h); max-height: none; padding-top: 0; }
+html.tray-sized .trayin { padding-top: 12px; }
 html.foot-sized .sidefoot { max-height: none; } html.foot-sized .sidefoot > :last-child { flex: 1 0 auto; }
 @media (max-width: 900px) {
   .layout { display: flex; flex-direction: column; height: auto; } .mapwrap { height: 62vh; }
   .side, .sidescroll, .sidefoot { display: contents; }
-  .split { display: none; } html.tray-sized .tray { height: auto; } html.tray-sized .trayin { overflow: visible; }
+  .split { display: none; } .tray, html.tray-sized .tray { height: auto; max-height: none; } .trayin { overflow: visible; }
   .topbar { order: 0; } .mapwrap { order: 1; } .tray { order: 2; } .sidefoot > * { order: 3; } .sidescroll > * { order: 4; }
 }
 .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
@@ -109,7 +111,7 @@ table { border-collapse: collapse; width: 100%; } td, th { padding: 2px 5px; bor
 .choices button { display: inline-flex; gap: 6px; align-items: center; }
 
 /* the company tray */
-.trayhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 6px; }
+.trayhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 6px; position: sticky; top: 0; z-index: 6; background: var(--panel); padding: 2px 0 6px; }
 .trayhead b.t { font: 700 15px var(--serif); color: #f6e7c4; }
 .org { display: flex; gap: 14px; overflow-x: auto; padding: 12px 4px 4px; align-items: flex-start; }
 .unit { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 6px; border-radius: 10px; background: #ffffff06; border: 1px dashed transparent; }

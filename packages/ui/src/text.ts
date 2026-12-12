@@ -25,7 +25,7 @@ export function cardLine(t: EmployeeType): string {
   switch (t) {
     case 'waitress': return 'Tips at dinner; wins ties';
     case 'new_business_developer': return 'Builds a house or garden';
-    case 'local_manager': return 'Opens a restaurant nearby';
+    case 'local_manager': return 'Opens a restaurant 3 away by road';
     case 'regional_manager': return 'Opens or moves a restaurant';
     case 'cfo': return '+50% of dinner income';
     case 'fry_chef': return '+$10 per house served';
@@ -56,7 +56,7 @@ export function cardText(t: EmployeeType): string[] {
   switch (t) {
     case 'waitress': out.push('Earns a $3 tip at dinnertime. When chains tie for a house, the one with more waitresses wins.'); break;
     case 'new_business_developer': out.push('Places a new house with a <span class="kw" data-kw="garden">garden</span>, or adds a garden to a house.'); break;
-    case 'local_manager': out.push('Opens a restaurant within 3 tiles of one of yours. Your restaurants become <span class="kw" data-kw="drivein">drive-ins</span>.'); break;
+    case 'local_manager': out.push('Opens a restaurant within <span class="kw" data-kw="restaurantrange">range 3</span> of one of your open restaurants, counted along the roads connected to it: a road that does not join yours is out of reach, however close it looks. The new restaurant opens next turn. Your restaurants become <span class="kw" data-kw="drivein">drive-ins</span>.'); break;
     case 'regional_manager': out.push('Opens a restaurant anywhere, or moves one of yours. Your restaurants become <span class="kw" data-kw="drivein">drive-ins</span>.'); break;
     case 'cfo': out.push('Adds 50% (rounded up) to your dinnertime income.'); break;
     case 'fry_chef': out.push('Earns $10 for every house you sell to.'); break;
@@ -76,7 +76,8 @@ export const KEYWORDS: Record<string, [string, string]> = {
   salary: ['Salary', '$5 per paid employee every payday, including those on the beach and busy marketeers. Fire people you cannot pay.'],
   unitprice: ['Unit price', '$10 to start, changed by pricing managers and milestones. Houses pay unit price for each item; a garden doubles it.'],
   distance: ['Distance', 'How many tile edges the road crosses between the house and your restaurant entrance.'],
-  range: ['Range', 'For buyers: how many tiles they can travel. For marketeers: how far from your restaurant a campaign may start.'],
+  range: ['Range', 'For buyers: how many tiles they can travel. For marketeers: how far from your restaurant a campaign may start. For a local manager: how far from your restaurant the new one may open. Always counted along roads connected to your restaurant.'],
+  restaurantrange: ['Local manager range', 'A local manager may open a restaurant only where the road distance from an entrance of one of your open restaurants is 3 or less, counted like dinnertime distance (tile borders crossed). The road must connect to your restaurant: a dead-end road that joins no road of yours is out of reach. A regional manager may open one anywhere.'],
   drivein: ['Drive-in', 'With a local or regional manager at work, every corner of your restaurants counts as an entrance.'],
   garden: ['Garden', 'A house with a garden pays double and holds up to 5 demand instead of 3.'],
   demand: ['Demand', 'What a house wants to eat or drink. At dinnertime a house buys all of it from one chain that has everything, or nothing.'],

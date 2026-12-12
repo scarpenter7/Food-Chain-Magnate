@@ -14,6 +14,7 @@ export {
   enumerateFlights,
   paydayOptions,
   whyCardCannotAct,
+  buyersWithoutDrinks,
   stepOfCard,
 } from './legal.js';
 export { getPlayerView } from './view.js';

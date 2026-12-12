@@ -9,7 +9,7 @@ import { getPendingDecisions } from './engine.js';
 import { CORNERS, key, roadEntries, roadSteps, samePos, tileOf, nodeKey } from './map.js';
 import type { RoadNode } from './map.js';
 import { canFreeze, paydayError, structureError, structureOverflows } from './phases.js';
-import { atWork, hasMilestone, player as getPlayer, playerEntrances } from './state.js';
+import { atWork, hasMilestone, milestoneAvailable, player as getPlayer, playerEntrances } from './state.js';
 import {
   addGardenError,
   availableCampaignNumbers,
@@ -369,6 +369,28 @@ const CAMPAIGN_PLURAL: Record<string, string> = { billboard: 'billboards', mailb
 
 function listWords(words: string[]): string {
   return words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
+}
+
+/**
+ * Drink buyers in a line-up (cart operators, truck drivers, zeppelin pilots) that could not reach any drink
+ * source from the player's open restaurants this turn, so they would do nothing. Counts the range bonus of
+ * First cart operator played when this line-up would claim it (a cart operator at work, milestone still there).
+ * Restaurants cannot be placed before the drinks step, so the restaurants now are the ones that count.
+ */
+export function buyersWithoutDrinks(state: GameState, playerId: PlayerId, structure: StructureSlot[]): { cardId: string; type: EmployeeType; range: number }[] {
+  const p = getPlayer(state, playerId);
+  const cards = structure.map((x) => p.cards.find((c) => c.id === x.cardId)).filter((c): c is NonNullable<typeof c> => !!c);
+  const claims = cards.some((c) => c.type === 'cart_operator') && !hasMilestone(p, 'first_cart_operator') && milestoneAvailable(state, 'first_cart_operator');
+  const q: PlayerState = claims ? { ...p, milestones: [...p.milestones, 'first_cart_operator'] } : p;
+  const out: { cardId: string; type: EmployeeType; range: number }[] = [];
+  const reach = new Map<EmployeeType, boolean>();
+  for (const c of cards) {
+    const kind = EMPLOYEES[c.type].buyer?.kind;
+    if (kind !== 'road' && kind !== 'zeppelin') continue;
+    if (!reach.has(c.type)) reach.set(c.type, (kind === 'road' ? enumerateRoutes(state, q, c.type) : enumerateFlights(state, q, c.type)).length > 0);
+    if (!reach.get(c.type)) out.push({ cardId: c.id, type: c.type, range: buyerRange(q, c.type) });
+  }
+  return out;
 }
 
 /**

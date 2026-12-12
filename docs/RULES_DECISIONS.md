@@ -110,3 +110,8 @@ Card counts are from the expansion component list. Implemented so far:
 
 Still to implement: New Districts and Six Players (need the new tile layouts), Lobbyists, New Milestones,
 Coffee, Kimchi, Sushi, Noodles, Night Shift Managers, Rural Marketeers, Gourmet Food Critics.
+
+Drink buyers with nothing in reach (Sam, 2026-12-12): confirming a line-up warns about any cart operator,
+truck driver or zeppelin pilot in it that could not reach a drink source from your open restaurants this
+turn (`buyersWithoutDrinks`). The range counts First cart operator played when the line-up would claim it.
+Restaurants placed this turn come after the drinks step, so they are not counted.

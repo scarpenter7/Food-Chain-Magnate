@@ -4,11 +4,11 @@
 
 import {
   tryApplyAction, forecastPayday, housesReached, getLegalActions, canFreeze, structureError, structureOverflows,
-  EMPLOYEES, GOODS, SALARY, salaryDue,
+  EMPLOYEES, GOODS, SALARY, salaryDue, buyersWithoutDrinks,
 } from '../../engine/src/index.js';
 import type { Action, GameState, PlayerState, Card, EmployeeType, Good, MilestoneId } from '../../engine/src/index.js';
 
-export type GotchaKind = 'payroll' | 'waste' | 'campaign' | 'unused' | 'beach';
+export type GotchaKind = 'payroll' | 'waste' | 'campaign' | 'unused' | 'beach' | 'nodrinks';
 export interface Gotcha { kind: GotchaKind; title: string; html: string }
 
 export interface Words {
@@ -101,6 +101,24 @@ export function gotchasFor(s: GameState, a: Action, w: Words): Gotcha[] {
         kind: 'unused',
         title: 'Some of your staff have not worked yet',
         html: `<p>Still unused this turn: ${bits.join(', ')}. Ending your turn now passes play on, and they do nothing this turn.</p>`,
+      });
+    }
+  }
+
+  // ---- nodrinks: a drink buyer in the line-up with no drink source in reach this turn
+  if (a.type === 'submitStructure') {
+    const stuck = buyersWithoutDrinks(s, me.id, a.structure);
+    for (const t of [...new Set(stuck.map((x) => x.type))]) {
+      const n = stuck.filter((x) => x.type === t).length;
+      const range = stuck.find((x) => x.type === t)!.range;
+      const name = w.esc(w.emp(t));
+      const how = EMPLOYEES[t].buyer!.kind === 'zeppelin'
+        ? `No drink source is within ${range} tiles of your open restaurants`
+        : `No drink source is within range ${range} along the roads connected to your open restaurants`;
+      out.push({
+        kind: 'nodrinks',
+        title: `${n > 1 ? `${n} ${name}s` : `Your ${name}`} can't reach any drinks`,
+        html: `<p>${how}, so ${n > 1 ? 'they' : 'this ' + name} would bring back nothing this turn${EMPLOYEES[t].salary ? `, and still ${n > 1 ? 'draw' : 'draws'} a salary at payday` : ''}. New restaurants can only be placed after the drinks step, so this won't change this turn.</p>`,
       });
     }
   }

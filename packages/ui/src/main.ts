@@ -521,7 +521,7 @@ ${practiceFits() ? `<button class="tb${practiceOn() ? ' on' : ''}" data-do="togg
 <button class="tb${app.openings ? ' on' : ''}" data-do="openings-toggle" title="The common ways to start a game, and the milestones each one goes for">Openings</button>
 <button class="tb" data-do="toggle-anim">${app.settings.anim ? 'Motion on' : 'Motion off'}</button>
 <button class="tb" data-do="toggle-text">${app.settings.bigText ? 'Text: large' : 'Text: normal'}</button>
-<button class="tb" data-do="toggle-warn" title="Ask before a move that would quietly cost you: staff you could not pay, stock thrown away, a campaign that reaches nobody, staff left unused">${app.settings.warn === false ? 'Warnings off' : (app.settings.mute ?? []).length ? 'Warnings: some' : 'Warnings on'}</button>
+<button class="tb" data-do="toggle-warn" title="Ask before a move that would quietly cost you: staff you could not pay, stock thrown away, a campaign that reaches nobody, staff left unused, a cart operator that can reach no drinks">${app.settings.warn === false ? 'Warnings off' : (app.settings.mute ?? []).length ? 'Warnings: some' : 'Warnings on'}</button>
 ${Object.keys(app.bots).length && !tutorial.on ? `<button class="tb" data-do="toggle-bots" title="Pause or resume the computer players">${app.botsPaused ? '▶ Computer players' : '⏸ Computer players'}</button>` : ''}
 <button class="tb" data-do="menu-new"${isOnline() ? ' title="Leave the online game: it goes on, and you can come back to it from Play online"' : ''}>${isOnline() ? 'Leave' : 'Menu'}</button>
 <span class="turn">${turn}</span>`;

@@ -29,7 +29,7 @@ import { installTips, setTipContent, refreshTips, hideTips } from './tips.js';
 import { gotchasFor } from './gotchas.js';
 import type { Gotcha } from './gotchas.js';
 import { staffBoard } from './staff.js';
-import type { StaffTab, HireNow } from './staff.js';
+import type { StaffTab, HireNow, TrainNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
 import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
 import type { Bot, Difficulty } from '../../ai/src/index.js';
@@ -75,6 +75,9 @@ export const app = {
   openings: false,
   /** Turn and player the staff cards last opened by themselves for (once per Hire step). */
   staffAuto: '' as string,
+  staffAutoTrain: '' as string,
+  /** The training moves the Train now board offers, by the key on each button. */
+  trainActs: new Map<string, Action>(),
   /** <details> boxes the person opened, by name, so a redraw keeps them open. */
   opened: {} as Record<string, boolean>,
   /** A move held back by a warning, waiting for "Do it anyway" or Cancel. */
@@ -178,6 +181,7 @@ function warningsFor(a: Action): Gotcha[] {
 }
 
 export function act(a: Action, checked = false) {
+  if (!isBot(a.player)) hideTips(); // a move made: what was being explained has changed
   if (!checked) {
     const list = warningsFor(a);
     if (list.length) { app.warning = { action: a, list }; render(); return; }
@@ -368,12 +372,16 @@ function renderInner() {
   const hire = hireNow(v);
   if (hire && d && app.staffAuto !== `${s.turn}|${d.player}`) { app.staffAuto = `${s.turn}|${d.player}`; app.staff = 'hire'; }
   if (app.staff === 'hire' && !hire) app.staff = null; // opened for hiring: hiring is over
+  const train = trainNow(v);
+  // once hiring is done, the board opens again for training (once per turn)
+  if (train && !hire && d && app.staffAutoTrain !== `${s.turn}|${d.player}`) { app.staffAutoTrain = `${s.turn}|${d.player}`; app.staff = 'train'; }
+  if (app.staff === 'train' && !train) app.staff = hire ? 'hire' : null;
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button></div>${buyersKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
-${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
+${app.openings ? openingsBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train) : ''}${splitters()}</div>${warningModal()}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
   if (app.focus) for (const el of document.querySelectorAll('#mapwrap [data-owner]')) el.classList.toggle('lit', el.getAttribute('data-owner') === app.focus);
@@ -776,6 +784,44 @@ ${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="k
 function hiresLeft(v: GameState, p: PlayerState): number {
   return workingSources().get('hire') ? new Set(workingSources().get('hire')!.map((a) => (a as { employee: string }).employee)).size && remainingHires(v, p) : 0;
 }
+/** Training the person at the screen can do right now, for the Train now board (null if none). Every option is one
+ *  of the engine's legal training moves: per trainee kind and final job, the one with the fewest steps. */
+function trainNow(v: GameState): TrainNow | null {
+  const d = myDecision();
+  if (d?.kind !== 'working' || app.bots[d.player]) return null;
+  const p = playerOf(v, d.player);
+  const groups = new Map<EmployeeType, TrainNow['groups'][number]>();
+  app.trainActs = new Map();
+  let first: Action | null = null;
+  for (const [src, acts] of workingSources()) {
+    if (acts[0]?.type !== 'train') continue;
+    const c = p.cards.find((x) => x.id === src);
+    if (!c) continue;
+    const g = groups.get(c.type);
+    if (g) { g.count++; continue; } // the same kind again: one row, the first card trains
+    const best = new Map<EmployeeType, Extract<Action, { type: 'train' }>>();
+    for (const a of acts as Extract<Action, { type: 'train' }>[]) {
+      const end = a.path[a.path.length - 1];
+      const b = best.get(end);
+      if (!b || a.path.length < b.path.length || (a.path.length === b.path.length && a.trainerIds.length < b.trainerIds.length)) best.set(end, a);
+    }
+    const options = [...best.values()].sort((x, y) => x.path.length - y.path.length).map((a) => {
+      const key = `${a.cardId}|${a.path.join('>')}`;
+      app.trainActs.set(key, a);
+      first ??= a;
+      return { into: a.path[a.path.length - 1], path: a.path, key, flag: flag(claims(G(), [a])) };
+    });
+    groups.set(c.type, { type: c.type, count: 1, options });
+  }
+  if (!groups.size) return null;
+  // training from an earlier step ends the steps before Train
+  const r = first ? tryApplyAction(G(), first) : null;
+  const at = r?.ok && r.state.working ? WORKING_STEPS.indexOf(r.state.working.step) : -1;
+  const si = v.working ? WORKING_STEPS.indexOf(v.working.step) : at;
+  const ends = at > si ? WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]) : [];
+  return { groups: [...groups.values()], note: ends.length ? `Training now ends your ${ends.join(' and ')} step for this turn.` : '' };
+}
+
 /** Hiring the person at the screen can do right now (null if none, or a computer player is deciding). */
 function hireNow(v: GameState): HireNow | null {
   const d = myDecision();
@@ -1076,21 +1122,29 @@ function workingPanel(v: GameState, p: PlayerState): string {
   // so those moves are listed under their own step with what they would end.
   const stepOf = (a: Action): number => { const r = tryApplyAction(G(), a); return r.ok && r.state.working ? WORKING_STEPS.indexOf(r.state.working.step) : si; };
   const byType = new Map<string, { at: number; list: string[] }>();
+  let trainees = 0;
+  let trainAt = si;
+  let trainMs: MilestoneId[] = [];
   for (const [src, acts] of sources) {
     if (src === 'hire') continue;
+    if (acts[0]?.type === 'train') { trainees++; trainAt = Math.max(si, stepOf(acts[0])); trainMs = [...new Set([...trainMs, ...claims(G(), acts)])]; continue; }
     const c = [...p.cards, ...p.busy].find((x) => x.id === src);
     if (!c) continue;
     const words = [...new Set(acts.map((a) => ACTION_WORD[a.type] ?? a.type))].join(' / ');
-    const train = acts[0].type === 'train';
-    const label = train ? `Train this ${empName(c.type)}` : `${empName(c.type)}: ${words.toLowerCase()}`;
+    const label = `${empName(c.type)}: ${words.toLowerCase()}`;
     const at = Math.max(si, stepOf(acts[0]));
     const ends = WORKING_STEPS.slice(si, at).map((x) => STEP_NAMES[x]);
-    const k = at === si ? (train ? 'Train (people on the beach)' : 'Your staff at work')
-      : `Later: ${STEP_NAMES[WORKING_STEPS[at]]}${train ? ' (people on the beach)' : ''}`;
+    const k = at === si ? 'Your staff at work' : `Later: ${STEP_NAMES[WORKING_STEPS[at]]}`;
     if (!byType.has(k)) byType.set(k, { at, list: [] });
     const ms = claims(G(), acts);
     const tip = ends.length ? ` title="Doing this now ends your ${ends.join(', ')} step${ends.length > 1 ? 's' : ''} for this turn"` : '';
     byType.get(k)!.list.push(`<button data-src="${src}" data-tip="emp:${c.type}"${tip} class="${ms.length ? 'msbtn' : ''}">${esc(label)}${flag(ms)}</button>`);
+  }
+  if (trainees) {
+    const k = trainAt === si ? 'Train' : `Later: ${STEP_NAMES[WORKING_STEPS[trainAt]]}`;
+    if (!byType.has(k)) byType.set(k, { at: trainAt, list: [] });
+    const open = app.staff === 'train';
+    byType.get(k)!.list.unshift(`<button data-do="${open ? 'staff-hide' : 'staff-train'}" class="${trainMs.length ? 'msbtn' : ''}">${open ? 'Hide the training cards' : `Train: ${trainees} ${trainees === 1 ? 'person' : 'people'} on the beach · show the cards`}${flag(trainMs)}</button>`);
   }
   for (const [k, g] of [...byType].sort((x, y) => x[1].at - y[1].at)) {
     const ends = WORKING_STEPS.slice(si, g.at).map((x) => STEP_NAMES[x]);
@@ -1239,7 +1293,7 @@ document.addEventListener('click', (ev) => {
   // openings guide: its table of contents scrolls within the panel (no change to the page address)
   const og = t.closest('[data-og]') as HTMLElement | null;
   if (og) { ev.preventDefault(); document.getElementById(`og-${og.dataset.og}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  const el = t.closest('[data-do],[data-opt],[data-src],[data-hire],[data-reserve],[data-order],[data-fire],[data-keep],[data-tray],[data-focus],[data-drop],[data-pick],[data-unplace],[data-cell],[data-card]') as HTMLElement | null;
+  const el = t.closest('[data-do],[data-opt],[data-src],[data-hire],[data-train],[data-reserve],[data-order],[data-fire],[data-keep],[data-tray],[data-focus],[data-drop],[data-pick],[data-unplace],[data-cell],[data-card]') as HTMLElement | null;
   if (!el) return;
   const ds = el.dataset;
   const d = decision();
@@ -1247,6 +1301,7 @@ document.addEventListener('click', (ev) => {
   if (ds.opt !== undefined) return pickOption(ds.opt);
   if (ds.src) return startSource(ds.src);
   if (ds.hire) return act({ type: 'recruit', player: d!.player, employee: ds.hire as EmployeeType });
+  if (ds.train) { const a = app.trainActs.get(ds.train); if (a) return act(a); return; }
   if (ds.reserve) return act({ type: 'chooseReserve', player: d!.player, value: Number(ds.reserve) });
   if (ds.order) return act({ type: 'chooseTurnOrder', player: d!.player, position: Number(ds.order) });
   if (ds.fire) { app.fire.has(ds.fire) ? app.fire.delete(ds.fire) : app.fire.add(ds.fire); return render(); }
@@ -1340,8 +1395,10 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'staff-hide': app.staff = null; return render();
     case 'openings-toggle': app.openings = !app.openings; if (app.openings) app.staff = null; return render();
     case 'openings-hide': app.openings = false; return render();
-    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : 'all'; app.openings = false; return render();
+    case 'staff-toggle': app.staff = app.staff ? null : hireNow(view()) ? 'hire' : trainNow(view()) ? 'train' : 'all'; app.openings = false; return render();
     case 'staff-hire': app.staff = 'hire'; return render();
+    case 'staff-train': app.staff = 'train'; return render();
+    case 'staff-jump': { app.staff = 'all'; render(); document.getElementById(`sc-${el.dataset.t}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); document.getElementById(`sc-${el.dataset.t}`)?.classList.add('flash'); return; }
     case 'staff-tab': app.staff = el.dataset.tab as StaffTab; return render();
     case 'clear-msg': app.msg = ''; return render();
     case 'choice-cancel': app.choice = null; app.hover = null; app.msg = ''; return render();

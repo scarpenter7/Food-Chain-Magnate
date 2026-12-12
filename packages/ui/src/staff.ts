@@ -10,10 +10,17 @@ import { employeePicture, familyOf } from './art.js';
 import type { Family } from './art.js';
 import { esc, empName, cardText } from './text.js';
 
-export type StaffTab = 'hire' | 'all';
+export type StaffTab = 'hire' | 'train' | 'all' | 'tree';
 
 /** What the person at the screen may hire right now: how many hires are left and, per card, any milestone flag html. */
 export interface HireNow { left: number; options: Map<EmployeeType, string> }
+
+/** What the person at the screen may train right now: per kind of trainee on the beach, what it can become. Each
+ *  option's key names a training move the page keeps; flag is milestone html. note: what training now would end. */
+export interface TrainNow {
+  groups: { type: EmployeeType; count: number; options: { into: EmployeeType; path: EmployeeType[]; key: string; flag: string }[] }[];
+  note: string;
+}
 
 const LINES: { name: string; families: Family[] }[] = [
   { name: 'Management', families: ['ceo', 'management'] },
@@ -47,7 +54,7 @@ function ladder(v: GameState, types: EmployeeType[]): { depth: Map<EmployeeType,
   return { depth, from };
 }
 
-function staffCard(v: GameState, t: EmployeeType, hire: HireNow | null, info: { depth?: number; from?: EmployeeType[] }): string {
+function staffCard(v: GameState, t: EmployeeType, hire: HireNow | null, info: { depth?: number; from?: EmployeeType[]; btn?: string; via?: EmployeeType[] }): string {
   const d = EMPLOYEES[t];
   const left = t === 'ceo' ? null : v.supply[t] ?? 0;
   const next = trainingPaths(t, 1, v.content).map((p) => p[0]).filter((x) => x in v.supply);
@@ -61,7 +68,14 @@ function staffCard(v: GameState, t: EmployeeType, hire: HireNow | null, info: { 
     d.slots ? `<span class="stag slots">${d.slots} slots</span>` : '',
     left === null ? '' : `<span class="stag${left ? '' : ' out'}">${left} left</span>`,
   ].join('');
-  return `<div class="sc f-${familyOf(t)}${hire && d.entryLevel && !canHire ? ' off' : ''}${canHire ? ' can' : ''}">
+  if (info.btn) {
+    return `<div class="sc f-${familyOf(t)} can">
+<div class="scart">${employeePicture(t)}</div>
+<div class="scname">${esc(d.name)}</div>
+<div class="scbody"><div class="stags">${tags}</div>${info.via?.length ? `<div class="sline via">${info.via.length + 1} training steps at once, via ${info.via.map(empName).join(', ')}.</div>` : ''}${rules.map((l) => `<div class="sline">${l}</div>`).join('')}
+${next.length ? `<div class="sline dim">Trains into ${next.map(empName).join(', ')}.</div>` : ''}</div>${info.btn}</div>`;
+  }
+  return `<div class="sc f-${familyOf(t)}${hire && d.entryLevel && !canHire ? ' off' : ''}${canHire ? ' can' : ''}" id="sc-${t}">
 <div class="scart">${employeePicture(t)}</div>
 <div class="scname">${esc(d.name)}</div>
 <div class="scbody"><div class="stags">${tags}</div>${rules.map((l) => `<div class="sline">${l}</div>`).join('')}
@@ -70,16 +84,42 @@ ${next.length ? `<div class="sline dim">Trains into ${next.map(empName).join(', 
 ${canHire ? `<button class="primary schire" data-hire="${t}">Hire ${esc(d.name)}${hire!.options.get(t) ?? ''}</button>` : why ? `<div class="scwhy">${why}</div>` : ''}</div>`;
 }
 
-/** The board's html. `hire` is null when the person at the screen cannot hire now. */
-export function staffBoard(v: GameState, tab: StaffTab, hire: HireNow | null): string {
+/** Who can be trained into what: one row per kind of trainee, its card, then a card per job it can become. */
+function trainBody(v: GameState, train: TrainNow): string {
+  const rows = train.groups.map((g) => `<div class="trow">
+<div class="tfrom">${staffCard(v, g.type, null, {})}<div class="tcount">${g.count > 1 ? `${g.count} on the beach` : 'On the beach'}</div></div>
+<div class="tarrow" aria-hidden="true">→</div>
+<div class="sgrid tto">${g.options.map((o) => staffCard(v, o.into, null, { via: o.path.slice(0, -1), btn: `<button class="primary schire" data-train="${esc(o.key)}">Train into ${esc(EMPLOYEES[o.into].name)}${o.flag}</button>` })).join('')}</div></div>`).join('');
+  return `<p class="slead">Pick who to train and what they become. Training happens on the <span class="kw" data-kw="beach">beach</span>: the new job starts with next turn's line-up.${train.note ? ` <b>${train.note}</b>` : ''}</p>${rows}`;
+}
+
+/** Every career: from each entry-level job, what it trains into, step by step, left to right. */
+function treeBody(v: GameState, types: EmployeeType[]): string {
+  const node = (t: EmployeeType, seen: Set<EmployeeType>): string => {
+    const kids = seen.has(t) ? [] : trainingPaths(t, 1, v.content).map((p) => p[0]).filter((x) => types.includes(x));
+    const next = new Set(seen).add(t);
+    return `<li><button class="pnode f-${familyOf(t)}" data-tip="emp:${t}" data-do="staff-jump" data-t="${t}"><span class="pimg">${employeePicture(t)}</span><span class="pname">${esc(EMPLOYEES[t].name)}</span>${EMPLOYEES[t].salary ? '<span class="ppay">$5</span>' : ''}</button>${kids.length ? `<ul>${kids.map((k) => node(k, next)).join('')}</ul>` : ''}</li>`;
+  };
+  const roots = types.filter((t) => EMPLOYEES[t].entryLevel);
+  const lines = LINES.map((line) => {
+    const list = roots.filter((t) => line.families.includes(familyOf(t)));
+    if (!list.length) return '';
+    return `<h3 class="sline-h">${line.name}</h3>${list.map((t) => `<ul class="ptree">${node(t, new Set())}</ul>`).join('')}`;
+  }).join('');
+  return `<p class="slead">Who each entry-level hire can become. Each arrow is one training step; a <span class="ppay inline">$5</span> marks a job with a salary. Hover a job to read its card, or click it to jump to the full card.</p>${lines}`;
+}
+
+/** The board's html. `hire` / `train` are null when the person at the screen cannot hire / train now. */
+export function staffBoard(v: GameState, tab: StaffTab, hire: HireNow | null, train: TrainNow | null = null): string {
   const types = inGame(v);
   const { depth, from } = ladder(v, types);
-  const showTab: StaffTab = tab === 'hire' && hire ? 'hire' : 'all';
-  const tabs = hire
-    ? `<div class="stabs"><button class="${showTab === 'hire' ? 'on' : ''}" data-do="staff-tab" data-tab="hire">Hire now</button><button class="${showTab === 'all' ? 'on' : ''}" data-do="staff-tab" data-tab="all">Every card</button></div>`
-    : '';
+  const showTab: StaffTab = tab === 'hire' && !hire ? 'all' : tab === 'train' && !train ? 'all' : tab;
+  const tab1 = (t: StaffTab, label: string) => `<button class="${showTab === t ? 'on' : ''}" data-do="staff-tab" data-tab="${t}">${label}</button>`;
+  const tabs = `<div class="stabs">${hire ? tab1('hire', 'Hire now') : ''}${train ? tab1('train', 'Train now') : ''}${tab1('all', 'Every card')}${tab1('tree', 'Promotion tree')}</div>`;
   let body: string;
-  if (showTab === 'hire') {
+  if (showTab === 'train') body = trainBody(v, train!);
+  else if (showTab === 'tree') body = treeBody(v, types);
+  else if (showTab === 'hire') {
     const entry = types.filter((t) => EMPLOYEES[t].entryLevel);
     entry.sort((a, b) => Number(hire!.options.has(b)) - Number(hire!.options.has(a)));
     body = `<p class="slead">You can hire <b>${hire!.left}</b> more ${hire!.left === 1 ? 'person' : 'people'} this turn. New staff start on the <span class="kw" data-kw="beach">beach</span> and work from next turn.</p>

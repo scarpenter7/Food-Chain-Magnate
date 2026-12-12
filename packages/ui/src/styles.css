@@ -131,11 +131,11 @@ table { border-collapse: collapse; width: 100%; } td, th { padding: 2px 5px; bor
 .face .badge.pay { top: 3px; left: 3px; background: #7a1c1ce6; color: #ffd9d0; border-radius: 4px; padding: 0 4px; }
 .face .flag { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-8deg); background: #000c; color: #fff; font: 700 10px system-ui; padding: 1px 6px; border-radius: 4px; border: 1px solid #fff6; white-space: nowrap; }
 .face.mini { width: 100px; padding: 3px; } .face.mini .cfx { display: none; } .face.mini .cname { font-size: 9.5px; margin: -7px 3px 1px; }
-:is(.face, .orgname).f-management { --frame: #4a4f5c; --frame2: #1c1f26; } :is(.face, .orgname).f-ceo { --frame: #c9a23a; --frame2: #6a4a12; }
-:is(.face, .orgname).f-kitchen { --frame: #c8553a; --frame2: #6a2414; } :is(.face, .orgname).f-drinks { --frame: #c98a2a; --frame2: #6a4210; }
-:is(.face, .orgname).f-marketing { --frame: #3a8a8a; --frame2: #164444; } :is(.face, .orgname).f-recruiting { --frame: #6a8a3a; --frame2: #2e4416; }
-:is(.face, .orgname).f-training { --frame: #4a7ac0; --frame2: #1c3a66; } :is(.face, .orgname).f-pricing { --frame: #8a5ab0; --frame2: #3e2456; }
-:is(.face, .orgname).f-growth { --frame: #8a6a4a; --frame2: #45301c; } :is(.face, .orgname).f-service { --frame: #c05a8a; --frame2: #5a1c3e; } :is(.face, .orgname).f-star { --frame: #d8b04a; --frame2: #7a5410; }
+:is(.face, .orgname, .pnode).f-management { --frame: #4a4f5c; --frame2: #1c1f26; } :is(.face, .orgname, .pnode).f-ceo { --frame: #c9a23a; --frame2: #6a4a12; }
+:is(.face, .orgname, .pnode).f-kitchen { --frame: #c8553a; --frame2: #6a2414; } :is(.face, .orgname, .pnode).f-drinks { --frame: #c98a2a; --frame2: #6a4210; }
+:is(.face, .orgname, .pnode).f-marketing { --frame: #3a8a8a; --frame2: #164444; } :is(.face, .orgname, .pnode).f-recruiting { --frame: #6a8a3a; --frame2: #2e4416; }
+:is(.face, .orgname, .pnode).f-training { --frame: #4a7ac0; --frame2: #1c3a66; } :is(.face, .orgname, .pnode).f-pricing { --frame: #8a5ab0; --frame2: #3e2456; }
+:is(.face, .orgname, .pnode).f-growth { --frame: #8a6a4a; --frame2: #45301c; } :is(.face, .orgname, .pnode).f-service { --frame: #c05a8a; --frame2: #5a1c3e; } :is(.face, .orgname, .pnode).f-star { --frame: #d8b04a; --frame2: #7a5410; }
 .card { cursor: pointer; } .card.idle { cursor: default; }
 .card.can { box-shadow: 0 0 0 2.5px var(--accent), 0 4px 10px #000c; animation: can 2s ease-in-out infinite, hop 2s ease-in-out infinite; }
 @keyframes can { 20% { box-shadow: 0 0 0 3px #fff2c0, 0 0 16px 4px #ffd76acc; } 50% { box-shadow: 0 0 0 2.5px #fff2c0, 0 4px 14px #e3ad4e66; } }
@@ -377,3 +377,34 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .warnitem p { margin: 4px 0; font-size: 14px; line-height: 1.45; }
 .warnitem .mute { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 4px; cursor: pointer; }
 .warnmodal .actions.row { display: flex; flex-direction: row; gap: 10px; justify-content: flex-end; margin-top: 6px; } .warnmodal .actions.row button { flex: 0 0 auto; min-width: 140px; }
+/* staff board: Train now */
+.staffboard .trow { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.staffboard .trow:last-child { border-bottom: 0; }
+.staffboard .tfrom { flex: 0 0 190px; }
+.staffboard .tfrom .sc { filter: saturate(.8); }
+.staffboard .tcount { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: .05em; }
+.staffboard .tarrow { align-self: center; font-size: 38px; color: var(--accent); line-height: 1; padding: 0 2px; }
+.staffboard .tto { flex: 1; }
+.sc .sline.via { color: #ffe2a0; font-weight: 600; }
+@media (max-width: 760px) { .staffboard .trow { flex-direction: column; } .staffboard .tfrom { flex-basis: auto; width: 190px; } .staffboard .tarrow { transform: rotate(90deg); } }
+.sc.flash { animation: scflash 1.6s ease-out 1; }
+@keyframes scflash { 0%, 30% { box-shadow: 0 0 0 4px #ffd76a, 0 0 24px #ffd76a; } 100% { box-shadow: none; } }
+/* staff board: promotion tree (left to right; the lines are borders) */
+.ptree, .ptree ul { list-style: none; margin: 0; padding: 0; }
+.ptree { margin: 4px 0 14px; overflow-x: auto; padding-bottom: 4px; }
+.ptree li { display: flex; align-items: center; position: relative; }
+.ptree ul { position: relative; padding-left: 16px; display: flex; flex-direction: column; }
+.ptree ul::before { content: ''; position: absolute; left: 0; top: 50%; width: 16px; border-top: 2px solid #8a7a4a; }
+.ptree ul > li { padding: 3px 0 3px 16px; }
+.ptree ul > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid #8a7a4a; }
+.ptree ul > li:first-child::before { top: 50%; } .ptree ul > li:last-child::before { bottom: 50%; } .ptree ul > li:only-child::before { display: none; }
+.ptree ul > li::after { content: ''; position: absolute; left: 0; top: 50%; width: 16px; border-top: 2px solid #8a7a4a; }
+.pnode { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 30px; background: var(--frame2, #2c2f36); border: 2px solid var(--frame, #5a5f6a); color: #f6ecd2; font: 600 13px var(--sans, inherit); white-space: nowrap; cursor: pointer; flex: none; }
+.pnode:hover { border-color: var(--accent); background: #3a2f18; }
+.pnode .pimg { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none; background: #f3e6c8; }
+.pnode .pimg img, .pnode .pimg svg { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.ppay { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 8px; background: #6b3a2e; color: #ffd8c8; }
+.ppay.inline { display: inline-block; }
+.staffboard .shead b, .staffboard .stabs button { white-space: nowrap; }
+.staffboard .shint { flex: 1 1 160px; min-width: 0; }
+@media (max-width: 1250px) { .staffboard .shint { display: none; } }

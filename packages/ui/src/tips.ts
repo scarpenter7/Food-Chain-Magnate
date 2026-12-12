@@ -90,9 +90,16 @@ function distance(el: Element, x: number, y: number): number {
 const clamp = (v: number, size: number, max: number) => Math.max(6, Math.min(max - size - 6, v));
 const overlaps = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/** The part of the map panel tips may stand in (clear of its zoom buttons and caption); null when there is no map to use. */
+/** The part of the map panel tips may stand in (clear of its zoom buttons and caption), or of the staff board while it
+ *  is open over the map; null when there is neither. Docking there keeps tips off the side panel's buttons. */
 function region(): Box | null {
-  if (document.querySelector('.staffboard')) return null;
+  const board = document.querySelector('.staffboard');
+  if (board) {
+    const b = board.getBoundingClientRect();
+    const head = board.querySelector('.shead')?.getBoundingClientRect();
+    if (b.width < 260 || b.height < 160) return null;
+    return { left: Math.max(0, b.left), top: Math.max(0, head ? head.bottom : b.top), right: Math.min(innerWidth, b.right), bottom: Math.min(innerHeight, b.bottom) };
+  }
   const map = document.querySelector('.mapwrap');
   const r = map?.getBoundingClientRect();
   if (!r || r.width < 260 || r.height < 160) return null;
@@ -266,7 +273,9 @@ export function hideTips(): void {
 /** After the page is redrawn: a tip whose thing was redrawn away gives way to whatever now lies under the pointer. */
 export function refreshTips(): void {
   if (!last || last.touch) return;
-  if (stack[0] && !stack[0].held && !stack[0].anchor.isConnected) closeFrom(0);
+  // a tip whose thing was redrawn away stays only while the pointer is on it (being read); otherwise it would sit over
+  // the page explaining something no longer there, and catch the clicks meant for what lies under it
+  if (stack[0] && !stack[0].anchor.isConnected && !stack.some((l) => inside(l.box, last!.x, last!.y))) closeFrom(0);
   // a held tip keeps standing, but stops lighting a word that no longer exists
   update(pointAt(last.x, last.y), last.x, last.y);
 }

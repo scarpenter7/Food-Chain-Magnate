@@ -500,3 +500,8 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .choices.replaybar { display: block; }
 .replaybar .q { margin-bottom: 2px; }
 .replaybar .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Undo: bottom right corner, below the action panel */
+.undobar { flex: none; display: flex; justify-content: flex-end; }
+.undobar .undo { font-size: 14px; padding: 7px 16px; }
+@media (max-width: 900px) { .undobar { order: 3; position: sticky; bottom: 8px; z-index: 5; } }

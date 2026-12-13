@@ -652,7 +652,7 @@ function renderInner() {
 <div class="topbar">${topbar(v)}</div>
 <div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="contests" class="${app.settings.contests ? 'on' : ''}" title="Show who each house would buy from if every chain had plenty of stock: price + distance alone">Who wins where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button>${replayButtons(v)}</div>${buyersKey(v)}${contestsKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
 <div class="tray" id="tray">${replayBar(v)}${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
-<div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
+<div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div><div class="undobar">${undoButton()}</div></div>
 ${app.openings ? openingsBoard(v) : app.campaigns && !activeChoice() && !app.measure ? campaignBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}${dinnerModal(v)}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
   drawOverlay();
@@ -697,7 +697,6 @@ function topbar(v: GameState): string {
 <span class="chip" data-tip="phase:${v.phase}">${esc(phaseName(v.phase))}</span>
 <span class="chip" data-tip="kw:bank">${ICONS.bank} Bank ${money(v.bank)}${v.bankBreaks ? ` · broke ${v.bankBreaks}×` : ''}</span>${reserveForecastChip(v)}
 <span class="chip" data-tip="kw:slots">CEO slots ${v.ceoSlots}${v.nextCeoSlots && v.nextCeoSlots !== v.ceoSlots ? ` → ${v.nextCeoSlots}` : ''}</span>
-<button class="tb" data-do="undo" ${canUndo() ? '' : 'disabled'} title="${practiceOn() ? 'Practice: take back your last move, even from earlier turns (the computer players decide again)' : 'Take back your last move this turn (ending your turn locks your moves in)'}">↶ Undo</button>
 ${practiceFits() ? `<button class="tb${practiceOn() ? ' on' : ''}" data-do="toggle-practice" title="${practiceOn() ? 'Practice is on: Undo can go back past the end of your turn, into earlier turns. Click to turn it off (everything so far is then locked in).' : 'Turn on practice: Undo can go back past the end of your turn, into earlier turns; the computer players then decide again. Moves already locked in before now stay locked.'}">${practiceOn() ? 'Practice on' : 'Practice off'}</button>` : ''}
 <button class="tb${app.staff ? ' on' : ''}" data-do="staff-toggle" title="Every employee card and what it does">Staff cards</button>
 <button class="tb${app.campaigns ? ' on' : ''}" data-do="campaigns-toggle" title="Every marketing tile: which are free, what each kind does, and how campaigns work">Campaigns</button>
@@ -970,6 +969,11 @@ function applyView() {
   app.view.x = Math.max(-w * 0.25, Math.min(w - vw + w * 0.25, app.view.x));
   app.view.y = Math.max(-h * 0.25, Math.min(h - vh + h * 0.25, app.view.y));
   svg.setAttribute('viewBox', `${app.view.x} ${app.view.y} ${vw} ${vh}`);
+}
+
+/** Undo sits in the bottom right corner, under the action panel. */
+function undoButton(): string {
+  return `<button class="tb undo" data-do="undo" ${canUndo() ? '' : 'disabled'} title="${practiceOn() ? 'Practice: take back your last move, even from earlier turns (the computer players decide again)' : 'Take back your last move this turn (ending your turn locks your moves in)'}">↶ Undo</button>`;
 }
 
 function caption(v: GameState): string {

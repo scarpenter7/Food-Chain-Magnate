@@ -417,8 +417,12 @@ export function startDinnertime(state: GameState): void {
   for (const house of houses) {
     if (!house.demand.length) continue;
     const ranked = rankChainsForHouse(state, house);
+    // for a replay of dinner: every chain the house could reach, best first, and whether it had the whole order
+    const stocked = new Set(ranked.map((x) => x.player));
+    const contenders = rankChainsForHouse(state, house, { ignoreStock: true })
+      .map((x) => ({ player: x.player, price: x.price, distance: x.distance, score: x.score, stocked: stocked.has(x.player) }));
     if (!ranked.length) {
-      log(state, { type: 'noSale', house: house.id, number: house.number });
+      log(state, { type: 'noSale', house: house.id, number: house.number, demand: demandCounts(house.demand), contenders });
       continue;
     }
     const win = ranked[0];
@@ -426,7 +430,9 @@ export function startDinnertime(state: GameState): void {
     // the parts are logged too, so a page can say how the money was made
     const { need, base, bonus, fryChefs, income } = saleParts(p, house, win.price);
     for (const g of GOODS) p.goods[g] -= need[g];
-    log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income, base, bonus, fryChefs });
+    const near = nearestRestaurant(state, p, roadDistances(state.map, houseSquares(house)));
+    log(state, { type: 'sale', house: house.id, number: house.number, player: p.id, goods: need, price: win.price, distance: win.distance, garden: !!house.garden, income, base, bonus, fryChefs,
+      score: win.score, restaurant: near?.restaurant ?? null, entrance: near?.entrance ?? null, contenders });
     // Ketchup: chains whose campaigns created this demand, when someone else sells it.
     for (const owner of house.demandOwners ?? []) if (owner !== p.id) ketchupOwed.add(owner);
     house.demand = [];
@@ -569,6 +575,7 @@ export function startMarketing(state: GameState): void {
       const perHouse = c.type === 'radio' && hasMilestone(owner, 'first_radio') ? 2 : 1;
       const reached = housesReached(state, c).sort((a, b) => a.number - b.number);
       const placed: { house: number; tokens: number }[] = [];
+      const full: number[] = [];
       for (const h of reached) {
         const limit = h.garden ? GARDEN_HOUSE_DEMAND_LIMIT : HOUSE_DEMAND_LIMIT;
         const n = Math.min(perHouse, limit - h.demand.length);
@@ -578,8 +585,10 @@ export function startMarketing(state: GameState): void {
           h.demandOwners.push(c.owner);
         }
         if (n > 0) placed.push({ house: h.id, tokens: n });
+        else full.push(h.id);
       }
-      log(state, { type: 'marketing', campaign: c.number, player: c.owner, good: c.good, placed, round });
+      // where the campaign stood (it may run out right after), and the houses it reached that were already full
+      log(state, { type: 'marketing', campaign: c.number, player: c.owner, good: c.good, placed, round, kind: c.type, cells: c.cells, airplane: c.airplane ?? null, full });
     }
   }
   for (const c of campaigns) {

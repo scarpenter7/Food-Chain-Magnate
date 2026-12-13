@@ -491,3 +491,12 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 
 .chip.ontrack .otg { display: inline-flex; align-items: center; gap: 2px; margin: 0 3px; }
 .chip.ontrack .otg b { color: #fff3d6; } .chip.ontrack .otg i { font-style: normal; opacity: .6; font-size: 11px; }
+
+/* step-by-step replays of dinner and marketing */
+.replaybar { border-color: #8fb7ff; }
+.replaybar .rbody { margin: 4px 0 8px; font-size: 13.5px; line-height: 1.5; }
+.replaybar .rline { margin: 2px 0; }
+.replaybar .rsub { margin-top: 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.choices.replaybar { display: block; }
+.replaybar .q { margin-bottom: 2px; }
+.replaybar .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

@@ -91,6 +91,8 @@ export const app = {
   warning: null as { action: Action; list: Gotcha[] } | null,
   /** The last dinner each person at this screen has gone over (the dinner summary waits for "Got it"). */
   dinnerSeen: {} as Record<string, number>,
+  /** A step-by-step replay of the last dinner or marketing phase (over the map, with a bar in the tray). */
+  replay: null as Replay | null,
   /** Computer players wait while this is on (to look at the board). */
   botsPaused: false,
 };
@@ -186,6 +188,187 @@ ${w.list.map((g) => `<div class="warnitem"><h4>${esc(g.title)}</h4>${g.html}<lab
 
 function doCommandDinner() { const t = dinnerToShow(view()); if (t) app.dinnerSeen[t.me.id] = t.t.turn; render(); }
 
+// ---------------------------------------------------------------- replays of dinner and marketing
+
+interface ReplayStep { title: string; body: string; layer: string; /** Map point to bring into view when zoomed in. */ focus?: { x: number; y: number } }
+interface Replay { kind: 'dinner' | 'marketing'; turn: number; steps: ReplayStep[]; i: number; playing: boolean }
+
+const DINNER_EVENTS = new Set(['sale', 'noSale']);
+/** The latest turn whose log has this phase's events, and those events (with the turn's money and campaigns ending). */
+function lastPhaseEvents(v: GameState, kind: Replay['kind']): { turn: number; events: GameEvent[] } | null {
+  const is = (e: GameEvent) => kind === 'dinner' ? DINNER_EVENTS.has(e.type) : e.type === 'marketing';
+  let at = -1;
+  for (let i = v.log.length - 1; i >= 0; i--) if (is(v.log[i])) { at = i; break; }
+  if (at < 0) return null;
+  let turn = 1;
+  for (let i = at; i >= 0; i--) if (v.log[i].type === 'turnStart') { turn = v.log[i].turn as number; break; }
+  const from = turnStartIndex(v, turn);
+  let to = v.log.length;
+  for (let i = at; i < v.log.length; i++) if (v.log[i].type === 'turnStart') { to = i; break; }
+  const keep = kind === 'dinner' ? (e: GameEvent) => DINNER_EVENTS.has(e.type) || (e.type === 'income' && e.reason !== 'sale')
+    : (e: GameEvent) => e.type === 'marketing' || e.type === 'campaignEnded';
+  return { turn, events: v.log.slice(from, to).filter(keep) };
+}
+
+function replayButtons(v: GameState): string {
+  if (v.phase.startsWith('setup')) return '';
+  const d = lastPhaseEvents(v, 'dinner'), m = lastPhaseEvents(v, 'marketing');
+  return (d ? `<button data-do="replay-dinner" class="${app.replay?.kind === 'dinner' ? 'on' : ''}" title="Step through the last dinner (turn ${d.turn}): who sold what to which house, and why">↺ Dinner</button>` : '')
+    + (m ? `<button data-do="replay-marketing" class="${app.replay?.kind === 'marketing' ? 'on' : ''}" title="Step through the last marketing phase (turn ${m.turn}): which campaign put demand where">↺ Marketing</button>` : '');
+}
+
+const countsText = (g: Record<string, number> | undefined) => Object.entries(g ?? {}).filter(([, n]) => n).map(([k, n]) => `${n} ${goodIcon(k as Good, 16)} ${goodWord(k as Good, n)}`).join(', ');
+const chain = (v: GameState, id: string) => `<b style="color:${hexOf(id)}">${esc(playerOf(v, id).name)}</b>`;
+
+/** A pill over a house (its number and a short note), in a colour, with a ring round the house. */
+function housePill(v: GameState, houseId: number, text: string, colour: string, dim = false): string {
+  const h = v.map.houses.find((x) => x.id === houseId);
+  if (!h) return '';
+  const xs = h.cells.map((q) => sqx(q.c)), ys = h.cells.map((q) => sqy(q.r));
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs) + SQ, y1 = Math.max(...ys) + SQ;
+  const label = `#${h.number} · ${text}`;
+  const w = 14 + label.length * 6.9;
+  return `<rect x="${x0 + 2}" y="${y0 + 2}" width="${x1 - x0 - 4}" height="${y1 - y0 - 4}" rx="8" fill="none" stroke="${colour}" stroke-width="3.5"${dim ? ' stroke-dasharray="6 4" opacity=".8"' : ''}/>`
+    + `<g transform="translate(${(x0 + x1) / 2},${y0 - 8})"><rect x="${-w / 2}" y="-10" width="${w}" height="19" rx="9.5" fill="${dim ? '#2b2f38' : colour}" stroke="#fff" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(label)}</text></g>`;
+}
+
+/** Where a campaign stood, drawn as an outline in its owner's colour (it may have run out since). */
+function campaignGhost(v: GameState, e: GameEvent): string {
+  const col = hexOf(e.player as string);
+  const cells = (e.cells as Pos[] | undefined) ?? [];
+  const a = e.airplane as { side: string; offset: number } | null | undefined;
+  const W = v.map.width * SQ, H = v.map.height * SQ;
+  let r: [number, number, number, number] | null = null;
+  if (a) {
+    const size = MARKETING_TILES.find((t) => t.number === e.campaign)?.size ?? 1;
+    r = a.side === 'N' || a.side === 'S' ? [sqx(a.offset), sqy(0), size * SQ, H] : [sqx(0), sqy(a.offset), W, size * SQ];
+  } else if (cells.length) {
+    const xs = cells.map((q) => sqx(q.c)), ys = cells.map((q) => sqy(q.r));
+    r = [Math.min(...xs), Math.min(...ys), Math.max(...xs) + SQ - Math.min(...xs), Math.max(...ys) + SQ - Math.min(...ys)];
+  }
+  if (!r) return '';
+  return `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="6" fill="${col}${a ? '22' : '44'}" stroke="${col}" stroke-width="4" stroke-dasharray="10 6"/>`;
+}
+
+function houseAt(v: GameState, id: number): { x: number; y: number } | undefined {
+  const h = v.map.houses.find((x) => x.id === id);
+  if (!h) return undefined;
+  return { x: h.cells.reduce((n, q) => n + sqx(q.c), 0) / h.cells.length + SQ / 2, y: h.cells.reduce((n, q) => n + sqy(q.r), 0) / h.cells.length + SQ / 2 };
+}
+
+/** Zoomed in, a replay step brings what it is about to the middle of the map. */
+function replayFocus() {
+  const f = app.replay?.steps[app.replay.i].focus;
+  if (!f || app.view.s <= 1.01) return;
+  const { w, h } = mapSize(G());
+  app.view.x = f.x - w / app.view.s / 2;
+  app.view.y = f.y - h / app.view.s / 2;
+  applyView();
+}
+
+function dinnerSteps(v: GameState, turn: number, events: GameEvent[]): ReplayStep[] {
+  const steps: ReplayStep[] = [];
+  const lines: { house: number; player: string | null; entrance: Pos | null; label: string }[] = [];
+  type Contender = { player: string; price: number; distance: number; score: number; stocked: boolean };
+  const contenderLines = (cs: Contender[] | undefined, winner?: string) => (cs ?? []).filter((c) => c.player !== winner).map((c) =>
+    `<div class="rline">${chain(v, c.player)}: $${c.price} + ${c.distance} road = ${c.score}${c.stocked ? '' : ' <span class="dim">· did not have the whole order</span>'}</div>`).join('');
+  steps.push({ title: `Dinner, turn ${turn}`, layer: '', body: 'Houses with demand buy in house-number order. Each buys its whole order from the chain with the lowest unit price + road distance (to its nearest restaurant) that has all of it; ties go to the chain with more waitresses, then turn order.' });
+  for (const e of events) {
+    if (e.type === 'sale') {
+      const p = e.player as string;
+      const parts = [`${countsText(e.goods as Record<string, number>)} at $${e.price}${e.garden ? ' ×2 (garden)' : ''} = $${e.base ?? e.income}`];
+      if (e.bonus) parts.push(`+$${e.bonus} milestone bonus`);
+      if (e.fryChefs) parts.push(`+$${e.fryChefs} fry chefs`);
+      const sc = e.score ?? (e.price as number) + (e.distance as number);
+      lines.push({ house: e.house as number, player: p, entrance: (e.entrance as Pos | null) ?? null, label: `+$${e.income}` });
+      const hm = houseAt(v, e.house as number), en = e.entrance as Pos | null;
+      const focus = hm && en ? { x: (hm.x + sqx(en.c) + SQ / 2) / 2, y: (hm.y + sqy(en.r) + SQ / 2) / 2 } : hm;
+      steps.push({ title: `House #${e.number} buys from ${esc(playerOf(v, p).name)}`, layer: houseLines(v, [lines[lines.length - 1]]), focus,
+        body: `<div class="rline">${chain(v, p)}: $${e.price} + ${e.distance} road = <b>${sc}</b>, the best with the whole order.</div><div class="rline">Paid ${parts.join(', ')}${e.bonus || e.fryChefs ? ` → <b>$${e.income}</b>` : ''}.</div>${contenderLines(e.contenders as Contender[] | undefined, p) ? `<div class="rsub">Also in reach</div>${contenderLines(e.contenders as Contender[], p)}` : ''}` });
+    } else if (e.type === 'noSale') {
+      const cs = e.contenders as Contender[] | undefined;
+      steps.push({ title: `House #${e.number} goes hungry`, layer: housePill(v, e.house as number, 'no sale', '#9aa0aa', true), focus: houseAt(v, e.house as number),
+        body: `<div class="rline">It wanted ${countsText(e.demand as Record<string, number>) || 'food'}, and no chain it could reach had the whole order.</div>${cs?.length ? `<div class="rsub">In reach</div>${contenderLines(cs)}` : cs ? '<div class="rline dim">No restaurant could reach it.</div>' : ''}` });
+    }
+  }
+  const sum = v.players.map((q) => {
+    const t = takingsFrom(events, q.id, turn);
+    const extra = t.extras.map((x) => `${MONEY_REASON[x.reason] ?? x.reason} $${x.amount}`);
+    return `<div class="rline">${chain(v, q.id)}: ${t.sales.length ? `${t.sales.length} house${t.sales.length === 1 ? '' : 's'}` : 'sold nothing'}${extra.length ? `, ${extra.join(', ')}` : ''} → <b>${money(t.earned)}</b></div>`;
+  }).join('');
+  steps.push({ title: 'All together', layer: houseLines(v, lines), body: sum });
+  return steps;
+}
+
+function marketingSteps(v: GameState, turn: number, events: GameEvent[]): ReplayStep[] {
+  const steps: ReplayStep[] = [];
+  steps.push({ title: `Marketing, turn ${turn}`, layer: '', body: 'Campaigns run in tile-number order, #1 first. Each puts its item on every house it reaches, up to 3 demand per house (5 with a garden); a full house takes no more.' });
+  const multi = events.some((e) => (e.round as number) > 1);
+  const all: string[] = [];
+  for (const e of events.filter((x) => x.type === 'marketing')) {
+    const p = e.player as string;
+    const kind = (e.kind as string | undefined) ?? MARKETING_TILES.find((t) => t.number === e.campaign)?.type ?? 'campaign';
+    const placed = (e.placed as { house: number; tokens: number }[]) ?? [];
+    const full = (e.full as number[] | undefined) ?? [];
+    const g = e.good as Good;
+    const num = (id: number) => v.map.houses.find((h) => h.id === id)?.number ?? id;
+    const pills = placed.map((x) => housePill(v, x.house, `+${x.tokens} ${goodWord(g, x.tokens)}`, '#2f8f4a')).join('') + full.map((id) => housePill(v, id, 'full', '#9aa0aa', true)).join('');
+    all.push(pills);
+    const mids = placed.map((x) => houseAt(v, x.house)).filter((x): x is { x: number; y: number } => !!x);
+    const focus = mids.length ? { x: mids.reduce((n, q) => n + q.x, 0) / mids.length, y: mids.reduce((n, q) => n + q.y, 0) / mids.length } : undefined;
+    steps.push({ title: `#${e.campaign} ${cap(kind)} · ${esc(playerOf(v, p).name)}${multi ? ` · round ${e.round}` : ''}`, layer: campaignGhost(v, e) + pills, focus,
+      body: `<div class="rline">${chain(v, p)} advertises ${goodIcon(g, 16)} ${esc(g)}.</div><div class="rline">${placed.length ? `Demand added at house${placed.length === 1 ? '' : 's'} ${placed.map((x) => `#${num(x.house)}${x.tokens > 1 ? ` (+${x.tokens})` : ''}`).join(', ')}.` : 'It added no demand.'}${full.length ? ` Already full: ${full.map((id) => `#${num(id)}`).join(', ')}.` : ''}</div>` });
+  }
+  const ended = events.filter((x) => x.type === 'campaignEnded');
+  steps.push({ title: 'After marketing', layer: all.join(''), body: ended.length ? `<div class="rline">Ran out and came off the board: ${ended.map((e) => `#${e.campaign} (${chain(v, e.player as string)})`).join(', ')}. Their marketeers are back.</div>` : '<div class="rline">Every campaign has turns left.</div>' });
+  return steps;
+}
+
+let replayTimer = 0;
+function startReplay(kind: Replay['kind']) {
+  const v = view();
+  const f = lastPhaseEvents(v, kind);
+  if (!f) return;
+  app.settings.buyers = app.settings.contests = app.settings.nearest = false;
+  app.replay = { kind, turn: f.turn, i: 0, playing: false, steps: kind === 'dinner' ? dinnerSteps(v, f.turn, f.events) : marketingSteps(v, f.turn, f.events) };
+}
+function stopReplay() { app.replay = null; clearTimeout(replayTimer); }
+function replayGo(d: number) {
+  const r = app.replay;
+  if (!r) return;
+  r.i = Math.max(0, Math.min(r.steps.length - 1, r.i + d));
+  if (d < 0) r.playing = false;
+}
+/** Playing: one step every few seconds, stopping at the end. */
+function replayTick() {
+  clearTimeout(replayTimer);
+  if (!app.replay?.playing) return;
+  replayTimer = window.setTimeout(() => {
+    const r = app.replay;
+    if (!r?.playing) return;
+    if (r.i >= r.steps.length - 1) { r.playing = false; render(); return; }
+    r.i++;
+    render();
+    replayFocus();
+    replayTick();
+  }, 2600);
+}
+
+function replayLayer(): string {
+  const r = app.replay;
+  return r ? `<g class="replaylayer" pointer-events="none">${r.steps[r.i].layer}</g>` : '';
+}
+
+function replayBar(v: GameState): string {
+  const r = app.replay;
+  if (!r) return '';
+  void v;
+  const st = r.steps[r.i];
+  return `<div class="choices replaybar"><div class="q"><b>${st.title}</b> <span class="dim">· step ${r.i + 1} of ${r.steps.length}</span></div>
+<div class="rbody">${st.body}</div>
+<div class="bar"><button data-do="replay-prev"${r.i === 0 ? ' disabled' : ''}>‹ Back</button><button data-do="replay-next" class="primary"${r.i >= r.steps.length - 1 ? ' disabled' : ''}>Next ›</button><button data-do="replay-play">${r.playing ? '❚❚ Pause' : '▶ Play'}</button><button data-do="replay-close">Close replay</button><span class="dim">← → to step, Esc to close</span></div></div>`;
+}
+
 /** After dinner: what the chain at the screen made, house by house, and what payday takes; waits for "Got it". */
 function dinnerToShow(v: GameState): { me: PlayerState; t: Takings } | null {
   const id = viewer();
@@ -217,7 +400,7 @@ function dinnerModal(v: GameState): string {
 <div class="dinnerbig">${t.sales.length || t.earned ? `You made <b>${money(t.earned)}</b>` : 'No house bought from you tonight'}</div>
 <div class="warnitem">${takingsLines(t)}${pay}</div>
 ${rivals ? `<div class="warnitem"><h4>Your rivals</h4>${rivals}</div>` : ''}
-<div class="actions row"><button data-do="dinner-ok" class="primary">Got it ›</button></div></div></div>`;
+<div class="actions row"><button data-do="dinner-ok" class="primary">Got it ›</button><button data-do="dinner-replay">Replay it step by step</button></div></div></div>`;
 }
 
 /** Moves worth a second look before they are made (see gotchas.ts): people's own moves, outside the tutorial. */
@@ -467,8 +650,8 @@ function renderInner() {
   if (app.staff === 'train' && !train) app.staff = hire ? 'hire' : null;
   root().innerHTML = `<div class="layout">
 <div class="topbar">${topbar(v)}</div>
-<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="contests" class="${app.settings.contests ? 'on' : ''}" title="Show who each house would buy from if every chain had plenty of stock: price + distance alone">Who wins where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button></div>${buyersKey(v)}${contestsKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
-<div class="tray" id="tray">${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
+<div class="mapwrap${app.focus ? ` focus-on` : ''}" id="mapwrap" ${app.focus ? `data-focusp="${app.focus}"` : ''}>${mapHtml(v)}<div class="mapctl"><button data-do="zoom-in" title="Zoom in">+</button><button data-do="zoom-out" title="Zoom out">−</button><button data-do="zoom-fit" title="Fit">Fit</button><button data-do="measure" class="${app.measure ? 'on' : ''}" title="Measure the road distance between two places (as dinnertime counts it)">⟷ Distance</button><button data-do="buyers" class="${app.settings.buyers ? 'on' : ''}" title="Show which restaurant each house would buy from if dinner were now">Who buys where</button><button data-do="contests" class="${app.settings.contests ? 'on' : ''}" title="Show who each house would buy from if every chain had plenty of stock: price + distance alone">Who wins where</button><button data-do="nearest" class="${app.settings.nearest ? 'on' : ''}" title="Show which open restaurant each house is nearest by road (tile borders crossed)">Nearest restaurant</button>${replayButtons(v)}</div>${buyersKey(v)}${contestsKey(v)}${nearestKey(v)}${inspectPanel(v)}${caption(v)}</div>
+<div class="tray" id="tray">${replayBar(v)}${choiceBar(v)}<div class="trayin">${tray(v)}</div></div>
 <div class="side"><div class="sidescroll">${isOnline() ? onlineBox() : ''}${record(v)}</div>${sideSplitter()}<div class="sidefoot">${nowPanel(v)}</div></div>
 ${app.openings ? openingsBoard(v) : app.campaigns && !activeChoice() && !app.measure ? campaignBoard(v) : app.staff && !activeChoice() && !app.measure ? staffBoard(v, app.staff, hire, train, ownedBy(v, myDecision()?.player ?? viewer())) : ''}${splitters()}</div>${warningModal()}${dinnerModal(v)}`; // stands aside while a choice or the distance tool uses the map and tray
   applyView();
@@ -556,7 +739,7 @@ function mapHtml(v: GameState): string {
       const e = cornerCell(x.topLeft, x.entrance);
       blocked.set(`${e.r},${e.c}`, 'kw:sharedtile');
     }
-  return renderMap(v, { colour: colourOf, go, blocked, edges: st ? edgeOptions(st) : [], selected: app.inspect, under: buyersLayer(v) + contestsLayer(v) + nearestLayer(v) });
+  return renderMap(v, { colour: colourOf, go, blocked, edges: st ? edgeOptions(st) : [], selected: app.inspect, under: app.replay ? replayLayer() : buyersLayer(v) + contestsLayer(v) + nearestLayer(v) });
 }
 
 // ---- who buys where: what dinnertime would do now (the engine plays it out on a copy)
@@ -1816,6 +1999,16 @@ function doCommand(cmd: string, el: HTMLElement) {
     case 'zoom-in': return zoom(1.25);
     case 'zoom-out': return zoom(0.8);
     case 'zoom-fit': app.view = { s: 1, x: 0, y: 0 }; return applyView();
+    case 'dinner-replay': { const t = dinnerToShow(view()); if (t) app.dinnerSeen[t.me.id] = t.t.turn; startReplay('dinner'); return render(); }
+    case 'replay-dinner': case 'replay-marketing': {
+      const kind = cmd === 'replay-dinner' ? 'dinner' : 'marketing';
+      if (app.replay?.kind === kind) stopReplay(); else startReplay(kind);
+      return render();
+    }
+    case 'replay-next': replayGo(1); render(); return replayFocus();
+    case 'replay-prev': replayGo(-1); render(); return replayFocus();
+    case 'replay-play': app.replay && (app.replay.playing = !app.replay.playing); if (app.replay?.playing && app.replay.i >= app.replay.steps.length - 1) app.replay.i = 0; replayTick(); return render();
+    case 'replay-close': stopReplay(); return render();
     case 'dinner-ok': { const t = dinnerToShow(view()); if (t) app.dinnerSeen[t.me.id] = t.t.turn; return render(); }
     case 'warn-go': case 'warn-cancel': {
       const w = app.warning;
@@ -1980,6 +2173,11 @@ document.addEventListener('change', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && app.warning) { app.warning = null; render(); return; }
+  if (app.replay && !app.warning && !dinnerToShow(view())) {
+    if (ev.key === 'ArrowRight') { replayGo(1); render(); replayFocus(); return; }
+    if (ev.key === 'ArrowLeft') { replayGo(-1); render(); replayFocus(); return; }
+    if (ev.key === 'Escape') { stopReplay(); render(); return; }
+  }
   if ((ev.key === 'Escape' || ev.key === 'Enter') && dinnerToShow(view())) { doCommandDinner(); return; }
   if (ev.key === 'Escape' && app.measure) { app.measure = null; render(); return; }
   if (ev.key === 'Escape' && app.openings) { app.openings = false; render(); return; }

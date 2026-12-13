@@ -170,3 +170,25 @@ describe('forecastContests', () => {
     expect(forecastDinnertime(s).find((f) => f.number === 1)!.player).toBe(win.player);
   });
 });
+
+describe('dinner and marketing events for a replay', () => {
+  it('a sale names the restaurant entrance and every chain the house could reach; an unserved house its demand', () => {
+    let s = chooseOrders(twoPlayerGame());
+    house(s, 1).demand = ['burger'];
+    house(s, 2).demand = ['pizza'];
+    pl(s, 'a').goods.burger = 1;
+    const from = s.log.length;
+    s = finishWorking(s, 'a');
+    s = finishWorking(s, 'b');
+    const ev = s.log.slice(from);
+    const sale = ev.find((e) => e.type === 'sale' && e.number === 1)!;
+    expect(sale.entrance).toBeTruthy();
+    expect(sale.restaurant).toBeTruthy();
+    const cs = sale.contenders as { player: string; stocked: boolean }[];
+    expect(cs.find((c) => c.player === 'a')!.stocked).toBe(true);
+    expect(cs.find((c) => c.player === 'b')?.stocked ?? false).toBe(false);
+    const none = ev.find((e) => e.type === 'noSale' && e.number === 2)!;
+    expect(none.demand).toMatchObject({ pizza: 1 });
+    expect((none.contenders as { stocked: boolean }[]).every((c) => !c.stocked)).toBe(true);
+  });
+});

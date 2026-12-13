@@ -505,3 +505,13 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 .undobar { flex: none; display: flex; justify-content: flex-end; }
 .undobar .undo { font-size: 14px; padding: 7px 16px; }
 @media (max-width: 900px) { .undobar { order: 3; position: sticky; bottom: 8px; z-index: 5; } }
+
+/* not at work / on the beach: wraps onto more rows instead of scrolling sideways */
+.org:has(.handcol) { flex-wrap: wrap; }
+/* its own row under the org chart, the whole width of the tray */
+.org .handcol { flex: 1 1 100%; min-width: 0; border-top: 1px solid var(--line); padding-top: 4px; }
+.org .sep:has(+ .handcol) { display: none; }
+.org .handcol .hand { flex-wrap: wrap; overflow-x: visible; }
+.rowlabel .sortby { margin-left: 10px; font-size: 11px; text-transform: none; letter-spacing: 0; opacity: .9; }
+.sortopt { font-size: 11px; padding: 1px 7px; margin-left: 3px; border-radius: 9px; background: transparent; border: 1px solid #555b66; color: #c9ccd2; cursor: pointer; }
+.sortopt.on { background: #3a3f4a; border-color: var(--accent); color: #fff; }

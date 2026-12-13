@@ -38,6 +38,14 @@ function inGame(v: GameState): EmployeeType[] {
   return (Object.keys(EMPLOYEES) as EmployeeType[]).filter((t) => (t === 'ceo' || t in v.supply) && (!EMPLOYEES[t].module || moduleOn(v.content, EMPLOYEES[t].module!)));
 }
 
+let levelCache: { content: GameState['content']; depth: Map<EmployeeType, number> } | null = null;
+/** How many training steps a card type is from entry level (0 for entry level; the CEO counts as highest). */
+export function levelOf(v: GameState, t: EmployeeType): number {
+  if (t === 'ceo') return 99;
+  if (levelCache?.content !== v.content) levelCache = { content: v.content, depth: ladder(v, inGame(v)).depth };
+  return levelCache.depth.get(t) ?? 0;
+}
+
 /** How many training steps from entry level, and which cards train into this one. */
 function ladder(v: GameState, types: EmployeeType[]): { depth: Map<EmployeeType, number>; from: Map<EmployeeType, EmployeeType[]> } {
   const depth = new Map<EmployeeType, number>();

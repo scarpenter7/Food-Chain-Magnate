@@ -31,7 +31,7 @@ import { initPanels, splitters, sideSplitter } from './panels.js';
 import { installTips, setTipContent, refreshTips, hideTips } from './tips.js';
 import { gotchasFor } from './gotchas.js';
 import type { Gotcha } from './gotchas.js';
-import { staffBoard } from './staff.js';
+import { staffBoard, levelOf } from './staff.js';
 import type { StaffTab, HireNow, TrainNow } from './staff.js';
 import { tutorial, startTutorial, renderCoach, tutorialHook, ME } from './tutorial.js';
 import { createBot, DIFFICULTIES } from '../../ai/src/index.js';
@@ -40,7 +40,7 @@ import { isOnline, control, onlineViewer, runsBots, playOnline, canUndoOnline, u
 
 // ---------------------------------------------------------------- app state
 
-export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; contests?: boolean; nearest?: boolean; warn?: boolean; mute?: string[] }
+export interface Settings { cover: boolean; anim: boolean; bigText: boolean; buyers?: boolean; contests?: boolean; nearest?: boolean; beachSort?: 'level' | 'type' | 'hired'; warn?: boolean; mute?: string[] }
 
 export const app = {
   game: null as GameState | null,
@@ -971,6 +971,19 @@ function applyView() {
   svg.setAttribute('viewBox', `${app.view.x} ${app.view.y} ${vw} ${vh}`);
 }
 
+/** People not at work, in the order chosen: highest level first (then grouped by kind), by kind, or as hired. */
+function sortCards(v: GameState, cards: Card[]): Card[] {
+  const how = app.settings.beachSort ?? 'level';
+  if (how === 'hired') return cards;
+  const name = (c: Card) => EMPLOYEES[c.type].name;
+  return [...cards].sort((a, b) => (how === 'level' ? levelOf(v, b.type) - levelOf(v, a.type) : 0) || name(a).localeCompare(name(b)));
+}
+function sortPicker(): string {
+  const how = app.settings.beachSort ?? 'level';
+  const opt = (k: string, label: string, tip: string) => `<button class="sortopt${how === k ? ' on' : ''}" data-sort="${k}" title="${tip}">${label}</button>`;
+  return `<span class="sortby">Sort: ${opt('level', 'Level', 'Most trained first')}${opt('type', 'Kind', 'Grouped by kind, A to Z')}${opt('hired', 'Hired', 'In the order you got them')}</span>`;
+}
+
 /** Undo sits in the bottom right corner, under the action panel. */
 function undoButton(): string {
   return `<button class="tb undo" data-do="undo" ${canUndo() ? '' : 'disabled'} title="${practiceOn() ? 'Practice: take back your last move, even from earlier turns (the computer players decide again)' : 'Take back your last move this turn (ending your turn locks your moves in)'}">↶ Undo</button>`;
@@ -1251,7 +1264,7 @@ function tray(v: GameState): string {
 ${stockBlock(p)}${onTrackChip(v, p)}${hireBtn}
 ${v.players.length > 1 ? `<span style="margin-left:auto" class="bar">${v.players.map((q) => `<button class="tb" data-tray="${q.id}" ${q.id === id ? 'disabled' : ''}><span class="dot" style="background:${hexOf(q.id)}"></span></button>`).join('')}</span>` : ''}</div>
 ${hidden ? secretStaff(p) : `<div class="org">${ceo ? `<div class="unit">${face(ceo, { cls: cardCls(ceo) })}<div class="under">${byParent('ceo').map(unit).join('')}</div></div>` : ''}
-${beach.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:beach">On the beach</div><div class="hand">${beach.map((c) => face(c, { cls: sources.has(c.id) ? 'can' : 'idle', mini: true })).join('')}</div></div>` : ''}
+${beach.length ? `<div class="sep"></div><div class="handcol"><div class="rowlabel"><span data-tip="kw:beach">On the beach (${beach.length})</span>${sortPicker()}</div><div class="hand">${sortCards(v, beach).map((c) => face(c, { cls: sources.has(c.id) ? 'can' : 'idle', mini: true })).join('')}</div></div>` : ''}
 ${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:busy">On campaigns</div><div class="hand">${p.busy.map((c) => face(c, { cls: 'idle used', mini: true, flag: 'busy' })).join('')}</div></div>` : ''}
 ${!struct.length && !beach.length && v.phase !== 'restructuring' ? '' : ''}</div>`}`;
 }
@@ -1555,7 +1568,7 @@ function builder(v: GameState, p: PlayerState): string {
 ${stockBlock(p)}<span class="dim">Click a card, then a slot. Click a placed card to take it off. Only people at work act this turn.</span>
 ${over ? '<span class="chip bad">Over the limit: everyone but the CEO would sit on the beach</span>' : ''}</div>
 <div class="org"><div class="unit">${face(ceo, { cls: 'idle' })}<div class="under">${ceoKids.map(unit).join('')}${slotBoxes('ceo', v.ceoSlots, ceoKids.length)}</div></div>
-<div class="sep"></div><div><div class="rowlabel">Not at work (${hand.length})</div><div class="hand">${hand.map((c) => face(c, { cls: app.selCard === c.id ? 'sel' : 'can', mini: true, attrs: 'data-pick="1"' })).join('') || '<span class="dim">Everyone is placed.</span>'}</div></div>
+<div class="sep"></div><div class="handcol"><div class="rowlabel">Not at work (${hand.length})${sortPicker()}</div><div class="hand">${sortCards(v, hand).map((c) => face(c, { cls: app.selCard === c.id ? 'sel' : 'can', mini: true, attrs: 'data-pick="1"' })).join('') || '<span class="dim">Everyone is placed.</span>'}</div></div>
 ${p.busy.length ? `<div class="sep"></div><div><div class="rowlabel" data-tip="kw:busy">On campaigns</div><div class="hand">${p.busy.map((c) => face(c, { cls: 'idle used', mini: true, flag: 'busy' })).join('')}</div></div>` : ''}</div>`;
 }
 
@@ -1904,9 +1917,10 @@ document.addEventListener('click', (ev) => {
   // openings guide: its table of contents scrolls within the panel (no change to the page address)
   const og = t.closest('[data-og]') as HTMLElement | null;
   if (og) { ev.preventDefault(); document.getElementById(`og-${og.dataset.og}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  const el = t.closest('[data-do],[data-opt],[data-src],[data-hire],[data-train],[data-reserve],[data-order],[data-fire],[data-keep],[data-tray],[data-focus],[data-drop],[data-pick],[data-unplace],[data-cell],[data-card]') as HTMLElement | null;
+  const el = t.closest('[data-do],[data-opt],[data-src],[data-hire],[data-train],[data-reserve],[data-order],[data-fire],[data-keep],[data-tray],[data-focus],[data-drop],[data-pick],[data-unplace],[data-cell],[data-card],[data-sort]') as HTMLElement | null;
   if (!el) return;
   const ds = el.dataset;
+  if (ds.sort) { app.settings.beachSort = ds.sort as Settings['beachSort']; save(); return render(); }
   const d = decision();
   if (ds.do) return doCommand(ds.do, el);
   if (ds.opt !== undefined) return pickOption(ds.opt);

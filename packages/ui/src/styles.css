@@ -64,7 +64,11 @@ html.resizing-side, html.resizing-side * { cursor: col-resize !important; }
 html.resizing-tray, html.resizing-tray *, html.resizing-foot, html.resizing-foot * { cursor: row-resize !important; }
 /* a tray given a height scrolls inside (the choice bar above it stays outside the scroll) */
 html.tray-sized .tray { height: var(--tray-h); max-height: none; padding-top: 0; }
-html.tray-sized .trayin { padding-top: 12px; }
+/* the gap above the tray's contents belongs to its header, so the pinned header sits flush with the top and nothing
+   scrolls past above it */
+html.tray-sized .trayin { padding-top: 0; }
+html.tray-sized .trayin > .trayhead:first-child { padding-top: 12px; }
+html.tray-sized .trayin > :first-child:not(.trayhead) { margin-top: 12px; }
 html.foot-sized .sidefoot { max-height: none; } html.foot-sized .sidefoot > :last-child { flex: 1 0 auto; }
 @media (max-width: 900px) {
   .layout { display: flex; flex-direction: column; height: auto; } .mapwrap { height: 62vh; }

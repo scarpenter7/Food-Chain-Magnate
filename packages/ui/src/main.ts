@@ -1365,7 +1365,7 @@ function builder(v: GameState, p: PlayerState): string {
   const hand = p.cards.filter((c) => c.type !== 'ceo' && !inDraft.has(c.id));
   const over = structureOverflows(v, p, draft);
   return `<div class="trayhead"><span class="dot" style="background:${hexOf(p.id)}"></span><b class="t">Set up ${esc(possessive(p.name))} company</b>
-<span class="dim">Click a card, then a slot. Click a placed card to take it off. Only people at work act this turn.</span>
+${stockBlock(p)}<span class="dim">Click a card, then a slot. Click a placed card to take it off. Only people at work act this turn.</span>
 ${over ? '<span class="chip bad">Over the limit: everyone but the CEO would sit on the beach</span>' : ''}</div>
 <div class="org"><div class="unit">${face(ceo, { cls: 'idle' })}<div class="under">${ceoKids.map(unit).join('')}${slotBoxes('ceo', v.ceoSlots, ceoKids.length)}</div></div>
 <div class="sep"></div><div><div class="rowlabel">Not at work (${hand.length})</div><div class="hand">${hand.map((c) => face(c, { cls: app.selCard === c.id ? 'sel' : 'can', mini: true, attrs: 'data-pick="1"' })).join('') || '<span class="dim">Everyone is placed.</span>'}</div></div>

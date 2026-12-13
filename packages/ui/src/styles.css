@@ -507,10 +507,8 @@ details.players > summary { cursor: pointer; margin: 8px 0; }
 @media (max-width: 900px) { .undobar { order: 3; position: sticky; bottom: 8px; z-index: 5; } }
 
 /* not at work / on the beach: wraps onto more rows instead of scrolling sideways */
-.org:has(.handcol) { flex-wrap: wrap; }
-/* its own row under the org chart, the whole width of the tray */
-.org .handcol { flex: 1 1 100%; min-width: 0; border-top: 1px solid var(--line); padding-top: 4px; }
-.org .sep:has(+ .handcol) { display: none; }
+/* beside the org chart, taking the width that is left (a lot on a large monitor); at least one card wide */
+.org .handcol { flex: 1 1 0; min-width: 118px; }
 .org .handcol .hand { flex-wrap: wrap; overflow-x: visible; }
 .rowlabel .sortby { margin-left: 10px; font-size: 11px; text-transform: none; letter-spacing: 0; opacity: .9; }
 .sortopt { font-size: 11px; padding: 1px 7px; margin-left: 3px; border-radius: 9px; background: transparent; border: 1px solid #555b66; color: #c9ccd2; cursor: pointer; }
